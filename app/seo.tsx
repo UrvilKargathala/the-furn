@@ -3,7 +3,6 @@
 import { BUSINESS, CONTACT, SITE_URL, STATS } from "./content/site";
 import type { Guide, Project, Service } from "./content/types";
 import { getProject } from "./content/projects";
-import { testimonials } from "./content/projects";
 
 const ORG_ID = `${SITE_URL}/#business`;
 const abs = (path: string) => (path.startsWith("http") ? path : `${SITE_URL}${path}`);
@@ -47,13 +46,8 @@ export const businessLd = {
     closes: "19:00",
   }],
   sameAs: BUSINESS.social,
-  // Real client testimonials (no star ratings: clients gave words, not scores)
-  review: testimonials.filter((t) => !t.sample).map((t) => ({
-    "@type": "Review",
-    author: { "@type": "Person", name: t.name },
-    reviewBody: t.quote,
-    description: `${t.role}, ${t.place}`,
-  })),
+  // No "review" list: Google only accepts reviews here with a star-rating total (aggregateRating), and our
+  // clients gave words, not scores. Testimonials stay visible on the page; Google reviews live on the Business Profile.
   knowsAbout: ["Modular kitchens", "Wardrobes", "TV units", "Bedroom furniture", "Interior design", "Custom furniture manufacturing"],
 };
 
@@ -110,7 +104,7 @@ export function projectLd(p: Project) {
     ...(p.y && { dateCreated: p.y }),
     ...(p.l && { locationCreated: { "@type": "Place", name: `${p.l}, ${BUSINESS.region}, India` } }),
     creator: { "@id": ORG_ID },
-    ...(p.video && { video: { "@type": "VideoObject", name: `${p.n} project film`, description: p.d, contentUrl: p.video, thumbnailUrl: abs(p.i), uploadDate: p.y ? `${p.y}-01-01` : undefined } }),
+    ...(p.video && p.y && { video: { "@type": "VideoObject", name: `${p.n} project film`, description: p.d, contentUrl: p.video, thumbnailUrl: abs(p.i), uploadDate: `${p.y}-01-01` } }),
   };
 }
 
