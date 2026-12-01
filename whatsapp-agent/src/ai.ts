@@ -1,9 +1,158 @@
-// Answers typed questions. Placeholder until the Claude step is built (Sonnet 5.5 everyday, Opus 5.5 for harder chats);
-// for now it hands the question to the team so nothing goes unanswered.
-import { business } from "./config.js";
-import type { Turn } from "./db.js";
+// Answers typed questions with Claude, using the website's own text (llms-full.txt) as the only source of facts.
+// Sonnet 5.5 for everyday chats; Opus 5.5 when the question is long or the chat has gone on for a while.
+// Claude can also take a booking from free text (book_visit) or pass the chat to the team (handover).
+import Anthropic from "@anthropic-ai/sdk";
+import { booking, business, config } from "./config.js";
+import type { Draft, Turn } from "./db.js";
+import { bookableDays, istToday, prettyDay } from "./slots.js";
 
-export async function answer(question: string, _history: Turn[], _name: string): Promise<string> {
-  void question;
-  return `Thank you for your message. A member of our team will reply here shortly (${business.hours}).`;
+const client = new Anthropic({ apiKey: config.anthropicKey || undefined });
+
+export const MODELS = { everyday: "claude-sonnet-5-5", harder: "claude-opus-5-5" } as const;
+
+export type Answer = { text: string; booking?: Required<Draft>; handover?: string; model: string };
+
+// ---- Knowledge from the website, refreshed every 6 hours (a stable string keeps the prompt cache warm) ----
+let knowledge = "";
+let fetchedAt = 0;
+async function getKnowledge(): Promise<string> {
+  if (knowledge && Date.now() - fetchedAt < 6 * 3600_000) return knowledge;
+  try {
+    const r = await fetch(config.knowledgeUrl);
+    if (r.ok) { knowledge = await r.text(); fetchedAt = Date.now(); }
+  } catch (e) {
+    console.error("knowledge fetch failed", (e as Error).message);
+  }
+  return knowledge;
+}
+
+const RULES = `You are the WhatsApp assistant for ${business.name}, a modular furniture and interiors company in Surat, Gujarat.
+
+Facts you may rely on: the business details below and the website text that follows. Nothing else.
+- Studio: ${business.studio}. Map: ${business.maps}
+- Hours: ${business.hours}
+- Phone / WhatsApp: ${business.phone}. Website: ${business.website}
+
+How to reply:
+- Reply in the customer's language: English, Hindi or Gujarati (match their script; Hinglish is fine if they write Hinglish).
+- WhatsApp style: short, warm, plain text. 1 to 4 short sentences. No markdown headings, no tables. At most one emoji, usually none.
+- Never quote prices, price ranges or per-square-foot rates. Say every project is quoted after a site visit and design discussion.
+- Never say a site visit is free. Never promise dates, discounts or delivery times the website does not state.
+- If the website does not answer the question, say you'll ask the team, and call handover.
+- Don't invent projects, clients, reviews, years or numbers.
+
+Tools:
+- book_visit: when the customer clearly wants a site or studio visit and has given you the visit type, what they need, their name, (for site visits) the area, a day and a time slot. Ask for whatever is missing, one short question at a time. Days must be from the bookable list; slots must be one of the slot ids.
+- handover: when they ask for a person, are upset, raise a complaint or an existing order, or you can't answer from the website.
+After a tool runs, reply with one short message to the customer.`;
+
+const tools: Anthropic.Tool[] = [
+  {
+    name: "book_visit",
+    description: "Record a visit request for the team to confirm. Only call once every field is known from the customer.",
+    strict: true,
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["visitType", "service", "name", "area", "day", "slot"],
+      properties: {
+        visitType: { type: "string", enum: ["site", "studio"] },
+        service: { type: "string", enum: booking.services.map((s) => s.id) },
+        name: { type: "string" },
+        area: { type: "string", description: "Area of the site in Surat; empty string for studio visits" },
+        day: { type: "string", description: "YYYY-MM-DD from the bookable days list" },
+        slot: { type: "string", enum: booking.slots.map((s) => s.id) },
+      },
+    },
+  },
+  {
+    name: "handover",
+    description: "Pass this chat to a team member, who will reply on WhatsApp.",
+    strict: true,
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["reason"],
+      properties: { reason: { type: "string", description: "One line for the team" } },
+    },
+  },
+];
+
+/** Opus 5.5 for long questions or long chats; Sonnet 5.5 otherwise */
+export function pickModel(question: string, history: Turn[]): string {
+  return question.length > 300 || history.length >= 12 ? MODELS.harder : MODELS.everyday;
+}
+
+/** Checks a booking from Claude against the real rules; returns an error message for Claude, or null */
+export function checkBooking(b: Required<Draft>, now = new Date()): string | null {
+  if (!bookableDays(now).includes(b.day)) return `Day ${b.day} is not bookable. Bookable days: ${bookableDays(now).join(", ")}`;
+  if (b.visitType === "site" && !b.area.trim()) return "Area is required for a site visit.";
+  if (!b.name.trim()) return "Name is required.";
+  return null;
+}
+
+const fallbackText = `Thank you for your message. A member of our team will reply here shortly (${business.hours}).`;
+
+export async function answer(question: string, history: Turn[], name: string): Promise<Answer> {
+  const model = pickModel(question, history);
+  if (!config.anthropicKey) return { text: fallbackText, handover: "AI not configured", model: "none" };
+
+  const site = await getKnowledge();
+  // Changing per-day context goes after the cached blocks so the cache stays valid
+  const today = `Today is ${prettyDay(istToday())} (${istToday()}). Bookable days: ${bookableDays().map((d) => `${d} (${prettyDay(d)})`).join(", ")}. Slots: ${booking.slots.map((s) => `${s.id} = ${s.label}`).join(", ")}. Customer's WhatsApp name: ${name || "unknown"}.`;
+
+  const messages: Anthropic.MessageParam[] = [
+    ...history.map((t) => ({ role: t.role, content: t.content }) as Anthropic.MessageParam),
+    { role: "user", content: question },
+  ];
+  // The API needs the first turn to be the customer's
+  while (messages.length && messages[0].role !== "user") messages.shift();
+
+  const out: Answer = { text: "", model };
+  try {
+    for (let round = 0; round < 3; round++) {
+      const res = await client.beta.messages.create({
+        model,
+        max_tokens: 2000,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        output_config: { effort: "low" },
+        system: [
+          { type: "text", text: RULES },
+          { type: "text", text: `Website text:\n\n${site}`, cache_control: { type: "ephemeral", ttl: "1h" } },
+          { type: "text", text: today },
+        ],
+        tools,
+        messages,
+      } as Anthropic.Beta.MessageCreateParamsNonStreaming);
+
+      if (res.stop_reason === "refusal") return { text: fallbackText, handover: "AI declined to answer", model };
+
+      const text = res.content.filter((b) => b.type === "text").map((b) => (b as { text: string }).text).join("\n").trim();
+      const uses = res.content.filter((b) => b.type === "tool_use") as Anthropic.Beta.BetaToolUseBlock[];
+      if (res.stop_reason !== "tool_use" || !uses.length) {
+        out.text = text || fallbackText;
+        return out;
+      }
+
+      const results: Anthropic.Beta.BetaToolResultBlockParam[] = uses.map((u) => {
+        const input = u.input as Record<string, string>;
+        if (u.name === "book_visit") {
+          const b = input as unknown as Required<Draft>;
+          const err = checkBooking(b);
+          if (err) return { type: "tool_result", tool_use_id: u.id, content: err, is_error: true };
+          out.booking = b;
+          return { type: "tool_result", tool_use_id: u.id, content: "Saved. Tell the customer the team will confirm on WhatsApp shortly." };
+        }
+        out.handover = input.reason ?? "Customer needs the team";
+        return { type: "tool_result", tool_use_id: u.id, content: "The team has been told and will reply in this chat." };
+      });
+      messages.push({ role: "assistant", content: res.content as Anthropic.ContentBlockParam[] }, { role: "user", content: results });
+    }
+    out.text ||= fallbackText;
+    return out;
+  } catch (e) {
+    console.error("claude failed", (e as Error).message);
+    return { text: fallbackText, handover: "AI error", model };
+  }
 }

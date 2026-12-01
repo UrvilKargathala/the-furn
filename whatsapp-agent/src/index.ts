@@ -7,6 +7,7 @@ import { Hono } from "hono";
 import { config } from "./config.js";
 import { migrate } from "./db.js";
 import { handleInbound } from "./handler.js";
+import { startJobs } from "./jobs.js";
 import { parseWebhook, validSignature } from "./meta.js";
 
 const app = new Hono();
@@ -34,4 +35,5 @@ app.post("/webhook", async (c) => {
 });
 
 await migrate();
+startJobs();
 serve({ fetch: app.fetch, port: config.port }, (info) => console.log(`The Furn WhatsApp agent on :${info.port}`));

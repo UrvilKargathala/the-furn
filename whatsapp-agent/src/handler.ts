@@ -1,7 +1,7 @@
 // Runs one incoming WhatsApp message: skips repeats, paused or opted-out chats, steps the menu,
 // then sends the replies, saves bookings and alerts the team.
 import { booking, config, TEAM_PAUSE_HOURS } from "./config.js";
-import { addBooking, firstTime, saveChat, touchChat, type Turn } from "./db.js";
+import { addBooking, firstTime, saveChat, touchChat, type Draft, type Turn } from "./db.js";
 import { markRead, sendButtons, sendList, sendText, type Inbound } from "./meta.js";
 import { step, type Reply } from "./menu.js";
 import { prettyDay } from "./slots.js";
@@ -42,23 +42,27 @@ async function run(to: string, name: string, r: Reply, history: Turn[]): Promise
     case "list":
       return sendList(to, r.body, r.button, r.rows);
     case "ai": {
-      const reply = await answer(r.question, history.slice(0, -1), name);
-      history.push({ role: "assistant", content: reply });
-      return sendText(to, reply);
-    }
-    case "book": {
-      const d = r.draft;
-      const id = await addBooking({ phone: to, name: d.name, visitType: d.visitType, service: d.service, area: d.area, day: d.day, slot: d.slot });
-      const svc = booking.services.find((s) => s.id === d.service)?.label ?? d.service;
-      const slot = booking.slots.find((s) => s.id === d.slot)?.label ?? d.slot;
-      await alertTeam(
-        `NEW BOOKING #${id} - The Furn\nName: ${d.name}\nPhone: +${to}\nType: ${d.visitType} visit\nNeed: ${svc}\nArea: ${d.area || "-"}\nWhen: ${prettyDay(d.day)}, ${slot}\n\nPlease confirm with the customer.`,
-      );
+      const a = await answer(r.question, history.slice(0, -1), name);
+      history.push({ role: "assistant", content: a.text });
+      if (a.booking) await saveBooking(to, a.booking, "Booked by typed chat");
+      await sendText(to, a.text);
+      if (a.handover) await alertTeam(`The Furn WhatsApp: please reply to +${to}${name ? ` (${name})` : ""}.\nReason: ${a.handover}`);
       return;
     }
+    case "book":
+      return saveBooking(to, r.draft);
     case "handover":
       return alertTeam(`The Furn WhatsApp: please reply to +${to}${name ? ` (${name})` : ""}.\nReason: ${r.reason}`);
   }
+}
+
+async function saveBooking(to: string, d: Required<Draft>, notes = ""): Promise<void> {
+  const id = await addBooking({ phone: to, name: d.name, visitType: d.visitType, service: d.service, area: d.area, day: d.day, slot: d.slot, notes });
+  const svc = booking.services.find((s) => s.id === d.service)?.label ?? d.service;
+  const slot = booking.slots.find((s) => s.id === d.slot)?.label ?? d.slot;
+  await alertTeam(
+    `NEW BOOKING #${id} - The Furn\nName: ${d.name}\nPhone: +${to}\nType: ${d.visitType} visit\nNeed: ${svc}\nArea: ${d.area || "-"}\nWhen: ${prettyDay(d.day)}, ${slot}\n\nPlease confirm with the customer.`,
+  );
 }
 
 /**

@@ -34,6 +34,10 @@ export async function migrate(): Promise<void> {
       created_at  timestamptz NOT NULL DEFAULT now()
     );
     CREATE INDEX IF NOT EXISTS bookings_day ON bookings(day);
+    CREATE TABLE IF NOT EXISTS jobs_run (
+      day date PRIMARY KEY,
+      at  timestamptz NOT NULL DEFAULT now()
+    );
     CREATE TABLE IF NOT EXISTS handled (
       message_id text PRIMARY KEY,
       at         timestamptz NOT NULL DEFAULT now()

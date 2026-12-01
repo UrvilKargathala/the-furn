@@ -25,6 +25,13 @@ async function send(to: string, payload: Record<string, unknown>): Promise<void>
 
 export const sendText = (to: string, body: string) => send(to, { type: "text", text: { body, preview_url: false } });
 
+/** An approved Meta template (needed outside the 24-hour window). Body parameters fill {{1}}, {{2}}, ... in order. */
+export const sendTemplate = (to: string, name: string, params: string[], lang = "en") =>
+  send(to, {
+    type: "template",
+    template: { name, language: { code: lang }, components: params.length ? [{ type: "body", parameters: params.map((text) => ({ type: "text", text })) }] : [] },
+  });
+
 /** Up to 3 reply buttons (titles max 20 characters) */
 export const sendButtons = (to: string, body: string, buttons: Button[]) =>
   send(to, {

@@ -54,3 +54,15 @@ test("name and area parsing", () => {
   assert.deepEqual(parseNameArea("Deepak Vesu"), { name: "Deepak", area: "Vesu" });
   assert.deepEqual(parseNameArea("Poonam"), { name: "Poonam", area: "" });
 });
+
+test("AI bookings are checked against real days and rules", async () => {
+  process.env.ANTHROPIC_API_KEY ??= "";
+  const { checkBooking, pickModel } = await import("./ai.js");
+  const base = { visitType: "site" as const, service: "kitchen", name: "Rupal", area: "Vesu", day: "2026-11-28", slot: "s1" };
+  assert.equal(checkBooking(base, NOW), null);
+  assert.match(checkBooking({ ...base, day: "2026-11-29" }, NOW) ?? "", /not bookable/); // Sunday
+  assert.match(checkBooking({ ...base, area: "" }, NOW) ?? "", /Area/);
+  assert.equal(checkBooking({ ...base, visitType: "studio", area: "" }, NOW), null);
+  assert.equal(pickModel("do you make wardrobes?", []), "claude-sonnet-5-5");
+  assert.equal(pickModel("x".repeat(400), []), "claude-opus-5-5");
+});

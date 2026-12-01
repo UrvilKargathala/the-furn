@@ -11,8 +11,8 @@ Official Meta WhatsApp Cloud API + booking menu + Claude for typed questions. Ru
 | Database (Postgres: chats, bookings, handled IDs) | Built |
 | Team alerts to +91 99256 18889 | Built (free-form; template needed outside 24 h) |
 | STOP opt-out, repeat-message protection, team pause | Built (team-reply detection comes with coexistence) |
-| Claude answers (Sonnet 5.5, Opus 5.5 for harder chats) | Next |
-| Daily 7 PM reminders, follow-ups, Monday summary | Next |
+| Claude answers (Sonnet 5.5, Opus 5.5 for long chats/questions), from llms-full.txt, cached; typed bookings and handover tools | Built (needs ANTHROPIC_API_KEY to run live) |
+| Daily 7 PM reminders, follow-ups, Monday summary | Built (outside 24 h they use templates: visit_reminder_site, visit_reminder_studio, visit_follow_up, weekly_summary) |
 | Message templates | Next (needs Meta account) |
 | Coolify deploy + wa.thefurn.co tunnel | Next (needs your Coolify save clicks) |
 
