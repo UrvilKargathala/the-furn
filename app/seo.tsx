@@ -104,7 +104,7 @@ export function projectLd(p: Project) {
     ...(p.y && { dateCreated: p.y }),
     ...(p.l && { locationCreated: { "@type": "Place", name: `${p.l}, ${BUSINESS.region}, India` } }),
     creator: { "@id": ORG_ID },
-    ...(p.video && p.y && { video: { "@type": "VideoObject", name: `${p.n} project film`, description: p.d, contentUrl: p.video, thumbnailUrl: abs(p.i), uploadDate: `${p.y}-01-01` } }),
+    ...(p.video && /\d{4}/.test(p.y ?? "") && { video: { "@type": "VideoObject", name: `${p.n} project film`, description: p.d, contentUrl: p.video, thumbnailUrl: abs(p.i), uploadDate: `${p.y!.match(/\d{4}/)![0]}-01-01T00:00:00+05:30` } }),
   };
 }
 
