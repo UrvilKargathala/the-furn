@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { KeyFacts } from "../key-facts";
 import { SmoothScroll, Reveal, SplitText, ScrollWords, RollText, HeroGrow, BlurIn } from "../fx";
 import { img, MEDIA } from "../content/site";
 import { Label, Heading, Arrow, Nav, Footer } from "../ui";
@@ -9,7 +10,7 @@ import { StudioTestimonials } from "./testimonials";
 const principles = [
   { t: "Made to measure", d: "No catalogue sizes. Every module is drawn for your wall, your ceiling and your appliances." },
   { t: "Honest pricing", d: "An itemised quote you sign off before production, with no surprise add-ons at handover." },
-  { t: "Precision-built", d: "Every module is cut, edge-banded and assembled on German machinery for a precise, lasting finish." },
+  { t: "Made in our contracted factories", d: "Every module is cut, edge-banded and assembled in our contracted factories in Pune and Mumbai, on German machinery, for a precise, lasting finish." },
   { t: "Here after handover", d: "A 15-year hardware warranty and a team that picks up the phone when you call." },
 ];
 
@@ -39,14 +40,14 @@ export function StudioView() {
         </HeroGrow>
         <div className="relative z-10 flex h-full flex-col justify-end px-5 pb-12 md:px-12 md:pb-16">
           
-          <BlurIn delay={0.9}><Label dark>Our Studio</Label></BlurIn>
+          <BlurIn delay={0.9}><Label dark>Modular furniture studio</Label></BlurIn>
           <h1 className="mt-6 text-[12vw] leading-[0.92] font-bold tracking-[-0.04em] md:text-[6.5vw]">
-            <span className="block"><SplitText text="Crafting homes" delay={1} /></span>
-            <span className="block text-stone"><SplitText text="that fit your life" delay={1.2} /></span>
+            <span className="block"><SplitText text="Our studio" delay={1} /></span>
+            <span className="block text-stone"><SplitText text="in Pal Gam, Surat" delay={1.2} /></span>
           </h1>
           <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
             <BlurIn delay={1.45}>
-              <p className="max-w-md text-lg text-ivory/80">The Furn is a design-and-build studio for modular kitchens, wardrobes and complete interiors, with precision manufacturing on German machinery and our own install teams.</p>
+              <p className="max-w-md text-lg text-ivory/80">THE FURN is a modular furniture provider: modular kitchens, wardrobes and furniture, design and execution. Modules are made in our contracted factories in Pune and Mumbai, on German machinery, and installed by our own teams. Experience since 2004. THE FURN PROJECTS est. 2021.</p>
             </BlurIn>
             <BlurIn delay={1.6}>
               <Link href="/works" className="btn-fill btn-fill-brass group inline-flex items-center gap-3 rounded-full bg-ivory py-2 pr-2 pl-6 font-semibold text-ink"><RollText>View our work</RollText><Arrow /></Link>
@@ -62,11 +63,11 @@ export function StudioView() {
             
             <Label>Who we are</Label>
             <Reveal><p className="text-ink/65">Based in</p><p className="font-semibold">Surat, India</p></Reveal>
-            <Reveal delay={0.1}><p className="text-ink/65">Since</p><p className="font-semibold">2021 – Present</p></Reveal>
+            <Reveal delay={0.1}><p className="text-ink/65">Experience since</p><p className="font-semibold">2004 · THE FURN PROJECTS est. 2021</p></Reveal>
           </div>
           <div>
             <ScrollWords className="text-3xl leading-tight font-semibold tracking-tight md:text-5xl"
-              text="We believe a home should be felt, not just seen. With over 20 years of experience, we've helped families build kitchens they love cooking in, wardrobes that hold everything, and rooms that balance beauty with real life. No showroom sizes, no shortcuts, no compromise." />
+              text="We believe a home should be felt, not just seen. With over 20 years of experience, we've helped families create kitchens they love cooking in, wardrobes that hold everything, and rooms that balance beauty with real life. No showroom sizes, no shortcuts, no compromise." />
             <Reveal><Link href="/works" className="group mt-8 inline-flex min-h-11 items-center gap-2 font-semibold"><RollText>See all projects</RollText><span className="transition-transform duration-500 group-hover:translate-x-1">→</span></Link></Reveal>
           </div>
         </div>
@@ -83,7 +84,7 @@ export function StudioView() {
         <Heading text="What drives" accent="every project" />
         <div className="mt-16 grid gap-6 md:grid-cols-2">
           {[
-            { h: "Our mission", p: "To design and build furniture that fits each home perfectly, with honest pricing, in-house quality and a team that stays with you long after handover.", i: "1667400104764-a5fd01a919b0", alt: "Designer holding finish swatches over a floor plan" },
+            { h: "Our mission", p: "To design and execute furniture that fits each home perfectly, with honest pricing and a team that stays with you long after handover.", i: "1667400104764-a5fd01a919b0", alt: "Designer holding finish swatches over a floor plan" },
             { h: "Our vision", p: "To make made-to-measure interiors the norm, not a luxury, so every family can live in a home designed around them.", i: "1605433246995-23f532d1e001", alt: "Children cooking together in a bright family kitchen" },
           ].map((c, k) => (
             <Reveal key={c.h} delay={k * 0.15} className="h-full">
@@ -117,12 +118,12 @@ export function StudioView() {
         </div>
       </section>
 
-      {/* Hardware and material brands we build with */}
+      {/* Hardware and material brands we work with */}
       <section className="px-5 py-24 md:px-12 md:py-32">
         <div className="flex flex-wrap items-end justify-between gap-8">
           <div>
             <Label>Our partners</Label>
-            <Heading text="Brands we" accent="build with" />
+            <Heading text="Brands we" accent="work with" />
           </div>
           <Reveal><p className="max-w-sm text-lg text-ink/70">Fittings, hardware and finishes from names we trust, so every drawer, hinge and surface lasts as long as the design.</p></Reveal>
         </div>
@@ -143,6 +144,8 @@ export function StudioView() {
           ))}
         </Reveal>
       </section>
+
+      <KeyFacts />
 
       <StudioTestimonials />
 

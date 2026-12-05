@@ -38,7 +38,7 @@ export function Testimonials() {
           <Label>Client stories</Label>
           <h2 className="mt-6 text-5xl leading-[0.95] font-bold tracking-[-0.04em] md:text-7xl lg:text-8xl">
             <span className="block"><SplitText text="Words from the" /></span>
-            <span className="block text-ink/45"><SplitText text="homes we built." delay={0.2} /></span>
+            <span className="block text-ink/45"><SplitText text="homes we designed." delay={0.2} /></span>
           </h2>
         </div>
       </div>

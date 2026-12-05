@@ -5,9 +5,9 @@ import { motion, useTransform, MotionPic, useSmoothScroll } from "./fx";
 
 // Story chapters: photos swap and copy changes as the section scrolls (pinned, like prismae / pietra)
 export const chapters = [
-  { n: "01", t: "We start on site", d: "Before we draw anything, we understand your requirements, your lifestyle and your preferences, along with the lighting and Vastu of the space. Every module begins with you, not a catalogue.", img: "/works/serene-art/cover.webp", alt: "L-shaped modular kitchen in matte sage and oak by The Furn, Surat" },
+  { n: "01", t: "We start in the studio", d: "Walk-ins are welcome. Before we draw anything, we understand your requirements, your lifestyle and your preferences. Every module begins with you, not a catalogue. Lighting and Vastu are studied when we visit the site, after the quote and advance.", img: "/works/serene-art/cover.webp", alt: "L-shaped modular kitchen in matte sage and oak by The Furn, Surat" },
   { n: "02", t: "We design around you", d: "Layouts, finishes and hardware are chosen with you, then shown in 3D so you can walk through the plan before anything is cut.", img: "/works/casa-rivera/01.jpg", alt: "Dark modular kitchen with a timber breakfast counter and glass display units by The Furn" },
-  { n: "03", t: "We build it ourselves", d: "Every shutter is cut, edge-banded and assembled on German machines for high precision and a flawless finish, then installed by our own team.", img: "/works/island-axis/cover.webp", alt: "Island modular kitchen with marble tops built by The Furn" },
+  { n: "03", t: "One team, design and execution", d: "Every shutter is cut, edge-banded and assembled in our contracted factories in Pune and Mumbai, on German machinery, then installed by our own team.", img: "/works/island-axis/cover.webp", alt: "Island modular kitchen with marble tops by The Furn" },
 ];
 
 export function ChapterImg({ src, alt, i, n, p }: { src: string; alt: string; i: number; n: number; p: MotionValue<number> }) {

@@ -2,48 +2,48 @@ import type { Service } from "./types";
 
 // Same five steps for every service unless a service overrides them
 const processSteps = [
-  { t: "Layout & 3D design", d: "You get a scaled layout and 3D views, with storage mapped to what you actually own." },
-  { t: "Site visit & brief", d: "We measure the space, check plumbing and electrical points, and note how you use the room every day." },
-  { t: "Materials & quote", d: "Pick shutters, finishes and hardware from real samples, then sign off an itemised, fixed quote." },
-  { t: "Factory production", d: "Every module is cut, edge-banded and assembled on German machines for a precise, durable finish." },
-  { t: "Installation & handover", d: "Our own team installs and aligns every module, then walks you through care and warranty." },
+  { t: "Visit our studio", d: "Walk-ins are welcome. See finishes, colour combinations and hardware, and share details of your home." },
+  { t: "Design & quote", d: "A scaled layout and 3D views, with storage mapped to what you actually own. Then an itemised, fixed quote from real samples." },
+  { t: "Advance, then site visit", d: "Once the quote is finalised and an advance is paid, we visit the site and study it: measurements, plumbing and electrical points, and how the room is used." },
+  { t: "Production", d: "Every module is cut, edge-banded and assembled in our contracted factories in Pune and Mumbai, on German machinery, for a precise, durable finish." },
+  { t: "Installation & handover", d: "Our own team installs and aligns every module, then walks you through care and the 15-year hardware warranty. Delivery from design sign-off to handover is 45 days." },
 ];
 
 // Process photos in public/process/: sample-room-hd.jpg was supplied by the client, layout-hd.jpg is from the Titanium Marquina project; the rest are free-licence Unsplash images. All sharpened for the process page (unsplash.com/license). Swap for own photos when available.
 // The /process page: the same five steps, with what happens at each and what you leave with
 export const processDetail = processSteps.map((st, i) => ({ ...st, ...[
-  { i: "/process/layout-hd.jpg", tags: ["Scaled layout", "3D views", "Storage planning"], out: "A layout and 3D views you can walk through" },
-  { i: "/process/site-visit-hd.jpg", tags: ["Measurements", "Plumbing & electrical points", "How you use the room"], out: "A clear brief and exact site measurements" },
-  { i: "/process/sample-room-hd.jpg", tags: ["Real samples", "Shutters & finishes", "Hardware"], out: "An itemised, fixed quote you sign off" },
-  { i: "/process/factory-hd.jpg", tags: ["Precision cutting", "Edge banding", "German machinery"], out: "Modules built to the millimetre" },
-  { i: "/process/installation-hd.jpg", tags: ["Installation", "Alignment", "Care walkthrough"], out: "A finished room, handed over with warranty" },
+  { i: "/process/sample-room-hd.jpg", tags: ["Walk-ins welcome", "Finishes & colours", "Hardware"], out: "A clear studio brief for your home" },
+  { i: "/process/layout-hd.jpg", tags: ["Scaled layout", "3D views", "Itemised quote"], out: "A layout, 3D views and an itemised, fixed quote" },
+  { i: "/process/site-visit-hd.jpg", tags: ["Measurements", "Plumbing & electrical points", "How you use the room"], out: "Exact site measurements, taken after the advance" },
+  { i: "/process/production-hd.jpg", tags: ["Contracted factories", "Pune and Mumbai", "German machinery"], out: "Modules made to measure in our contracted factories in Pune and Mumbai" },
+  { i: "/process/installation-hd.jpg", tags: ["Installation", "Alignment", "Care walkthrough"], out: "Handover with the 15-year hardware warranty, 45 days from design sign-off" },
 ][i] }));
 
 export const services: Service[] = [
   {
     slug: "modular-kitchens",
     faqs: [
-      { q: "How much does a modular kitchen cost in Surat?", a: "It depends mainly on the size and layout of the kitchen, the shutter finish (laminate, acrylic, PU or veneer), the countertop and the hardware. After a site visit and measurement we give you an itemised, fixed quote, so you see the cost of every module before production starts and the price does not change later." },
-      { q: "How long does it take to make and install a modular kitchen?", a: "Most kitchens take about five to six weeks from design sign-off to handover. Two of our recent kitchens, of 180 and 260 sq ft, took 35 and 42 days. Modules are made in our factory while the site is prepared, then our own team installs them in a few days." },
-      { q: "Which kitchen layout is right for my home?", a: "An L-shape suits most medium kitchens and keeps movement easy. A U-shape gives the most counter and storage for people who cook a lot. A parallel kitchen makes the best use of long, narrow apartment kitchens. An island works in open-plan homes with enough clear floor space around it. We recommend a layout after measuring your space and mapping the hob, sink and fridge." },
-      { q: "What materials and hardware do you use?", a: "Carcasses are BWP plywood, with moisture-resistant boards near the sink. Shutters come in acrylic, PU, laminate or veneer, and tops in quartz or granite. Soft-close hinges and branded channels from makers such as Hettich and Blum are standard, not upgrades, and every module is cut and edge-banded on German machinery." },
+      { q: "How much does a modular kitchen cost in Surat?", a: "It depends mainly on the size and layout of the kitchen, the shutter finish (laminate, acrylic, PU or veneer), the countertop and the hardware. After you visit the studio and share your details, we give you an itemised, fixed quote, so you see the cost of every module before production starts. We measure the site after the quote is finalised and an advance is paid." },
+      { q: "How long does it take to make and install a modular kitchen?", a: "Most kitchens take 45 days from design sign-off to handover. Modules are made in our contracted factories in Pune and Mumbai, on German machinery, while the site is prepared, then our own team installs them." },
+      { q: "Which kitchen layout is right for my home?", a: "An L-shape suits most medium kitchens and keeps movement easy. A U-shape gives the most counter and storage for people who cook a lot. A parallel kitchen makes the best use of long, narrow apartment kitchens. An island works in open-plan homes with enough clear floor space around it. We recommend a layout after you share your floor plan in the studio, and confirm it when we measure the site." },
+      { q: "What materials and hardware do you use?", a: "Carcasses are BWP plywood, with moisture-resistant boards near the sink. Shutters come in acrylic, PU, laminate or veneer, and tops in quartz or granite. Soft-close hinges and branded channels from makers such as Hettich and Blum are standard, not upgrades, and every module is cut and edge-banded in our contracted factories in Pune and Mumbai, on German machinery." },
       { q: "Is there a warranty on the kitchen?", a: "Yes. Hardware carries a 15-year warranty, and our own team installs, aligns and hands over every kitchen with a care walkthrough." },
       { q: "Can I see the design before you build it?", a: "Yes. You get a scaled 2D layout and 3D views of your kitchen, and you choose shutters, finishes and hardware from real samples before signing off. Nothing is cut until you approve the design." },
     ],
-    seo: { title: "Modular Kitchens in Surat: L, U, Parallel & Island", description: "L-shape, U-shape, parallel and island modular kitchens in Surat, designed in-house and built on German machinery with Hettich and Blum hardware. Fixed quote." },
+    seo: { title: "Modular Kitchens in Surat: L, U, Parallel, Island", description: "Modular kitchens in Surat, designed and executed by one team. Made in contracted factories in Pune and Mumbai on German machinery. Visit our studio." },
     t: "Modular Kitchens",
     short: "Parallel, L-shape, island and U-shape kitchens built around how you cook.",
     i: "/works/gokuldham/01.jpg",
     tags: ["Layout", "Shutters", "Hardware"],
     intro: [
       "A kitchen is the hardest-working room in the house. We design it around your cooking style, your appliances and the way your family moves through the space, so every drawer lands exactly where your hand reaches for it.",
-      "From compact apartment kitchens to open island layouts, each module is precision-built on German machinery and finished to the millimetre.",
+      "From compact apartment kitchens to open island layouts, each module is cut, edge-banded and assembled in our contracted factories in Pune and Mumbai, on German machinery, and finished to the millimetre.",
     ],
     sections: [
       { h: "Planned around the way you cook", p: ["We map the work triangle between hob, sink and fridge, then plan tall units, corner solutions and appliance garages so nothing is wasted.", "Heights are set to you, not to a catalogue, so the counter, wall units and chimney all sit at a comfortable reach."] },
       { h: "Materials that handle daily life", p: ["BWP plywood carcasses, moisture-resistant boards near the sink, and shutters in acrylic, PU, laminate or veneer that stay true for years.", "Quartz and granite tops, soft-close hinges and branded channels come standard, not as upgrades."] },
     ],
-    deliverables: ["Site measurement and appliance plan", "2D layout and 3D kitchen views", "Shutter, finish and hardware selection", "Countertop, sink and backsplash coordination", "Factory-made modules with edge banding", "Installation, alignment and cleanup", "15-year warranty on hardware"],
+    deliverables: ["Studio brief and appliance plan", "2D layout and 3D kitchen views", "Shutter, finish and hardware selection", "Countertop, sink and backsplash coordination", "Modules made in our contracted factories in Pune and Mumbai", "Installation, alignment and cleanup", "15-year warranty on hardware"],
     options: [
       { t: "L-shape", d: "Two connected walls with an open end, ideal for medium kitchens and easy movement.", i: "1556912173-3bb406ef7e77" },
       { t: "U-shape", d: "Three walls of storage and counter for serious cooks who want everything within reach.", i: "1556909114-f6e7ad7d3136" },
@@ -55,14 +55,14 @@ export const services: Service[] = [
   {
     slug: "wardrobes",
     faqs: [
-      { q: "How much does a custom wardrobe cost?", a: "The price depends on the wardrobe's width and height, the shutter type (sliding, hinged or walk-in), the finish, lofts and the internal fittings you choose. After measuring your room we give an itemised, fixed quote, so you know the exact cost before production." },
+      { q: "How much does a custom wardrobe cost?", a: "The price depends on the wardrobe's width and height, the shutter type (sliding, hinged or walk-in), the finish, lofts and the internal fittings you choose. After you visit the studio and share your room sizes, we give an itemised, fixed quote, so you know the exact cost before production. We measure the room after the quote and advance." },
       { q: "Sliding or hinged wardrobe: which should I choose?", a: "Sliding shutters save floor space, so they suit compact bedrooms or rooms where a door swing would hit the bed. Hinged doors open fully and give complete access to every shelf, which works well in larger rooms. We suggest the best fit after seeing the room." },
       { q: "How do you plan the inside of the wardrobe?", a: "We start with a storage audit of what you own: long and short hanging, folded clothes, trousers, shoes, jewellery and accessories. Then we plan pull-out trays, drawers and racks around it, and use lofts above for luggage and seasonal items." },
       { q: "What finishes are available for wardrobe shutters?", a: "Laminate, acrylic, fluted glass, mirror and veneer, with profile or concealed handles. You choose from real samples, and we show the options in 3D before production." },
-      { q: "How long does a wardrobe take to make and install?", a: "Modules are made in our factory after you approve the design, then installed and aligned by our own team. Timing depends on the size of the order, and we confirm a schedule with your quote." },
+      { q: "How long does a wardrobe take to make and install?", a: "Modules are made in our contracted factories in Pune and Mumbai, on German machinery, after you approve the design, then installed and aligned by our own team. Delivery is 45 days from design sign-off to handover." },
       { q: "Is there a warranty on wardrobes?", a: "Yes. Wardrobe hardware, including soft-close hinges and channels, carries a 15-year warranty." },
     ],
-    seo: { title: "Custom Wardrobes in Surat: Sliding, Hinged & Walk-in", description: "Sliding, hinged and walk-in wardrobes in Surat with lofts and fittings sized to what you own. Designed in-house, built on German machinery, fixed quote." },
+    seo: { title: "Wardrobes in Surat: Sliding, Hinged & Walk-in", description: "Custom wardrobes in Surat: sliding, hinged and walk-in. Designed and executed by one team, BWP plywood carcasses. Visit our studio to see more." },
     t: "Wardrobes",
     short: "Sliding, hinged and walk-in storage with fittings sized to your wardrobe.",
     i: "/works/serene-wardrobe/01.jpg",
@@ -87,13 +87,13 @@ export const services: Service[] = [
   {
     slug: "living-tv-units",
     faqs: [
-      { q: "How much does a custom TV unit cost?", a: "It depends on the size of the wall, the panelling or stone finish, the console and storage, and the display lighting. We measure the wall and give an itemised, fixed quote before anything is made." },
+      { q: "How much does a custom TV unit cost?", a: "It depends on the size of the wall, the panelling or stone finish, the console and storage, and the display lighting. After you visit the studio and share the wall size, we give an itemised, fixed quote before anything is made. We measure the wall after the quote and advance." },
       { q: "How do you hide the TV wires?", a: "Wiring is planned from day one. We design concealed channels inside the panelling and ventilated cabinets for set-top boxes, routers and speakers, so the finished wall looks clean and the electronics stay cool." },
       { q: "How big should the TV unit be?", a: "We size the unit to your sofa position and viewing distance, and to the full wall rather than just the TV. You see the proportions in a 3D design before production." },
       { q: "What finishes can I choose for a TV wall?", a: "Fluted, slatted or upholstered panels, stone finishes, veneer and laminate, with floating consoles, open niches and lit display shelves. You choose from real samples." },
       { q: "Is there a warranty on living room furniture?", a: "Yes. Hardware carries a 15-year warranty, and our own team installs every unit." },
     ],
-    seo: { title: "TV Units & Living Room Furniture in Surat", description: "Custom TV units, wall panelling, consoles and display units for living rooms in Surat. Designed in-house, built to measure and installed by our own team." },
+    seo: { title: "TV Units & Living Room Furniture in Surat", description: "Custom TV units, wall panelling, consoles and display units for living rooms in Surat. Designed and executed to measure and installed by our own team. Visit our studio to see more." },
     t: "Living & TV Units",
     short: "Panelling, consoles and display units that anchor the room.",
     i: "/works/avadh-ayuska/10.jpg",
@@ -118,13 +118,13 @@ export const services: Service[] = [
   {
     slug: "bedroom-furniture",
     faqs: [
-      { q: "How much does bedroom furniture cost?", a: "It depends on what the room needs (bed, headboard, dresser, study unit, side tables), the sizes and the finishes. After measuring the room we give an itemised, fixed quote." },
+      { q: "How much does bedroom furniture cost?", a: "It depends on what the room needs (bed, headboard, dresser, study unit, side tables), the sizes and the finishes. After you visit the studio and share the room sizes, we give an itemised, fixed quote. We measure the room after the quote and advance." },
       { q: "Do you make storage beds?", a: "Yes. We make hydraulic-lift beds and drawer-storage beds that keep bedding and luggage out of sight, with upholstered or panelled headboards." },
       { q: "Can you fit a study unit into a bedroom?", a: "Yes. We design compact desks with shelves and cable management, often wall-mounted to save floor space, alongside bedside tables with charging points and dressers with mirrors and lighting." },
       { q: "Do you design kids' rooms?", a: "Yes. Kids' rooms use durable, modular desks, bunks and storage that can change as the child grows." },
       { q: "Is there a warranty on bedroom furniture?", a: "Yes. Hardware carries a 15-year warranty, and every piece is installed by our own team." },
     ],
-    seo: { title: "Bedroom Furniture in Surat: Beds, Dressers & Study", description: "Storage beds, side tables, dressers and study units made to measure for bedrooms in Surat. Designed in-house, built on German machinery, with a fixed quote." },
+    seo: { title: "Bedroom Furniture in Surat: Beds & Dressers", description: "Beds, dressers and study units made to measure in Surat. Designed and executed by one team. Visit our studio in Pal Gam to see more." },
     t: "Bedroom Furniture",
     short: "Storage beds, side tables, dressers and study units for restful rooms.",
     i: "/service-photos/bedroom.jpg",
@@ -155,7 +155,7 @@ export const services: Service[] = [
       { q: "Can a crockery unit have lighting?", a: "Yes. Crockery and bar units can have glass shutters with built-in display lighting, planned with the electrical points before installation." },
       { q: "Is there a warranty on dining and crockery furniture?", a: "Yes. Hardware carries a 15-year warranty." },
     ],
-    seo: { title: "Dining, Crockery & Pooja Units in Surat", description: "Made-to-measure dining tables, crockery units, bar cabinets and pooja units in Surat. Designed in-house, precision-built and installed by our own team." },
+    seo: { title: "Dining, Crockery & Pooja Units in Surat", description: "Made-to-measure dining tables, crockery units, bar cabinets and pooja units in Surat. Designed and executed by one team and installed by our own team. Visit our studio to see more." },
     t: "Dining & Crockery",
     short: "Dining tables, crockery units, bar and pooja units made to measure.",
     i: "/works/palladium/06.jpg",
@@ -181,16 +181,16 @@ export const services: Service[] = [
     slug: "complete-interiors",
     faqs: [
       { q: "How much do complete home interiors cost?", a: "It depends on the size of the home (2BHK, 3BHK or villa), how many rooms you furnish, and the materials and finishes you choose. We plan the whole home, then give one itemised, fixed quote covering every room." },
-      { q: "How long do complete home interiors take?", a: "Timelines depend on the size of the home and any civil, electrical or plumbing work. We schedule everything together to avoid rework, and you get weekly site updates. As an example, a 6,000 sq ft weekend home was completed in 21 days, and other projects have taken between 35 and 90 days." },
+      { q: "How long do complete home interiors take?", a: "Timelines depend on the size of the home and any civil, electrical or plumbing work. We work to a 45-day delivery from design sign-off to handover, schedule everything together to avoid rework, and confirm a schedule with your quote. You get weekly site updates." },
       { q: "What is included in your complete interiors service?", a: "A whole-home layout and mood board, 3D views of every room, a material and finish palette, electrical, ceiling and lighting plans, all modular furniture and wardrobes, project management with site updates, and a handover with a care guide and warranty." },
-      { q: "Do I deal with one team for everything?", a: "Yes. You get a single point of contact, a single timeline and a single warranty. We design, manufacture on our own German machinery and install with our own team." },
+      { q: "Do I deal with one team for everything?", a: "Yes. You get a single point of contact, a single timeline and a single warranty. We design, have modules made in our contracted factories in Pune and Mumbai on German machinery, and install with our own team." },
       { q: "Which cities do you work in?", a: "Our studio is in Pal Gam, Surat, and our own teams have delivered homes in Surat, Mumbai, Navi Mumbai, Ahmedabad, Hyderabad and Pune." },
     ],
-    seo: { title: "Complete Home Interiors in Surat", description: "End-to-end home interiors in Surat: kitchens, wardrobes, TV units and bedrooms, designed, manufactured and installed by one team on one fixed quote." },
+    seo: { title: "Complete Home Interiors in Surat", description: "End-to-end home interiors in Surat: kitchens, wardrobes, TV units and bedrooms, designed, executed and installed by one team on one fixed quote." },
     t: "Modular Furniture Solution",
-    short: "End-to-end modular furniture for your home: selection, sourcing, manufacture and installation.",
+    short: "End-to-end modular furniture for your home: selection, sourcing, design, execution and installation.",
     i: "/works/avadh-ayuska/02.jpg",
-    tags: ["Selection", "Sourcing", "Manufacture", "Installation"],
+    tags: ["Selection", "Sourcing", "Execution", "Installation"],
     intro: [
       "One team for the whole home. We plan every room together, so the kitchen, wardrobes, living and bedrooms share one consistent material palette.",
       "You get a single point of contact, a single timeline and a single warranty.",

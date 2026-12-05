@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { KeyFacts } from "../key-facts";
 import { SmoothScroll, Reveal, SplitText, ScrollWords, RollText, WideningImage, BlurIn } from "../fx";
 import { img, STATS } from "../content/site";
 import { services } from "../content/services";
@@ -43,11 +44,11 @@ export function ServicesView() {
       {/* Hero: big split title + stats row (primedecor) */}
       <section className="px-5 pt-40 pb-20 md:px-12 md:pt-48">
         
-        <PageHero label="Our Services" lines={["Tailored furniture", "for every room"]} />
+        <PageHero label="Our Services" lines={["Modular furniture", "services in Surat"]} />
         <div className="mt-10 flex flex-wrap items-end justify-between gap-8">
-          <BlurIn delay={0.45}><p className="max-w-lg text-lg text-ink/70">From the kitchen to the wardrobe, every piece is designed in-house and built to your exact measurements, with one team taking you from first sketch to handover.</p></BlurIn>
+          <BlurIn delay={0.45}><p className="max-w-lg text-lg text-ink/70">From the kitchen to the wardrobe, every piece is designed and executed to your exact measurements, with one team taking you from first sketch to handover.</p></BlurIn>
           <BlurIn delay={0.6}>
-            <a href="#contact" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Book a consultation</RollText><Arrow /></a>
+            <a href="#contact" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Visit our studio to see more</RollText><Arrow /></a>
           </BlurIn>
         </div>
         <div className="mt-20">
@@ -72,6 +73,7 @@ export function ServicesView() {
       </section>
 
       <WhyUs />
+      <KeyFacts />
       <Cta />
       <Footer />
     </main>
@@ -94,7 +96,7 @@ export function ServiceDetailView({ s }: { s: Service }) {
             <Link href="/services" className="inline-flex min-h-11 items-center hover:text-ink">Services</Link><span>/</span><span className="text-ink">{s.t}</span>
           </nav>
         </BlurIn>
-        <h1 className="mt-6 text-[14vw] leading-[0.9] font-bold tracking-[-0.04em] md:text-[9vw]"><SplitText text={s.t} /></h1>
+        <h1 className="mt-6 text-[14vw] leading-[0.9] font-bold tracking-[-0.04em] md:text-[9vw]"><SplitText text={s.t} /><span className="mt-3 block text-[0.4em] leading-none tracking-[-0.02em] text-ink/45">in Surat</span></h1>
         <div className="mt-10 flex flex-wrap items-end justify-between gap-8">
           <BlurIn delay={0.4}>
             <p className="max-w-lg text-lg text-ink/70">{s.short}</p>
@@ -103,7 +105,7 @@ export function ServiceDetailView({ s }: { s: Service }) {
             </div>
           </BlurIn>
           <BlurIn delay={0.55}>
-            <a href="#contact" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Get a free quote</RollText><Arrow /></a>
+            <a href="#contact" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Get an itemised quote</RollText><Arrow /></a>
           </BlurIn>
         </div>
       </section>
@@ -171,12 +173,13 @@ export function ServiceDetailView({ s }: { s: Service }) {
           ))}
           <Reveal delay={0.2} className="flex flex-col justify-between bg-brass p-8 text-ivory md:p-10">
             <p className="text-2xl font-semibold tracking-tight">Ready to start?</p>
-            <a href="#contact" className="group mt-8 inline-flex items-center gap-3 font-semibold"><RollText>Book a site visit</RollText><Arrow /></a>
+            <a href="#contact" className="group mt-8 inline-flex items-center gap-3 font-semibold"><RollText>Visit our studio to see more</RollText><Arrow /></a>
           </Reveal>
         </div>
       </section>
 
-      <Faqs name={s.t} faqs={s.faqs} links={guidesFor(s.slug).map((g) => ({ t: g.t, href: `/guides/${g.slug}` }))} />
+      <KeyFacts />
+      <Faqs name={s.t} faqs={s.faqs} links={[...(s.slug === "modular-kitchens" ? [{ t: "Modular furniture in Surat", href: "/surat" }] : []), ...guidesFor(s.slug).map((g) => ({ t: g.t, href: `/guides/${g.slug}` }))]} />
 
       {/* Other services */}
       <section className="px-5 pb-24 md:px-12 md:pb-32">

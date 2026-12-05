@@ -31,9 +31,9 @@ export const heroReel = [
 
 // The four headlines rotate through the reel
 export const heroScenes = [
-  { from: 0, h: ["Where every home", "begins with a feeling"], d: "Before the first sketch, we learn how you want to live, then build furniture that fits." },
+  { from: 0, h: ["Where every home", "begins with a feeling"], d: "Before the first sketch, we learn how you want to live, then design furniture that fits." },
   { from: 6, h: ["Designed for the home", "you're building"], d: "Weekend villas, apartments and complete interiors, planned around your site and your family." },
-  { from: 12, h: ["Interiors made to", "the millimetre"], d: "Modular furniture precision-cut and finished on German machinery, installed by our own team." },
+  { from: 12, h: ["Furniture made to", "the millimetre"], d: "Made in our contracted factories in Pune and Mumbai, on German machinery, and installed by our own team." },
   { from: 25, h: ["Details you feel", "every single day"], d: "Honest materials, quiet finishes and storage that disappears into the room." },
 ];
 
@@ -54,7 +54,7 @@ const ROW = [0.28, 0.97] as const; // the row moves one card at a time
 
 const switchLines = {
   off: { a: "If only the perfect home", b: "came off a shelf.", d: "Standard sizes mean standard compromises." },
-  on: { a: "It doesn't. So we build", b: "every piece to fit yours.", d: "Six ways we work, each one designed in-house and built to your exact measurements." },
+  on: { a: "It doesn't. So we design", b: "every piece to fit yours.", d: "Six ways we work, each one designed and executed to your exact measurements." },
 };
 
 function SwitchHeadline({ on, onToggle, compact = false }: { on: boolean; onToggle: () => void; compact?: boolean }) {
@@ -353,7 +353,7 @@ export function Hero({ ready }: { ready: boolean }) {
               </motion.div>
             </AnimatePresence>
             <motion.div initial={{ opacity: 0, y: 20, filter: "blur(10px)" }} animate={ready ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}} transition={{ duration: 1, ease, delay: 1.1 }} className="mt-7 flex flex-wrap gap-3">
-              <Link href="/contact" className="btn-fill btn-fill-ivory group flex items-center gap-3 rounded-full bg-brass py-2 pr-2 pl-6 font-semibold text-ink"><RollText>Book a site visit</RollText><Arrow /></Link>
+              <Link href="/contact" className="btn-fill btn-fill-ivory group flex items-center gap-3 rounded-full bg-brass py-2 pr-2 pl-6 font-semibold text-ink"><RollText>Visit our studio to see more</RollText><Arrow /></Link>
               <Link href="/works" className="btn-fill btn-fill-ivory group rounded-full border border-ivory/40 px-6 py-3 font-semibold backdrop-blur-md"><RollText>See our work</RollText></Link>
             </motion.div>
           </div>

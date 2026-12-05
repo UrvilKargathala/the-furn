@@ -10,7 +10,7 @@ const info: [string, string, string?][] = [
   ["Email", CONTACT.email, `mailto:${CONTACT.email}`],
   ["Studio", CONTACT.address, CONTACT.maps],
   ["Instagram", CONTACT.instagram.label, CONTACT.instagram.href],
-  ["Hours", CONTACT.hours],
+  ["Hours", `${CONTACT.hours}. ${CONTACT.closed}. ${CONTACT.walkIns}.`],
 ];
 
 // Reassurance right above the form: three quick facts as a stat strip (big figure, label, one line)
@@ -47,20 +47,21 @@ export function ContactView() {
       {/* Photo first: one of our own projects behind the heading */}
       <section className="relative h-[56svh] overflow-hidden bg-ink text-ivory md:h-[80svh]">
         <HeroGrow>
-          <Pic preload src="/works/avadh-ayuska/02.jpg" alt="Living room designed and built by The Furn" className="h-full w-full object-cover" />
+          <Pic preload src="/works/avadh-ayuska/02.jpg" alt="Living room by THE FURN, Avadh Ayuska, Surat" className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-ink/45" />
         </HeroGrow>
         <div className="relative z-10 flex h-full flex-col justify-end p-6 pb-12 md:p-12 md:pb-16">
           
-          <BlurIn delay={0.9}><PageHero label="Contact us" lines={["Let's talk about", "your space."]} dark delay={1} /></BlurIn>
+          <BlurIn delay={0.9}><PageHero label="Contact us" lines={["Visit our studio", "in Surat."]} dark delay={1} /></BlurIn>
           <JumpTo target="enquiry" className="mt-6 inline-flex items-center gap-2 self-start rounded-full bg-brass px-5 py-2.5 text-sm font-semibold text-ink md:hidden">Fill the form <span aria-hidden>↓</span></JumpTo>
+          <BlurIn delay={1.3}><p className="mt-5 max-w-md text-lg text-ivory/80">Walk-ins welcome, Monday to Saturday, 10 am to 7 pm. Closed Sundays.</p></BlurIn>
         </div>
       </section>
 
       <section id="enquiry" className="scroll-mt-20 px-5 py-14 md:px-12 md:py-28">
         <div className="grid gap-16 lg:grid-cols-[1fr_1.7fr] lg:gap-20">
           <Reveal className="order-2 lg:order-none">
-            <p className="max-w-sm text-lg text-ink/70">Tell us about your home and your budget. We&apos;ll call you to plan a site visit, then measure, design and quote with no obligation.</p>
+            <p className="max-w-sm text-lg text-ink/70">Tell us about your home and your budget. We&apos;ll call you and welcome you to the studio. Walk-ins are welcome. After you finalise the quote and pay an advance, we visit the site and study it.</p>
             <dl className="mt-12">
               {info.map(([k, v, href]) => (
                 <div key={k} className="flex items-center justify-between gap-6 border-t border-ink/15 py-3">

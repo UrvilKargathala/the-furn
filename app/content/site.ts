@@ -11,12 +11,13 @@ export const SITE_URL = "https://www.thefurn.co";
 // Business facts used by page metadata, structured data (schema.org) and llms.txt
 export const BUSINESS = {
   name: "The Furn",
-  legalName: "The Furn Projects LLP",
+  legalName: "THE FURN PROJECTS LLP",
   // Other names people and Google use: the logo form, and the name on the Google Business Profile
-  alternateName: ["THE FURN", "The Furn Modular Furniture"],
-  tagline: "Tailored modular furniture and interiors in Surat",
-  description: "The Furn is a design-and-build studio in Surat, Gujarat. We design, precision-build on German machinery and install modular kitchens, wardrobes, TV units, bedroom furniture and complete home interiors, made to measure.",
-  founded: "2021",
+  alternateName: ["THE FURN", "THE FURN PROJECTS", "The Furn Modular Furniture"],
+  tagline: "Tailored modular furniture in Surat",
+  description: "THE FURN is a modular furniture provider in Surat, Gujarat. Design and execution. Experience since 2004. THE FURN PROJECTS LLP established 2021. We design modular kitchens, wardrobes, TV units, bedroom furniture and furniture for the whole home, guide clients to premium, durable hardware, and manage execution. Modules are made in our contracted factories in Pune and Mumbai, on German machinery, and installed by our team, made to measure. Delivery is 45 days from design sign-off to handover. The studio is in Pal Gam, Surat. Walk-ins are welcome. We serve Surat, Mumbai, Navi Mumbai, Ahmedabad, Hyderabad and Pune.",
+  founded: "2021", // THE FURN PROJECTS LLP
+  experienceSince: "2004",
   street: "220, 219 Sumerru Business Corner, near Park Inn by Radisson Blue, Pal Gam",
   city: "Surat",
   region: "Gujarat",
@@ -34,24 +35,26 @@ const ADDRESS = `${BUSINESS.street}, ${BUSINESS.city}, ${BUSINESS.region} ${BUSI
 export const CONTACT = {
   phone: { label: "+91 99256 18895", href: "tel:+919925618895" },
   // Every WhatsApp button opens with this message
-  whatsapp: "https://wa.me/919925618895?text=" + encodeURIComponent("Hi THE FURN, I'd like to book a site visit."),
+  whatsapp: "https://wa.me/919925618895?text=" + encodeURIComponent("Hi THE FURN, I'd like to visit the studio to see more."),
   email: "info@thefurn.co",
   address: ADDRESS,
   // "Open in Google Maps" opens the business listing itself (address, hours, reviews)
   maps: BUSINESS.googleProfile,
   instagram: { label: "@thefurn.co", href: "https://www.instagram.com/thefurn.co/" },
   hours: "Monday to Saturday, 10 am to 7 pm",
+  closed: "Closed on Sundays",
+  walkIns: "Walk-ins welcome",
 };
 
 // Headline numbers shown on the Home, Services and Studio pages
 export const STATS = {
-  years: 20, // team experience; the studio itself was founded in 2021 (BUSINESS.founded)
+  years: 20, // experience since 2004; THE FURN PROJECTS LLP established 2021 (BUSINESS.founded)
   homes: 250,
   cities: ["Surat", "Mumbai", "Navi Mumbai", "Ahmedabad", "Hyderabad", "Pune"],
   warrantyYears: 15,
 };
 
-export const links = [["Home", "/"], ["Services", "/services"], ["Works", "/works"], ["Studio", "/studio"], ["Process", "/process"], ["Contact us", "/contact"]];
+export const links = [["Home", "/"], ["Services", "/services"], ["Works", "/works"], ["Studio", "/studio"], ["Process", "/process"], ["Guides", "/guides"], ["Contact us", "/contact"]];
 
 // Contact form: budget ranges (from 1 lakh up to unlimited). The tier tells us what kind of customer is enquiring.
 export const budgets = [

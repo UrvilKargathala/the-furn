@@ -34,7 +34,7 @@ export function Analytics() {
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       const kind = a && contactKind(a.getAttribute("href") ?? "");
       if (!kind) return;
-      track(`contact_${kind}`, { method: kind, page_path: location.pathname, link_text: a.textContent?.trim().slice(0, 80) });
+      track(`contact_${kind}`, { method: kind, page_path: location.pathname, page_location: location.href, link_text: a.textContent?.trim().slice(0, 80) });
     };
     document.addEventListener("click", onClick, { capture: true });
     return () => document.removeEventListener("click", onClick, { capture: true });
@@ -48,7 +48,12 @@ export function Analytics() {
         {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 window.gtag = gtag;
-gtag('js', new Date());`}
+gtag('js', new Date());
+// Team devices: open thefurn.co/?internal=1 once per device; Analytics' internal-traffic filter can then leave these visits out
+try {
+  if (new URLSearchParams(location.search).get('internal') === '1') localStorage.setItem('tf_internal', '1');
+  if (localStorage.getItem('tf_internal') === '1') gtag('set', { traffic_type: 'internal' });
+} catch (e) {}`}
       </Script>
     </>
   );

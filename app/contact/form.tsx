@@ -130,14 +130,22 @@ export function Form() {
   const [cities, setCities] = useState<Option[]>([]);
   const [loadingCities, setLoadingCities] = useState(false);
   useEffect(() => {
-    fetch("/api/geo").then((r) => r.json()).then((d: { states: { code: string; name: string }[] }) => setStates(d.states.map((s) => ({ v: s.code, t: s.name })))).catch(() => {});
+    fetch("/api/geo").then((r) => r.json()).then((d: { states: { code: string; name: string }[] }) => {
+      setStates(d.states.map((s) => ({ v: s.code, t: s.name })));
+      // Most enquiries are local: start with Gujarat / Surat filled in (both can be changed)
+      const gj = d.states.find((s) => s.name === "Gujarat");
+      if (gj) pickState(gj.code, "Surat");
+    }).catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const pickState = (code: string) => {
+  const pickState = (code: string, preset = "") => {
     setF((p) => ({ ...p, state: code, city: "", cityOther: "" }));
     setErrors((e) => ({ ...e, state: "", city: "" }));
     setCities([]); setLoadingCities(true);
-    fetch(`/api/geo?state=${code}`).then((r) => r.json()).then((d: { cities: string[] }) => setCities(d.cities.map((c) => ({ v: c, t: c }))))
-      .catch(() => {}).finally(() => setLoadingCities(false));
+    fetch(`/api/geo?state=${code}`).then((r) => r.json()).then((d: { cities: string[] }) => {
+      setCities(d.cities.map((c) => ({ v: c, t: c })));
+      if (preset && d.cities.includes(preset)) setF((p) => (p.state === code && !p.city ? { ...p, city: preset } : p));
+    }).catch(() => {}).finally(() => setLoadingCities(false));
   };
   const set = (k: keyof typeof empty) => (v: string) => { setF((p) => ({ ...p, [k]: v })); if (errors[k]) setErrors((e) => ({ ...e, [k]: "" })); };
 
@@ -148,7 +156,7 @@ export function Form() {
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, state: states.find((s) => s.v === f.state)?.t ?? "", city: f.city === OTHER ? f.cityOther : f.city, pageUrl: window.location.href }) });
       const data = await res.json().catch(() => ({}));
-      if (res.ok) { setState("done"); track("generate_lead", { form: "contact", service: f.type, budget: f.budget, city: f.city === OTHER ? f.cityOther : f.city }); return; }
+      if (res.ok) { setState("done"); track("generate_lead", { method: "form", form: "contact", service: f.type, city: f.city === OTHER ? f.cityOther : f.city, page_path: window.location.pathname, page_location: window.location.href }); return; }
       if (res.status === 422 && data.errors) { setErrors(data.errors); setState("idle"); return; }
       setState("fail");
     } catch { setState("fail"); }
@@ -163,10 +171,10 @@ export function Form() {
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className=" bg-ink p-8 text-ivory md:p-12">
         <span className="grid h-14 w-14 place-items-center rounded-full bg-brass text-2xl text-ink">✓</span>
         <h2 className="mt-8 text-4xl font-semibold tracking-tight md:text-5xl">Thank you, {f.name.split(" ")[0]}.</h2>
-        <p className="mt-4 max-w-md text-ivory/75">We&apos;ve received your details and will call you within one working day to plan your site visit.</p>
+        <p className="mt-4 max-w-md text-ivory/75">Thank you. We will call you shortly. You are always welcome to visit our studio: Monday to Saturday, 10 am to 7 pm. +91 99256 18895.</p>
         <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="btn-fill btn-fill-ink mt-8 inline-flex items-center gap-2 rounded-full bg-brass px-6 py-3 font-semibold text-ink">Prefer WhatsApp? Message us now</a>
         <br />
-        <button onClick={() => { setF(empty); setState("idle"); }} className="group mt-8 text-sm font-semibold underline underline-offset-4"><RollText>Send another enquiry</RollText></button>
+        <button onClick={() => { setF(empty); setState("idle"); const gj = states.find((s) => s.t === "Gujarat"); if (gj) pickState(gj.v, "Surat"); }} className="group mt-8 text-sm font-semibold underline underline-offset-4"><RollText>Send another enquiry</RollText></button>
       </motion.div>
     );
   }
@@ -178,10 +186,10 @@ export function Form() {
         <div className="grid gap-8 md:grid-cols-2">
           <Field label="Full name" name="name" value={f.name} onChange={set("name")} error={errors.name} required autoComplete="name" />
           <Field label="Phone" name="phone" type="tel" value={f.phone} onChange={set("phone")} error={errors.phone} required autoComplete="tel" />
-          <Select label="State" required search value={f.state} onChange={pickState} placeholder="Select your state" options={states} error={errors.state} loading={states.length === 0} />
-          <Select label="City" required search value={f.city} onChange={set("city")} placeholder={f.state ? "Select your city" : "Choose a state first"} error={errors.city}
+          <Select label="State (optional)" search value={f.state} onChange={(v) => pickState(v)} placeholder="Select your state" options={states} error={errors.state} loading={states.length === 0} />
+          <Select label="City (optional)" search value={f.city} onChange={set("city")} placeholder={f.state ? "Select your city" : "Choose a state first"} error={errors.city}
             disabled={!f.state || loadingCities} loading={loadingCities} options={[...cities, { v: OTHER, t: "My city isn't listed" }]} />
-          {f.city === OTHER && <Field label="Your city" name="cityOther" value={f.cityOther} onChange={set("cityOther")} required />}
+          {f.city === OTHER && <Field label="Your city" name="cityOther" value={f.cityOther} onChange={set("cityOther")} />}
           <Field label="Email (optional)" name="email" type="email" value={f.email} onChange={set("email")} error={errors.email} autoComplete="email" />
         </div>
       </fieldset>
@@ -189,7 +197,7 @@ export function Form() {
         <legend className="mb-2 flex items-center gap-3 text-sm font-semibold tracking-[0.2em] text-ink/65 uppercase"><span className="grid h-6 w-6 place-items-center rounded-full bg-ink text-xs tracking-normal text-ivory">2</span>About your project</legend>
         <div className="grid gap-8 md:grid-cols-2">
           <Select label="What are you looking for?" value={f.type} onChange={set("type")} placeholder="Select a service" options={enquiryTypes.map((t) => ({ v: t, t }))} error={errors.type} />
-          <Select label="Your budget" required value={f.budget} onChange={set("budget")} placeholder="Select a budget range" error={errors.budget}
+          <Select label="Your budget (optional)" value={f.budget} onChange={set("budget")} placeholder="Select a budget range" error={errors.budget}
             options={budgets.map((b) => ({ v: b.v, t: b.t, hint: b.tier }))} />
         </div>
         <Field label="Tell us about your space (optional)" name="message" value={f.message} onChange={set("message")} multiline />
@@ -197,15 +205,15 @@ export function Form() {
       {/* Honeypot: hidden from people, bots fill it in */}
       <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden value={f.company} onChange={(e) => set("company")(e.target.value)} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
       <div className="flex flex-wrap items-center justify-between gap-6">
-        <p className="max-w-xs text-sm text-ink/65">{tier ? <>Enquiry category: <strong className="font-semibold text-ink">{tier}</strong>. </> : null}No obligation.</p>
+        <p className="max-w-xs text-sm text-ink/65">{tier ? <>Enquiry category: <strong className="font-semibold text-ink">{tier}</strong>. </> : null}</p>
         <button type="submit" disabled={state === "sending"} className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-7 font-semibold text-ivory disabled:opacity-60">
           <RollText>{state === "sending" ? "Sending..." : "Send enquiry"}</RollText><Arrow />
         </button>
       </div>
       {state === "fail" && (
         <div role="alert" className="bg-sand p-5 text-sm">
-          <p>We couldn&apos;t send that just now. Message us on WhatsApp to book your site visit, or <a href={mailto} className="font-semibold underline underline-offset-4">email us directly</a> and we&apos;ll reply the same day.</p>
-          <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="btn-fill btn-fill-brass mt-4 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 font-semibold text-ivory">Book a site visit on WhatsApp</a>
+          <p>We couldn&apos;t send that just now. Message us on WhatsApp, or <a href={mailto} className="font-semibold underline underline-offset-4">email us directly</a> and we&apos;ll reply the same day.</p>
+          <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="btn-fill btn-fill-brass mt-4 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 font-semibold text-ivory">Message us on WhatsApp</a>
         </div>
       )}
     </form>

@@ -33,7 +33,7 @@ ${s.faqs.map((f) => `**${f.q}**\n${f.a}`).join("\n\n")}`).join("\n\n---\n\n");
   const projectDocs = projects.map((p) => `### ${p.n}
 
 Page: ${url(`/works/${p.slug}`)}
-${line("Type", p.c)}${line("Location", p.l)}${line("Year", p.y)}${line("Area", p.area)}${line("Completed in", p.days)}
+${line("Type", p.c)}${line("Location", p.l)}${line("Year", p.y)}${line("Area", p.area)}
 ${p.d}
 ${[p.overview, p.challenge && `Challenge: ${p.challenge}`, p.solution && `Solution: ${p.solution}`, p.result && `Result: ${p.result}`].filter(Boolean).join("\n\n")}
 ${p.features?.length ? `\nFeatures:\n${p.features.map((f) => `- ${f}`).join("\n")}` : ""}`).join("\n\n");
@@ -51,25 +51,27 @@ ${g.faqs.map((f) => `**${f.q}**\n${f.a}`).join("\n\n")}`).join("\n\n---\n\n");
 
   const quotes = testimonials.filter((t) => !t.sample).map((t) => `> ${t.quote}\n>\n> — ${t.name}, ${t.role}, ${t.place}`).join("\n\n");
 
-  const body = `# ${BUSINESS.name}: full site content
+  const body = `# THE FURN: full site content
 
 > ${BUSINESS.description}
 
 Short index: ${url("/llms.txt")}
 
 ## About the business
-- Brand name: ${BUSINESS.name} (legal name ${BUSINESS.legalName})
-- What we do: design, manufacture and install modular kitchens, wardrobes, TV units, bedroom and dining furniture and complete home interiors, made to measure
+- Brand name: THE FURN (company: ${BUSINESS.legalName})
+- What we do: modular furniture provider; design and execution of modular kitchens, wardrobes, TV units, bedroom and dining furniture and furniture for the whole home, made to measure
 - Studio: ${CONTACT.address}, India
-- Founded: ${BUSINESS.founded}
-- Cities served: ${STATS.cities.join(", ")}
-- Track record: ${STATS.homes}+ homes delivered; ${STATS.years}+ years of team experience
-- Manufacturing: in-house, on German machinery
+- Experience: since ${BUSINESS.experienceSince} (${STATS.years}+ years). ${BUSINESS.legalName} established ${BUSINESS.founded}. ${STATS.homes}+ homes delivered
+- Cities served: Surat (studio and home base), ${STATS.cities.filter((c) => c !== "Surat").join(", ")}
+- Production: modules are made in our contracted factories in Pune and Mumbai, on German machinery, and installed by our own team
+- Materials: BWP plywood carcasses
 - Hardware warranty: ${STATS.warrantyYears} years
+- Delivery: 45 days from design sign-off to handover
+- Process: visit our studio first, then design and an itemised fixed quote, then an advance, then a site visit for measurements
 - Phone / WhatsApp: ${CONTACT.phone.label}
 - Email: ${CONTACT.email}
-- Hours: ${CONTACT.hours}
-- Website: ${SITE_URL}
+- Hours: ${CONTACT.hours}. ${CONTACT.closed}. ${CONTACT.walkIns}.
+- Website: ${SITE_URL}/
 
 ## How we work
 ${processDetail.map((st, i) => `${i + 1}. **${st.t}:** ${st.d} You leave with: ${st.out}.`).join("\n")}
@@ -92,7 +94,7 @@ ${quotes}
 
 # Contact
 
-Book a site visit: ${url("/contact")} · ${CONTACT.phone.label} · ${CONTACT.email}
+Visit our studio to see more: ${url("/contact")} · ${CONTACT.phone.label} · ${CONTACT.email}. ${CONTACT.walkIns}.
 `;
   return new Response(body.replace(/\n{3,}/g, "\n\n"), { headers: { "Content-Type": "text/markdown; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }

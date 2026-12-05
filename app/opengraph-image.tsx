@@ -16,11 +16,11 @@ export default function Image() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", fontSize: 84, fontWeight: 700, lineHeight: 1.02, letterSpacing: -3 }}>
           <span>Modular kitchens,</span>
-          <span>wardrobes & interiors</span>
+          <span>wardrobes & furniture</span>
           <span style={{ color: "#b9a88f" }}>made to measure.</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#f3f1edb0" }}>
-          <span>Designed in-house · Built on German machinery · Installed by our team</span>
+          <span>Design and execution · Experience since 2004 · Walk-ins welcome</span>
           <span>thefurn.co</span>
         </div>
       </div>

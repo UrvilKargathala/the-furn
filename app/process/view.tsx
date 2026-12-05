@@ -49,7 +49,7 @@ export function ProcessView() {
         <div className="mt-10 flex flex-wrap items-end justify-between gap-8">
           <BlurIn delay={0.45}><p className="max-w-lg text-lg text-ink/70">Five clear steps, one team the whole way. You always know what happens next, what it costs and when your room will be ready.</p></BlurIn>
           <BlurIn delay={0.6}>
-            <Link href="/contact" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Book a site visit</RollText><Arrow /></Link>
+            <Link href="/contact" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Visit our studio to see more</RollText><Arrow /></Link>
           </BlurIn>
         </div>
 
@@ -78,9 +78,9 @@ export function ProcessView() {
         <Heading text="One team," accent="start to finish" dark />
         <div className="mt-16 grid gap-px bg-ivory/10 md:grid-cols-3">
           {[
-            ["Designed in-house", "The people who measure your room are the people who design it."],
-            ["Built on German machinery", "Every module is cut, edge-banded and assembled with high precision and a clean finish."],
-            ["Installed by our own team", "No subcontractors on site. We align, clean up and hand over ourselves."],
+            ["Designed with you", "The people you meet in the studio are the people who design it. We measure the room after the quote and advance."],
+            ["Made in our contracted factories", "Every module is cut, edge-banded and assembled in our contracted factories in Pune and Mumbai, on German machinery, with high precision and a clean finish."],
+            ["Installed by our own team", "No subcontractors on site. Our team aligns, cleans up and hands over."],
           ].map(([t, d], i) => (
             <Reveal key={t} delay={i * 0.1} className="bg-ink p-8 md:p-10">
               <span className="text-sm font-semibold text-brass">{pad(i + 1)}</span>

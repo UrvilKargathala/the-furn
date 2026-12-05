@@ -37,7 +37,7 @@ export function GuidesView() {
       <section className="px-5 pt-40 pb-16 md:px-12 md:pt-48">
         <PageHero label="Guides" lines={["Know before", "you build."]} />
         <BlurIn delay={0.4}>
-          <p className="mt-10 max-w-xl text-lg text-ink/70">Straight answers to the questions we hear most, from choosing a kitchen layout to planning a wardrobe, written by the team that designs and builds them in Surat.</p>
+          <p className="mt-10 max-w-xl text-lg text-ink/70">Straight answers to the questions we hear most, from choosing a kitchen layout to planning a wardrobe, written by the team that designs and executes them in Surat.</p>
         </BlurIn>
       </section>
       <section className="px-5 pb-24 md:px-12 md:pb-32">
@@ -126,7 +126,7 @@ export function GuideView({ g }: { g: Guide }) {
       {work.length > 0 && (
         <section className="bg-sand px-5 py-24 md:px-12 md:py-32">
           <Label>See it in our work</Label>
-          <Heading text="Homes we've" accent="designed and built" />
+          <Heading text="Homes we've" accent="designed and executed" />
           <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {work.map((p, i) => (
               <Reveal key={p.slug} delay={i * 0.08}>

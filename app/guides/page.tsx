@@ -5,7 +5,7 @@ import { GuidesView } from "./view";
 
 const page = {
   title: "Guides: Modular Kitchens, Wardrobes & Interiors",
-  description: "Straight answers from our Surat design-and-build team: kitchen layouts, shutter finishes, hardware, how a modular kitchen is made, and wardrobe planning.",
+  description: "Straight answers from our Surat design-and-execution team: kitchen layouts, shutter finishes, hardware, how a project comes together, and wardrobe planning.",
   path: "/guides",
 };
 export const metadata: Metadata = pageMeta(page);

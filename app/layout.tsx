@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import "./globals.css";
 import { HoverCursor } from "./fx";
-import { WhatsAppFab } from "./ui";
+import { MobileContactBar } from "./ui";
 import { BUSINESS, SITE_URL } from "./content/site";
-import { JsonLd, businessLd, websiteLd } from "./seo";
+import { JsonLd, businessLd, organizationLd, websiteLd } from "./seo";
 import { Analytics } from "./analytics";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-body" });
@@ -12,22 +12,24 @@ const manrope = Manrope({ subsets: ["latin"], variable: "--font-body" });
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "The Furn | Modular Kitchens, Wardrobes & Interiors in Surat",
+    default: "The Furn | Modular Kitchens, Wardrobes & Furniture in Surat",
     template: "%s | The Furn",
   },
-  description: "Modular kitchens, wardrobes and complete home interiors in Surat, designed in-house, built on German machinery and installed by our team. Fixed, itemised quote.",
+  description: "Modular kitchens, wardrobes and furniture in Surat. Design and execution, experience since 2004. Visit our studio to see more. +91 99256 18895",
   applicationName: BUSINESS.name,
-  keywords: ["modular kitchen Surat", "wardrobe Surat", "interior designer Surat", "modular furniture Surat", "TV unit design", "custom furniture Gujarat", "home interiors Surat"],
+  keywords: ["modular kitchen Surat", "wardrobe Surat", "modular furniture Surat", "TV unit design", "custom furniture Gujarat", "home interiors Surat"],
   authors: [{ name: BUSINESS.name, url: SITE_URL }],
   creator: BUSINESS.name,
   publisher: BUSINESS.name,
-  category: "Home & Interior Design",
+  category: "Modular Furniture",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: BUSINESS.name,
     locale: "en_IN",
     url: "/",
+    title: "The Furn | Modular Kitchens, Wardrobes & Furniture in Surat",
+    description: "Modular kitchens, wardrobes and furniture in Surat. Design and execution, experience since 2004. Visit our studio to see more. +91 99256 18895",
   },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-video-preview": -1, "max-snippet": -1 } },
@@ -44,9 +46,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN" className={manrope.variable}>
       <body className="font-sans antialiased" suppressHydrationWarning>
+        <JsonLd data={organizationLd} />
         <JsonLd data={businessLd} />
         <JsonLd data={websiteLd} />
-        {children}<HoverCursor /><WhatsAppFab />
+        {children}<HoverCursor /><MobileContactBar />
         <Analytics />
       </body>
     </html>

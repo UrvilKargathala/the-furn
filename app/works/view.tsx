@@ -23,7 +23,7 @@ export function WorksView() {
       </section>
 
       <WorksFilter />
-      <EnquiryBand title="Planning your own space?" text="Tell us about your home and we'll visit, measure and give you a fixed quote." />
+      <EnquiryBand title="Planning your own space?" text="Visit our studio to see more. Walk-ins are welcome. Share your details, finalise a fixed, itemised quote, and after an advance we visit the site and study it." />
 
       <section>
         <div className="px-5 pb-14 md:px-12"><Label>Spotlight</Label><Heading text="Stories worth" accent="a closer look" /></div>
@@ -41,7 +41,7 @@ export function WorksView() {
 export function WorkDetailView({ p }: { p: Project }) {
   const idx = projects.indexOf(p);
   const next = projects[(idx + 1) % projects.length];
-  const meta = [["Category", p.c], ["Service", p.service], ["Year", p.y], ["Location", p.l && `${p.l}, India`], ["Area", p.area], ["Timeline", p.days]].filter(([, v]) => v);
+  const meta = [["Category", p.c], ["Service", p.service], ["Year", p.y], ["Location", p.l && `${p.l}, India`], ["Area", p.area]].filter(([, v]) => v);
   const story = [["Overview", p.overview], ["The challenge", p.challenge], ["Our solution", p.solution]].filter(([, v]) => v);
   return (
     <main>
@@ -137,7 +137,7 @@ export function WorkDetailView({ p }: { p: Project }) {
         </div>
       </section>
 
-      <EnquiryBand title="Want something like this?" text={`We can design and build a space like ${p.n} around your home, your storage and your budget.`} />
+      <EnquiryBand title={`Planning a space like ${p.n}?`} text="Visit our studio to see more. Walk-ins are welcome." />
 
       {/* Next project */}
       <Link href={`/works/${next.slug}`} data-cursor="Next" className="group relative flex h-[80svh] flex-col justify-end overflow-hidden bg-ink px-5 py-10 text-ivory md:px-12 md:py-12">
