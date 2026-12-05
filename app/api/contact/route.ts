@@ -21,13 +21,11 @@ export async function POST(req: Request) {
   if (!/^[+\d][\d\s()-]{8,}$/.test(phone)) errors.phone = "Please enter a valid phone number";
   // Email is optional, but must be valid when given
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = "Please enter a valid email";
-  if (state.length < 2) errors.state = "Please choose your state";
-  if (city.length < 2) errors.city = "Please choose your city";
-  if (!budget) errors.budget = "Please choose a budget";
+  // Only name and phone are required; state, city and budget are optional
   if (type && !enquiryTypes.includes(type)) errors.type = "Please choose from the list";
   if (Object.keys(errors).length) return Response.json({ errors }, { status: 422 });
 
-  const inquiry: Inquiry = { name, phone, email, state, city, type, message, budget: budget!, pageUrl: str(b.pageUrl, 500) || req.headers.get("referer") || "" };
+  const inquiry: Inquiry = { name, phone, email, state, city, type, message, budget: budget ?? { v: "", t: "Not given", tier: "Not given" }, pageUrl: str(b.pageUrl, 500) || req.headers.get("referer") || "" };
 
   // The two channels run side by side and never depend on each other.
   // The visitor sees success if either one delivered; an error only if both failed.

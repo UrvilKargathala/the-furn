@@ -10,9 +10,17 @@ export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
+// Search snippets stop at about 155 characters: keep whole sentences that fit
+const short = (d: string) => {
+  if (d.length <= 155) return d;
+  const cut = d.slice(0, 155);
+  const end = cut.lastIndexOf(". ");
+  return end > 60 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(" "))}…`;
+};
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = getProject((await params).slug);
-  return p ? pageMeta({ title: `${p.n}: ${p.c}${p.l ? ` in ${p.l}` : ""}`, description: p.d.length < 120 ? `${p.d} Designed and built by The Furn in ${p.l || "Surat"}.` : p.d, path: `/works/${p.slug}`, image: p.i }) : {};
+  return p ? pageMeta({ title: `${p.n}: ${p.c}${p.l ? ` in ${p.l}` : ""}`, description: p.d.length < 120 ? `${p.d} Designed and executed by The Furn in ${p.l || "Surat"}.` : short(p.d), path: `/works/${p.slug}`, image: p.i }) : {};
 }
 
 // The slug is read inside Suspense so the page shell (and the streamed metadata) never blocks navigation

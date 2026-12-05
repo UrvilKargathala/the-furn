@@ -67,7 +67,7 @@ export const guides: Guide[] = [
       {
         h: "How we decide with you",
         p: [
-          "We measure your kitchen, mark the fixed points (plumbing, gas, windows, doors) and ask how you cook and who uses the kitchen. Then we show the layout as a scaled 2D plan and 3D views before anything is made, so you can see how it works for your home.",
+          "In the studio we ask how you cook and who uses the kitchen, and work from your floor plan. Then we show the layout as a scaled 2D plan and 3D views before anything is made, so you can see how it works for your home. After the quote and advance, we measure the site and mark the fixed points (plumbing, gas, windows, doors).",
         ],
       },
     ],
@@ -199,7 +199,7 @@ export const guides: Guide[] = [
         ],
       },
       {
-        h: "Brands we build with",
+        h: "Brands we work with",
         p: [
           "We use hardware and materials from established brands including Blum, Hettich, Häfele, Grass, Kesseböhmer, Higold, Fenix and Rehau, chosen to suit each fitting and budget. You see and try the hardware on real samples in our studio before you sign off the quote.",
         ],
@@ -215,51 +215,51 @@ export const guides: Guide[] = [
   },
   {
     slug: "modular-kitchen-process",
-    t: "How a modular kitchen is made, from measurement to handover",
+    t: "How a modular kitchen comes together, from studio visit to handover",
     seo: {
-      title: "How a Modular Kitchen Is Made: Steps and Timeline",
-      description: "Every step of a modular kitchen, from site measurement and 3D design to factory production and installation, and how long the whole process usually takes.",
+      title: "How a Modular Kitchen Comes Together",
+      description: "A modular kitchen step by step: studio visit, design and fixed quote, advance then site visit, production in contracted factories, installation.",
     },
     short: "What happens at each step, what you decide, and how long it takes.",
-    answer: "A modular kitchen moves through five steps: site measurement, layout and 3D design, choosing materials and signing a fixed quote, factory production, and installation. Most of our kitchens take about five to six weeks from design sign-off to handover; two recent kitchens of 180 and 260 sq ft took 35 and 42 days.",
+    answer: "A modular kitchen moves through five steps: a studio visit, design and an itemised fixed quote, an advance and then a site visit, production in our contracted factories in Pune and Mumbai on German machinery, and installation by our own team. Most kitchens take 45 days from design sign-off to handover.",
     photo: "studio-furn",
     read: 5,
     updated: "2026-11-26",
     sections: [
       {
-        h: "1. Site visit and measurement",
+        h: "1. Visit our studio",
         p: [
-          "We measure the room precisely, check plumbing, gas and electrical points, and talk about how you cook, what appliances you have and who uses the kitchen. Accurate measurement is the foundation: modules are made to the millimetre, so the plan has to be right.",
+          "Walk-ins are welcome. You see finishes, colour combinations and hardware on real samples, and tell us how you cook, what appliances you have and who uses the kitchen. Bring a floor plan or rough sizes if you have them.",
         ],
       },
       {
-        h: "2. Layout and 3D design",
+        h: "2. Design and a fixed quote",
         p: [
-          "You get a scaled 2D layout and 3D views of your kitchen, with storage planned around what you actually own. This is the time to change your mind: moving a drawer or a tall unit costs nothing on screen.",
+          "You get a scaled 2D layout and 3D views of your kitchen, with storage planned around what you actually own. This is the time to change your mind: moving a drawer or a tall unit costs nothing on screen. Then you choose shutters, finishes, countertops and hardware and receive an itemised, fixed quote, with every module and fitting listed.",
         ],
       },
       {
-        h: "3. Materials and a fixed quote",
+        h: "3. Advance, then site visit",
         p: [
-          "You choose shutters, finishes, countertops and hardware from real samples, then sign off an itemised, fixed quote. Every module and fitting is listed with its price, so nothing changes later.",
+          "Once the quote is finalised and an advance is paid, we visit the site and study it: exact measurements, plumbing, gas and electrical points, and how the room is used. Modules are made to the millimetre, so these measurements are the foundation.",
         ],
       },
       {
-        h: "4. Factory production",
+        h: "4. Production",
         p: [
-          "Every module is cut, edge-banded and assembled on German machinery in our factory. Making modules off-site keeps dust and noise out of your home and gives a precise, durable finish. While production runs, the site can be prepared: plumbing, electrical points and any civil work.",
+          "Every module is cut, edge-banded and assembled in our contracted factories in Pune and Mumbai, on German machinery. Making modules off-site keeps dust and noise out of your home and gives a precise, durable finish. While production runs, the site can be prepared: plumbing, electrical points and any civil work.",
         ],
       },
       {
         h: "5. Installation and handover",
         p: [
-          "Our own team installs the modules, coordinates the countertop, sink and backsplash, aligns every door and drawer and cleans up. We then walk you through care and warranty. Installation itself usually takes a few days.",
+          "Our own team installs the modules, coordinates the countertop, sink and backsplash, aligns every door and drawer and cleans up. We then walk you through care and the 15-year hardware warranty.",
         ],
       },
       {
         h: "How long does it take?",
         p: [
-          "Most of our kitchens take about five to six weeks from design sign-off to handover. Two recent kitchens of 180 and 260 sq ft took 35 and 42 days. Timelines grow with size, finish (PU paint and veneer take longer than laminate) and any civil work needed before installation.",
+          "Most kitchens take 45 days from design sign-off to handover. Keeping civil work, tiling and electrical changes ready before installation helps the kitchen arrive on that schedule.",
         ],
       },
       {
@@ -270,8 +270,8 @@ export const guides: Guide[] = [
       },
     ],
     faqs: [
-      { q: "How long does a modular kitchen take?", a: "Most of our kitchens take about five to six weeks from design sign-off to handover. Two recent kitchens of 180 and 260 sq ft took 35 and 42 days." },
-      { q: "Do I need to finish tiling before the kitchen is installed?", a: "Yes, flooring, wall tiling (except the backsplash), plumbing and electrical points should be ready before installation. We confirm exactly what is needed during the site visit." },
+      { q: "How long does a modular kitchen take?", a: "Most kitchens take 45 days from design sign-off to handover." },
+      { q: "Do I need to finish tiling before the kitchen is installed?", a: "Yes, flooring, wall tiling (except the backsplash), plumbing and electrical points should be ready before installation. We confirm exactly what is needed when we visit the site, after the quote and advance." },
       { q: "Can I change the design after signing the quote?", a: "Small changes are possible before production starts. Once modules are being made, changes add cost and time, which is why we show the full 3D design before you sign." },
     ],
     services: ["modular-kitchens", "complete-interiors"],

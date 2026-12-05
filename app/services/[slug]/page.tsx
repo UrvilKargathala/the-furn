@@ -31,7 +31,7 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
     <>
       <JsonLd data={serviceLd(s)} />
       <JsonLd data={faqLd(s.faqs, `/services/${s.slug}`)} />
-      <JsonLd data={breadcrumbLd([["Services", "/services"], [s.t, `/services/${s.slug}`]])} />
+      <JsonLd data={breadcrumbLd([["Services", "/services"], [`${s.t} in Surat`, `/services/${s.slug}`]])} />
       <ServiceDetailView s={s} />
     </>
   );

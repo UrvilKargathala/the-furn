@@ -11,8 +11,8 @@ import { Pic } from "../pic";
 // ponytail: placeholder studio content, replace with real team, awards and history
 
 const journey = [
-  { y: "Before", t: "Two decades at the bench", d: `Our founders spend ${STATS.years}+ years designing and building kitchens, wardrobes and interiors.` },
-  { y: "2021", t: "The Furn is founded", d: "A design-and-build studio opens in Surat, with every module precision-built on German machinery." },
+  { y: "2004", t: "Experience since 2004", d: `Our founder started this journey in 2004, with ${STATS.years}+ years of designing and executing kitchens, wardrobes and interiors.` },
+  { y: "2021", t: "THE FURN PROJECTS is established", d: "Our modular furniture studio opens in Surat. Modules are made in our contracted factories in Pune and Mumbai, on German machinery." },
   { y: "Today", t: "Across India", d: `Our own install teams work in ${STATS.cities.slice(0, -1).join(", ")} and ${STATS.cities.at(-1)}.` },
 ];
 
@@ -43,7 +43,7 @@ export function HomesStat() {
 // 2. Years of craft + hardware warranty, side by side
 export function CraftStats() {
   const items = [
-    { n: `${STATS.years}+`, k: "Years of craft", d: `${STATS.years}+ years of designing, building and refining, and learning something from every home.` },
+    { n: `${STATS.years}+`, k: "Years of craft", d: `${STATS.years}+ years of designing, executing and refining, and learning something from every home.` },
     { n: `${STATS.warrantyYears} yr`, k: "Hardware warranty", d: "Every hinge, channel and fitting we install is covered, and we come back if anything needs attention." },
   ];
   return (
@@ -149,7 +149,7 @@ export function FinalCta() {
             <span className="block"><SplitText text="Ready to transform" /></span><span className="block"><SplitText text="your space?" className="text-[#92908c]" delay={0.2} /></span>
           </h2>
           <Reveal delay={0.3} className="mt-10 flex flex-wrap justify-center gap-3">
-            <Link href="/contact" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Book a consultation</RollText><Arrow /></Link>
+            <Link href="/contact" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Visit our studio to see more</RollText><Arrow /></Link>
             <Link href="/works" className="btn-fill btn-fill-ink group rounded-full border border-ink/20 bg-ivory/80 px-6 py-3 font-semibold backdrop-blur"><RollText>See our work</RollText></Link>
           </Reveal>
         </div>

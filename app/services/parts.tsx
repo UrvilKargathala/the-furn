@@ -10,7 +10,7 @@ import type { Service } from "../content/types";
 
 export const reasons = [
   { t: "Made to measure", d: "Every module is sized to your wall, your ceiling and your appliances, never a catalogue size.", c: "bg-ink text-ivory", r: -5 },
-  { t: "German machinery", d: "Cut, edge-banded and assembled on German machines for precision you can see in every joint.", c: "bg-brass text-ivory", r: 4 },
+  { t: "German machinery", d: "Cut, edge-banded and assembled in our contracted factories in Pune and Mumbai, on German machinery, for precision you can see in every joint.", c: "bg-brass text-ivory", r: 4 },
   { t: "45-day delivery", d: "A fixed timeline from design sign-off to handover, with weekly site updates.", c: "bg-sand text-ink", r: -3 },
   { t: "15-year warranty", d: "Branded hardware and BWP carcasses backed by a 15-year warranty.", c: "bg-walnut text-ivory", r: 2 },
 ];
@@ -74,14 +74,14 @@ export function OptionCard({ o, i, active, onActive }: { o: Service["options"][n
 
 // Common questions: native <details> so every answer is in the page HTML for search engines and
 // AI assistants, while visitors open one at a time. The first is open so the format is obvious.
-export function Faqs({ name, faqs, links = [] }: { name: string; faqs: { q: string; a: string }[]; links?: { t: string; href: string }[] }) {
+export function Faqs({ name, faqs, links = [], accent }: { name: string; faqs: { q: string; a: string }[]; links?: { t: string; href: string }[]; accent?: string }) {
   return (
     <section id="faq" className="px-5 pb-24 md:px-12 md:pb-32">
       <div className="grid gap-12 md:grid-cols-[1fr_1.6fr] md:gap-20">
         <div className="md:sticky md:top-32 md:self-start">
           <Label>FAQ</Label>
-          <Heading text="Questions about" accent={name.toLowerCase()} />
-          <Reveal><p className="mt-6 max-w-sm text-lg text-ink/70">Still unsure? Message us on WhatsApp or book a site visit and we&apos;ll answer for your space.</p></Reveal>
+          <Heading text="Questions about" accent={accent ?? name.toLowerCase()} />
+          <Reveal><p className="mt-6 max-w-sm text-lg text-ink/70">Still unsure? Message us on WhatsApp, or visit our studio to see more. Walk-ins are welcome.</p></Reveal>
           {links.length > 0 && (
             <Reveal delay={0.1}>
               <p className="mt-10 text-xs font-semibold tracking-[0.2em] text-ink/65 uppercase">Read our guides</p>

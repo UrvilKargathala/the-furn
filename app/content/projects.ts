@@ -10,7 +10,7 @@ const film = (path: string) => `${MEDIA}/works/${path}.mp4?v=2`;
 
 export const projects: Project[] = [
   {
-    slug: "serene-art", n: "Serene Art", c: "Modular Kitchen", cat: "Kitchen", l: "Surat", y: "2024", area: "180 sq ft", days: "35 days", client: "Private Residence",
+    slug: "serene-art", n: "Serene Art", c: "Modular Kitchen", cat: "Kitchen", l: "Surat", y: "2024", area: "180 sq ft", days: "", client: "Private Residence",
     d: "A calm L-shaped kitchen in matte sage and oak, with tall pantry units and a hidden appliance wall.",
     i: work("serene-art", "cover"), gallery: [work("serene-art", "01"), work("serene-art", "02")],
     service: "Furniture", credits: [{ n: "Ar. Aditya Sutariya", r: "Architect" }, { n: "Manan Surti", r: "Visual Team" }],
@@ -23,7 +23,7 @@ export const projects: Project[] = [
     quote: { t: "It finally feels like part of the living room, not a separate workroom.", by: "Homeowner, Serene Art" },
   },
   {
-    slug: "island-axis", n: "Island Axis", c: "Modular Kitchen", cat: "Kitchen", l: "Surat", y: "2024", area: "260 sq ft", days: "42 days", client: "Private Villa",
+    slug: "island-axis", n: "Island Axis", c: "Modular Kitchen", cat: "Kitchen", l: "Surat", y: "2024", area: "260 sq ft", days: "", client: "Private Villa",
     d: "An open island kitchen built for family cooking, with marble tops and warm under-cabinet lighting.",
     i: work("island-axis", "cover"), gallery: [work("island-axis", "01"), work("island-axis", "02")],
     service: "Furniture", credits: [{ n: "Ar. Smit Vaghasiya", r: "Architect" }, { n: "Manan Surti", r: "Visual Team" }],
@@ -36,7 +36,7 @@ export const projects: Project[] = [
     quote: { t: "The island is where we all end up, every single evening.", by: "Homeowner, Island Axis" },
   },
   {
-    slug: "beige-bailey", n: "Beige Bailey", c: "Modular Kitchen", cat: "Kitchen", l: "Surat", y: "2024", area: "2,400 sq ft", days: "90 days", client: "3BHK Apartment",
+    slug: "beige-bailey", n: "Beige Bailey", c: "Modular Kitchen", cat: "Kitchen", l: "Surat", y: "2024", area: "2,400 sq ft", days: "", client: "3BHK Apartment",
     d: "A full 3BHK interior in soft beige tones, from the living room panelling to every bedroom wardrobe.",
     i: work("beige-bailey", "cover"), gallery: [work("beige-bailey", "01"), work("beige-bailey", "02")],
     service: "Furniture", credits: [{ n: "Ar. Shushil Patel", r: "Architect" }, { n: "Manan Surti", r: "Visual Team" }],
@@ -62,7 +62,7 @@ export const projects: Project[] = [
     quote: { t: "", by: "" },
   },
   {
-    slug: "amber-travertine", n: "Amber Travertine", c: "Weekend Home", cat: "Weekend Home", l: "Surat", y: "2026", area: "6,000 sq ft", days: "21 days", client: "Private Residence",
+    slug: "amber-travertine", n: "Amber Travertine", c: "Weekend Home", cat: "Weekend Home", l: "Surat", y: "2026", area: "6,000 sq ft", days: "", client: "Private Residence",
     d: "A 6,000 sq ft weekend home with a book-matched marble TV wall, warm timber panelling and solid-wood lounge seating, plus a family dining room with a pooja corner.",
     i: workJpg("avadh-ayuska", "02"), gallery: [workJpg("avadh-ayuska", "01"), workJpg("avadh-ayuska", "03"), workJpg("avadh-ayuska", "04"), workJpg("avadh-ayuska", "05"), workJpg("avadh-ayuska", "06"), workJpg("avadh-ayuska", "07"), workJpg("avadh-ayuska", "08"), workJpg("avadh-ayuska", "09"), workJpg("avadh-ayuska", "10"), workJpg("avadh-ayuska", "11")],
     service: "Furniture", credits: [{ n: "Ar. Aditya Sutariya", r: "Architect" }, { n: "Tysh Marketing", r: "Visual Team" }],

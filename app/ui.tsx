@@ -11,13 +11,17 @@ import { services } from "./content/services";
 const phoneIcon = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" /></svg>;
 const waIcon = (c = "h-6 w-6") => <svg viewBox="0 0 24 24" fill="currentColor" className={c} aria-hidden><path d="M12 3a9 9 0 00-7.8 13.5L3 21l4.6-1.2A9 9 0 1012 3zm4.4 12.3c-.2.5-1.1 1-1.6 1-.4.1-.9.1-2.9-.7-2.4-1-4-3.4-4.1-3.6-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.2.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z" /></svg>;
 
-// Floating WhatsApp button, phones only (desktop visitors have the nav and CTA)
-export function WhatsAppFab() {
+// Call + WhatsApp bar fixed to the bottom on phones and tablets (desktop visitors have the nav and CTA)
+export function MobileContactBar() {
   return (
-    <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp"
-      className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-xl shadow-black/25 transition-transform active:scale-95 lg:hidden">
-      {waIcon("h-7 w-7")}
-    </a>
+    <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-px bg-black/10 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <a href={CONTACT.phone.href} className="flex items-center justify-center gap-2 bg-ink py-4 text-sm font-semibold text-ivory">
+        {phoneIcon}Call {CONTACT.phone.label}
+      </a>
+      <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 bg-[#25D366] py-4 text-sm font-semibold text-white">
+        {waIcon("h-5 w-5")}WhatsApp us
+      </a>
+    </div>
   );
 }
 import { Pic } from "./pic";
@@ -133,6 +137,11 @@ export function Loader({ onReveal, onDone }: { onReveal: () => void; onDone: () 
 let navIntroPlayed = false;
 
 // `light` = page starts on a light background, so the bar needs its dark fill even at the top
+// Pages shown in a dropdown under a main menu item
+const subLinks: Record<string, [string, string][]> = {
+  "/studio": [["Our studio", "/studio"], ["Modular furniture in Surat", "/surat"]],
+};
+
 export function Nav({ show = true, light = false }: { show?: boolean; light?: boolean }) {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -150,7 +159,7 @@ export function Nav({ show = true, light = false }: { show?: boolean; light?: bo
   });
   const clear = atTop && !light;
   const path = usePathname();
-  const current = links.map(([, h]) => h).find((h) => h !== "/contact" && (h === "/" ? path === "/" : path.startsWith(h)));
+  const current = path.startsWith("/surat") ? "/studio" : links.map(([, h]) => h).find((h) => h !== "/contact" && (h === "/" ? path === "/" : path.startsWith(h)));
   const [hover, setHover] = useState<string | null>(null);
   const pill = hover ?? current;
   const [intro] = useState(() => !navIntroPlayed);
@@ -164,7 +173,7 @@ export function Nav({ show = true, light = false }: { show?: boolean; light?: bo
         {/* One pill glides behind whichever link is hovered, and rests on the current page otherwise */}
         <ul onMouseLeave={() => setHover(null)} className={`hidden items-center gap-1 transition-all duration-500 lg:flex text-[17px]`}>
           {links.map(([t, h]) => (
-            <li key={t}>
+            <li key={t} className="group/sub relative">
               {h === "/contact"
                 ? <Link href={h} className="btn-fill btn-fill-ivory group ml-2 block rounded-full bg-brass px-5 py-2 font-semibold text-ink"><RollText>{t}</RollText></Link>
                 : <Link href={h} onMouseEnter={() => setHover(h)} onFocus={() => setHover(h)} aria-current={current === h ? "page" : undefined}
@@ -175,6 +184,16 @@ export function Nav({ show = true, light = false }: { show?: boolean; light?: bo
                     )}
                     <RollText>{t}</RollText>
                   </Link>}
+              {subLinks[h] && (
+                // Dropdown on hover or keyboard focus
+                <div className="invisible absolute top-full left-0 pt-3 opacity-0 transition-all duration-300 group-hover/sub:visible group-hover/sub:opacity-100 group-focus-within/sub:visible group-focus-within/sub:opacity-100">
+                  <ul className="min-w-60 rounded-2xl border border-ivory/10 bg-ink/95 p-2 text-base shadow-xl backdrop-blur-xl">
+                    {subLinks[h].map(([st, sh]) => (
+                      <li key={sh}><Link href={sh} className="block rounded-xl px-4 py-2.5 whitespace-nowrap hover:bg-ivory/10">{st}</Link></li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -190,7 +209,12 @@ export function Nav({ show = true, light = false }: { show?: boolean; light?: bo
         transition={{ duration: 0.4, ease }}
         className="border-b border-ivory/10 bg-ink/90 p-3 text-ivory backdrop-blur-xl lg:hidden">
         {links.map(([t, h]) => (
-          <Link key={t} href={h} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 text-lg font-medium hover:bg-ivory/10">{t}</Link>
+          <div key={t}>
+            <Link href={h} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 text-lg font-medium hover:bg-ivory/10">{t}</Link>
+            {subLinks[h]?.filter(([, sh]) => sh !== h).map(([st, sh]) => (
+              <Link key={sh} href={sh} onClick={() => setOpen(false)} className="block rounded-2xl py-2.5 pr-4 pl-8 text-base text-ivory/80 hover:bg-ivory/10">{st}</Link>
+            ))}
+          </div>
         ))}
         <div className="mt-2 grid grid-cols-2 gap-2 border-t border-ivory/10 pt-3">
           <a href={CONTACT.phone.href} className="flex items-center justify-center gap-2 rounded-full bg-brass px-4 py-3 font-semibold text-ink">{phoneIcon}Call us</a>
@@ -212,7 +236,7 @@ export function EnquiryBand({ title, text }: { title: string; text: string }) {
           <p className="mt-3 max-w-xl text-lg text-ink/70">{text}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link href="/contact" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Book a site visit</RollText><Arrow /></Link>
+          <Link href="/contact" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Visit our studio to see more</RollText><Arrow /></Link>
           <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="btn-fill btn-fill-ink group rounded-full border border-ink/25 px-6 py-3 font-semibold"><RollText>WhatsApp us</RollText></a>
         </div>
       </Reveal>
@@ -229,12 +253,12 @@ export function Cta() {
           
           <Label dark>Start your project</Label>
           <h2 className="mx-auto mt-6 max-w-4xl text-5xl leading-[1] font-bold tracking-tight md:text-8xl">
-            <span className="block"><SplitText text="Let's build your" /></span><span className="block"><SplitText text="dream space." className="text-stone" delay={0.2} /></span>
+            <span className="block"><SplitText text="Visit our studio" /></span><span className="block"><SplitText text="to see more." className="text-stone italic" delay={0.2} /></span>
           </h2>
           <Reveal delay={0.3}>
-            <p className="mx-auto mt-6 max-w-md text-ivory/75">Book a consultation. We&apos;ll measure, plan and quote, with no obligation.</p>
+            <p className="mx-auto mt-6 max-w-md text-ivory/75">Walk-ins are welcome. See finishes and hardware, share your details, and we&apos;ll help you finalise a fixed, itemised quote.</p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
-              <Link href="/contact" className="btn-fill btn-fill-ivory group flex items-center gap-3 rounded-full bg-brass py-2 pr-2 pl-6 font-semibold"><RollText>Book a consultation</RollText><Arrow /></Link>
+              <Link href="/contact" className="btn-fill btn-fill-ivory group flex items-center gap-3 rounded-full bg-brass py-2 pr-2 pl-6 font-semibold"><RollText>Visit our studio to see more</RollText><Arrow /></Link>
               <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="btn-fill btn-fill-ivory group rounded-full border border-ivory/30 px-6 py-3 font-semibold backdrop-blur-md"><RollText>WhatsApp us</RollText></a>
             </div>
           </Reveal>
@@ -273,13 +297,13 @@ export function Footer() {
   const clipPath = useMotionTemplate`inset(0 ${side}% 0 ${side}% round ${dome}vw ${dome}vw 0 0)`;
   return (
     <footer ref={ref}>
-      <motion.div style={{ clipPath }} className="relative overflow-hidden bg-ink px-5 pt-16 pb-24 text-ivory md:px-12 md:pt-20 md:pb-6">
+      <motion.div style={{ clipPath }} className="relative overflow-hidden bg-ink px-5 pt-16 pb-24 text-ivory md:px-12 md:pt-20 lg:pb-6">
         <Pic src="/works/globcon/11.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-ink via-ink/85 to-ink/35" />
         <div className="relative">
           <div className="grid gap-12 lg:grid-cols-[1.1fr_2fr] lg:gap-14">
             <Reveal>
-              <p className="max-w-md text-2xl leading-snug font-medium tracking-tight md:text-3xl lg:max-w-sm">Tailored modular furniture, designed and built for the way you live.</p>
+              <p className="max-w-md text-2xl leading-snug font-medium tracking-tight md:text-3xl lg:max-w-sm">Tailored modular furniture, designed for the way you live.</p>
               <p className="mt-10 text-sm font-semibold tracking-[0.25em] uppercase lg:mt-12">Follow us</p>
               <ul className="mt-5 flex flex-wrap gap-3">
                 {social.map((s) => (
@@ -294,7 +318,7 @@ export function Footer() {
               <Reveal delay={0.1}>
                 <p className="mb-5 text-xs font-semibold tracking-[0.2em] text-ivory/65 uppercase">Menu</p>
                 <ul className="space-y-0.5 text-base md:text-lg">
-                  {[...links, ["Guides", "/guides"]].map(([t, h]) => <li key={t}><Link href={h} className="group inline-flex min-h-11 items-center text-ivory/85 hover:text-ivory"><RollText>{t}</RollText></Link></li>)}
+                  {links.map(([t, h]) => <li key={t}><Link href={h} className="group inline-flex min-h-11 items-center text-ivory/85 hover:text-ivory"><RollText>{t}</RollText></Link></li>)}
                 </ul>
               </Reveal>
               <Reveal delay={0.2}>

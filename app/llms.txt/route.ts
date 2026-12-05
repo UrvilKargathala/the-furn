@@ -7,24 +7,27 @@ import { guides } from "../content/guides";
 // Built from the same content as the pages, so it never goes out of date.
 export function GET() {
   const url = (p: string) => `${SITE_URL}${p}`;
-  const body = `# ${BUSINESS.name}
+  const body = `# THE FURN
 
 > ${BUSINESS.description}
 
 Full content of every page in one file: ${url("/llms-full.txt")}
 
 ## Key facts
-- Business: design-and-build studio for modular furniture and home interiors
-- Location: ${CONTACT.address}, India
-- Founded: ${BUSINESS.founded}
-- Cities served: ${STATS.cities.join(", ")} (India)
+- Name: THE FURN (company: ${BUSINESS.legalName})
+- What we do: modular furniture provider; design and execution of modular kitchens, wardrobes and furniture
+- Studio address: ${CONTACT.address}, India
+- Hours: ${CONTACT.hours}. ${CONTACT.closed}. ${CONTACT.walkIns}.
 - Phone / WhatsApp: ${CONTACT.phone.label}
 - Email: ${CONTACT.email}
-- Hours: ${CONTACT.hours}
-- Experience: ${STATS.years}+ years of team experience, ${STATS.homes}+ homes delivered
+- Website: ${SITE_URL}/
+- Experience: since ${BUSINESS.experienceSince} (${STATS.years}+ years). ${BUSINESS.legalName} established ${BUSINESS.founded}. ${STATS.homes}+ homes delivered.
+- Cities served: Surat (studio and home base), ${STATS.cities.filter((c) => c !== "Surat").join(", ")}
+- Production: modules are made in our contracted factories in Pune and Mumbai, on German machinery, and installed by our own team
+- Materials: BWP plywood carcasses
 - Hardware warranty: ${STATS.warrantyYears} years
-- Everything is designed in-house, precision-built on German machinery and installed by our own team
-- Site visit and measurement; itemised, fixed quote before production
+- Delivery: 45 days from design sign-off to handover
+- Process: visit our studio first, then design and an itemised fixed quote, then an advance, then a site visit for measurements
 
 ## Services
 ${services.map((s) => `- [${s.t}](${url(`/services/${s.slug}`)}): ${s.short} Options: ${s.options.map((o) => o.t).join(", ")}.`).join("\n")}
@@ -48,7 +51,8 @@ ${projects.map((p) => `- [${p.n}](${url(`/works/${p.slug}`)}): ${p.c}${p.l ? `, 
 - [Our process](${url("/process")})
 - [Guides](${url("/guides")})
 - [Studio / about](${url("/studio")})
-- [Contact and site visits](${url("/contact")})
+- [Contact and studio visits](${url("/contact")}): ${CONTACT.phone.label} · ${CONTACT.email}
+- Visit our studio to see more. ${CONTACT.phone.label}
 `;
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }

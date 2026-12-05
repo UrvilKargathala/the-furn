@@ -12,17 +12,35 @@ export function JsonLd({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
-// The business itself: shown once, site-wide (layout)
+// The company behind the studio (THE FURN PROJECTS LLP)
+export const organizationLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${SITE_URL}/#organization`,
+  name: BUSINESS.legalName,
+  legalName: BUSINESS.legalName,
+  alternateName: ["THE FURN", "THE FURN PROJECTS"],
+  url: `${SITE_URL}/`,
+  logo: `${SITE_URL}/icon.svg`,
+  foundingDate: BUSINESS.founded,
+  telephone: CONTACT.phone.href.replace("tel:", ""),
+  email: CONTACT.email,
+  sameAs: BUSINESS.social.filter((u) => !u.includes("maps.app")),
+};
+
+// The business itself: shown once, site-wide (layout).
+// A modular furniture provider: never typed or described as an interior designer.
 export const businessLd = {
   "@context": "https://schema.org",
   "@type": ["HomeAndConstructionBusiness", "FurnitureStore"],
   "@id": ORG_ID,
-  name: BUSINESS.name,
+  name: "THE FURN",
   legalName: BUSINESS.legalName,
-  alternateName: BUSINESS.alternateName,
+  alternateName: ["The Furn", "The Furn Projects"],
+  parentOrganization: { "@id": `${SITE_URL}/#organization` },
   slogan: BUSINESS.tagline,
   description: BUSINESS.description,
-  url: SITE_URL,
+  url: `${SITE_URL}/`,
   logo: `${SITE_URL}/icon.svg`,
   image: abs("/works/globcon/11.jpg"),
   telephone: CONTACT.phone.href.replace("tel:", ""),
@@ -48,15 +66,15 @@ export const businessLd = {
   sameAs: BUSINESS.social,
   // No "review" list: Google only accepts reviews here with a star-rating total (aggregateRating), and our
   // clients gave words, not scores. Testimonials stay visible on the page; Google reviews live on the Business Profile.
-  knowsAbout: ["Modular kitchens", "Wardrobes", "TV units", "Bedroom furniture", "Interior design", "Custom furniture manufacturing"],
+  knowsAbout: ["Modular kitchens", "Wardrobes", "TV units", "Bedroom furniture", "Modular furniture", "Custom furniture and modular furniture execution"],
 };
 
 export const websiteLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
-  url: SITE_URL,
-  name: BUSINESS.name,
+  url: `${SITE_URL}/`,
+  name: "THE FURN",
   inLanguage: "en-IN",
   publisher: { "@id": ORG_ID },
 };

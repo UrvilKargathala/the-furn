@@ -3,8 +3,8 @@ import { pageMeta, webPageLd, JsonLd } from "../seo";
 import { ProcessView } from "./view";
 
 const page = {
-  title: "Our Process: From Site Visit to Handover",
-  description: "How The Furn works in five steps: site visit, layout and 3D design, fixed itemised quote, precision production, and installation by our own team.",
+  title: "Our Process: From Studio Visit to Handover",
+  description: "Studio visit, design and fixed quote, advance then site visit, production in contracted factories, installation. 45 days from design sign-off to handover.",
   path: "/process",
 };
 export const metadata: Metadata = pageMeta(page);

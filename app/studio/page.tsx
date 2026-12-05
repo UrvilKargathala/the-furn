@@ -3,8 +3,8 @@ import { pageMeta, webPageLd, JsonLd } from "../seo";
 import { StudioView } from "./view";
 
 const page = {
-  title: "About Our Surat Interior Studio",
-  description: "The Furn is a Surat design-and-build studio founded in 2021: our story, principles and the precision craft behind every kitchen and wardrobe.",
+  title: "About Our Modular Furniture Studio in Surat",
+  description: "THE FURN, a modular furniture provider in Surat. Experience since 2004, THE FURN PROJECTS est. 2021. Our story, principles, finishes and hardware.",
   path: "/studio",
 };
 export const metadata: Metadata = pageMeta(page);
