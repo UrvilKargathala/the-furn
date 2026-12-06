@@ -1,6 +1,7 @@
-// "Visit the studio": the studio's facts beside the map (v3 sheet, 2b). Plain HTML so search engines and AI can read it.
+// "Visit the studio": the studio's facts beside a photo of the studio (v3 sheet, 2b). Plain HTML so search engines and AI can read it.
 import { studioFacts } from "../content/facts";
-import { BUSINESS, CONTACT } from "../content/site";
+import { CONTACT } from "../content/site";
+import { Pic } from "../pic";
 import { Reveal } from "../fx";
 
 export function StudioVisit() {
@@ -19,15 +20,20 @@ export function StudioVisit() {
             ))}
           </dl>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={CONTACT.maps} target="_blank" rel="noreferrer" className="btn-fill btn-fill-brass inline-flex min-h-11 items-center rounded-full bg-ink px-6 font-semibold text-ivory">Open in Google Maps ↗</a>
+            <a href={CONTACT.maps} target="_blank" rel="noreferrer" className="btn-fill btn-fill-brass inline-flex min-h-11 items-center rounded-full bg-ink px-6 font-semibold text-ivory">Get directions ↗</a>
             <a href={CONTACT.phone.href} className="inline-flex min-h-11 items-center rounded-full border border-ink/25 px-6 font-semibold hover:border-ink">Call {CONTACT.phone.label}</a>
           </div>
         </div>
         <Reveal className="lg:sticky lg:top-32 lg:self-start">
-          <a href={CONTACT.maps} target="_blank" rel="noreferrer" aria-label="Open our studio in Google Maps" className="group relative block aspect-[4/3] overflow-hidden bg-ivory">
-            <iframe title="Map showing THE FURN studio in Pal Gam, Surat" loading="lazy" referrerPolicy="no-referrer-when-downgrade" tabIndex={-1}
-              src={`https://www.google.com/maps?q=${BUSINESS.geo.lat},${BUSINESS.geo.lng}&z=16&output=embed`} className="pointer-events-none h-full w-full border-0 grayscale-[35%]" />
-          </a>
+          <figure>
+            <div className="aspect-[4/3] overflow-hidden bg-ivory">
+              <Pic src="/works/studio-furn/01.webp" alt="Kitchen display with finish samples at THE FURN studio, Pal Gam, Surat" sizes="(min-width: 1024px) 50vw, 100vw" className="h-full w-full object-cover" />
+            </div>
+            <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-3 text-ink/70">
+              <span>Our studio in Pal Gam, Surat</span>
+              <a href={CONTACT.maps} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4">Get directions ↗</a>
+            </figcaption>
+          </figure>
         </Reveal>
       </div>
     </section>
