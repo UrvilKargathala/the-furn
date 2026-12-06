@@ -75,7 +75,7 @@ export function Testimonials() {
           <div className="relative mx-auto aspect-[4/5] w-full max-w-xl overflow-hidden bg-ink md:aspect-[16/10] md:max-w-none lg:aspect-[4/5] lg:max-h-[78svh] lg:justify-self-end">
             <AnimatePresence initial={false}>
               <motion.div key={i} initial={{ clipPath: "inset(100% 0 0 0)" }} animate={{ clipPath: "inset(0% 0 0 0)" }} exit={{ opacity: 0 }} transition={{ duration: 1, ease }} className="absolute inset-0">
-                <Pic src={photo} alt={p ? p.n : "Modular kitchen by The Furn"} sizes="(min-width: 1024px) 40vw, 90vw" className="h-full w-full object-cover" />
+                <Pic src={photo} alt={p ? p.n : "Modular kitchen by THE FURN"} sizes="(min-width: 1024px) 40vw, 90vw" className="h-full w-full object-cover" />
               </motion.div>
             </AnimatePresence>
             <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />

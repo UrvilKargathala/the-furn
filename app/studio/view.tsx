@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { KeyFacts } from "../key-facts";
+import { StudioVisit } from "./visit";
+import { Faqs } from "../services/parts";
+import { studioFaqs } from "../content/facts";
 import { SmoothScroll, Reveal, SplitText, ScrollWords, RollText, HeroGrow, BlurIn } from "../fx";
 import { img, MEDIA } from "../content/site";
 import { Label, Heading, Arrow, Nav, Footer } from "../ui";
 import { Pic } from "../pic";
-import { HomesStat, CraftStats, CitiesMap, Journey, FinalCta } from "./parts";
+import { HomesStat, CraftStats, Journey, FinalCta } from "./parts";
 import { StudioTestimonials } from "./testimonials";
 
 const principles = [
@@ -47,7 +49,7 @@ export function StudioView() {
           </h1>
           <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
             <BlurIn delay={1.45}>
-              <p className="max-w-md text-lg text-ivory/80">THE FURN is a modular furniture provider: modular kitchens, wardrobes and furniture, design and execution. Modules are made in our contracted factories in Pune and Mumbai, on German machinery, and installed by our own teams. Experience since 2004. THE FURN PROJECTS est. 2021.</p>
+              <p className="max-w-2xl text-base text-ivory/80 md:text-lg">THE FURN is a modular furniture provider in Pal Gam, Surat. We design modular kitchens, wardrobes and furniture for the whole home, and manage execution from design to handover. Modules are made in our contracted factories in Pune and Mumbai, on German machinery, and installed by our own team. Experience since 2004. THE FURN PROJECTS LLP established 2021.</p>
             </BlurIn>
             <BlurIn delay={1.6}>
               <Link href="/works" className="btn-fill btn-fill-brass group inline-flex items-center gap-3 rounded-full bg-ivory py-2 pr-2 pl-6 font-semibold text-ink"><RollText>View our work</RollText><Arrow /></Link>
@@ -63,11 +65,11 @@ export function StudioView() {
             
             <Label>Who we are</Label>
             <Reveal><p className="text-ink/65">Based in</p><p className="font-semibold">Surat, India</p></Reveal>
-            <Reveal delay={0.1}><p className="text-ink/65">Experience since</p><p className="font-semibold">2004 · THE FURN PROJECTS est. 2021</p></Reveal>
+            <Reveal delay={0.1}><p className="text-ink/65">Experience since</p><p className="font-semibold">2004 · THE FURN PROJECTS LLP established 2021</p></Reveal>
           </div>
           <div>
             <ScrollWords className="text-3xl leading-tight font-semibold tracking-tight md:text-5xl"
-              text="We believe a home should be felt, not just seen. With over 20 years of experience, we've helped families create kitchens they love cooking in, wardrobes that hold everything, and rooms that balance beauty with real life. No showroom sizes, no shortcuts, no compromise." />
+              text="We believe a home should be felt, not just seen. With over 20 years of experience, we've helped families create kitchens they love cooking in, wardrobes that hold everything, and rooms that balance beauty with real life. Every module is drawn for your walls, your ceiling and your routine." />
             <Reveal><Link href="/works" className="group mt-8 inline-flex min-h-11 items-center gap-2 font-semibold"><RollText>See all projects</RollText><span className="transition-transform duration-500 group-hover:translate-x-1">→</span></Link></Reveal>
           </div>
         </div>
@@ -75,7 +77,6 @@ export function StudioView() {
 
       <HomesStat />
       <CraftStats />
-      <CitiesMap />
 
       {/* Mission & vision (lunarch / raumora) */}
       <section className="px-5 py-24 md:px-12 md:py-32">
@@ -84,8 +85,8 @@ export function StudioView() {
         <Heading text="What drives" accent="every project" />
         <div className="mt-16 grid gap-6 md:grid-cols-2">
           {[
-            { h: "Our mission", p: "To design and execute furniture that fits each home perfectly, with honest pricing and a team that stays with you long after handover.", i: "1667400104764-a5fd01a919b0", alt: "Designer holding finish swatches over a floor plan" },
-            { h: "Our vision", p: "To make made-to-measure interiors the norm, not a luxury, so every family can live in a home designed around them.", i: "1605433246995-23f532d1e001", alt: "Children cooking together in a bright family kitchen" },
+            { h: "Our mission", p: "To design and execute furniture that fits each home perfectly, with honest pricing and a team that stays with you long after handover.", i: "/works/serene-art/cover.webp", alt: "Grey modular kitchen with an island and handleless tall units by THE FURN, Serene Art, Surat" },
+            { h: "Our vision", p: "To make furniture designed around each home the normal way to furnish one.", i: "/works/island-axis/cover.webp", alt: "Island kitchen in grey stone with a breakfast counter and built-in ovens by THE FURN, Island Axis, Surat" },
           ].map((c, k) => (
             <Reveal key={c.h} delay={k * 0.15} className="h-full">
               <article className="group flex h-full flex-col overflow-hidden bg-sand">
@@ -145,9 +146,11 @@ export function StudioView() {
         </Reveal>
       </section>
 
-      <KeyFacts />
+      <StudioVisit />
 
       <StudioTestimonials />
+
+      <Faqs name="the studio" faqs={studioFaqs} />
 
       {/* Journey timeline (lunarch) */}
       <section className="px-5 py-24 md:px-12 md:py-32">

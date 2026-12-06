@@ -36,7 +36,7 @@ export const projects: Project[] = [
     quote: { t: "The island is where we all end up, every single evening.", by: "Homeowner, Island Axis" },
   },
   {
-    slug: "beige-bailey", n: "Beige Bailey", c: "Modular Kitchen", cat: "Kitchen", l: "Surat", y: "2024", area: "2,400 sq ft", days: "", client: "3BHK Apartment",
+    slug: "beige-bailey", n: "Beige Bailey", c: "Whole Home", cat: "Whole home", l: "Surat", y: "2024", area: "2,400 sq ft", days: "", client: "3BHK Apartment",
     d: "A full 3BHK interior in soft beige tones, from the living room panelling to every bedroom wardrobe.",
     i: work("beige-bailey", "cover"), gallery: [work("beige-bailey", "01"), work("beige-bailey", "02")],
     service: "Furniture", credits: [{ n: "Ar. Shushil Patel", r: "Architect" }, { n: "Manan Surti", r: "Visual Team" }],
@@ -140,7 +140,7 @@ export const projects: Project[] = [
     quote: { t: "", by: "" },
   },
   {
-    slug: "honed-aggregate", n: "Honed Aggregate", c: "Complete Interior", cat: "Complete Interior", l: "", y: "", area: "", days: "", client: "Private Residence",
+    slug: "honed-aggregate", n: "Honed Aggregate", c: "Whole Home", cat: "Whole home", l: "", y: "", area: "", days: "", client: "Private Residence",
     d: "A calm, grey-and-timber home interior with a panelled bedroom headboard and a grey modular kitchen with black granite tops, reeded-glass wall cabinets and a breakfast counter.",
     i: workJpg("globcon", "11"), gallery: [workJpg("globcon", "01"), workJpg("globcon", "07"), workJpg("globcon", "08"), workJpg("globcon", "09"), workJpg("globcon", "10"), ...["01", "02", "03", "04", "05", "06", "07"].map((n) => workJpg("globcon-oasis", n))],
     service: "Furniture", credits: [],
@@ -166,7 +166,7 @@ export const projects: Project[] = [
     quote: { t: "", by: "" },
   },
   {
-    slug: "sage-calacatta", n: "Sage Calacatta", c: "Complete Interior", cat: "Complete Interior", l: "", y: "", area: "", days: "", client: "Private Residence",
+    slug: "sage-calacatta", n: "Sage Calacatta", c: "Whole Home", cat: "Whole home", l: "", y: "", area: "", days: "", client: "Private Residence",
     d: "A double-height home in warm greys and bronze: a sunken living room, dining, a grey modular kitchen, walnut wardrobes and calm, textured bedrooms.",
     i: workJpg("greenopolish", "01"), gallery: ["02", "03", "04", "05", "06", "07", "08", "09", "10", "11"].map((n) => workJpg("greenopolish", n)),
     service: "Furniture", credits: [],
@@ -231,7 +231,7 @@ export const projects: Project[] = [
     quote: { t: "", by: "" },
   },
   {
-    slug: "serene-wardrobe", n: "Serene Wardrobe", c: "Wardrobe", cat: "Wardrobe", l: "", y: "", area: "", days: "", client: "Private Residence",
+    slug: "serene-wardrobe", n: "Serene Wardrobe", c: "Walk-in Wardrobe", cat: "Wardrobe", l: "", y: "", area: "", days: "", client: "Private Residence",
     d: "A walk-in wardrobe in warm oak and smoked glass, with lit shelves, slim black frames, pull-out trays and hanging drawer units.",
     i: workJpg("serene-wardrobe", "01"), gallery: ["02", "03", "04", "05", "06", "07", "08", "09"].map((n) => workJpg("serene-wardrobe", n)),
     service: "Furniture", credits: [],
@@ -258,7 +258,10 @@ export const projects: Project[] = [
   },
 ];
 
-export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
+// Our own studio is not a client project: it stays out of /works, the sitemap and llms.txt,
+// but its photos and film are still used on the home page and /studio
+const studio = projects.splice(projects.findIndex((p) => p.slug === "studio-furn"), 1)[0];
+export const getProject = (slug: string) => projects.find((p) => p.slug === slug) ?? (slug === studio.slug ? studio : undefined);
 
 // Client testimonials, shown on the home page and the Studio page. `slug` links a quote to its project (photo and
 // link); leave it out when we don't know the project yet and one of our kitchen photos is shown instead.

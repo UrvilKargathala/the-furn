@@ -2,6 +2,7 @@ import { BUSINESS, CONTACT, SITE_URL, STATS } from "../content/site";
 import { services, processDetail } from "../content/services";
 import { projects, testimonials } from "../content/projects";
 import { guides } from "../content/guides";
+import { studioFaqs } from "../content/facts";
 
 // /llms-full.txt: the whole site as one plain Markdown document, so AI assistants can read every
 // service, FAQ, project and client quote in a single request. /llms.txt is the short index.
@@ -40,7 +41,7 @@ ${p.features?.length ? `\nFeatures:\n${p.features.map((f) => `- ${f}`).join("\n"
 
   const guideDocs = guides.map((g) => `## ${g.t}
 
-Page: ${url(`/guides/${g.slug}`)} · Updated ${g.updated}
+Page: ${url(`/blog/${g.slug}`)} · Updated ${g.updated}
 
 **Short answer:** ${g.answer}
 
@@ -80,7 +81,7 @@ ${processDetail.map((st, i) => `${i + 1}. **${st.t}:** ${st.d} You leave with: $
 
 ${serviceDocs}
 
-# Guides
+# Blog
 
 ${guideDocs}
 
@@ -91,6 +92,12 @@ ${projectDocs}
 # What clients say
 
 ${quotes}
+
+# Visiting the studio
+
+Page: ${url("/studio")}
+
+${studioFaqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
 
 # Contact
 

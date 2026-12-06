@@ -5,7 +5,7 @@ import { WorksView } from "./view";
 
 const page = {
   title: "Our Work: Kitchens, Wardrobes & Home Interiors",
-  description: `${projects.length} real kitchens, wardrobes and full home interiors by The Furn, from Surat to Mumbai, Pune and Hyderabad, with photos and project films.`,
+  description: `${projects.length} real kitchens, wardrobes and full home interiors by THE FURN, from Surat to Mumbai, Pune and Hyderabad, with photos and project films.`,
   path: "/works",
 };
 export const metadata: Metadata = pageMeta(page);

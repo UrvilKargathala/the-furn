@@ -1,10 +1,9 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import type { MotionValue } from "motion/react";
 import { Reveal, SplitText, RollText, motion, useTransform, MotionPic, useSmoothScroll } from "../fx";
 import { img, STATS } from "../content/site";
-import { Globe } from "./globe";
 import { Label, Arrow } from "../ui";
 import { Pic } from "../pic";
 
@@ -13,7 +12,7 @@ import { Pic } from "../pic";
 const journey = [
   { y: "2004", t: "Experience since 2004", d: `Our founder started this journey in 2004, with ${STATS.years}+ years of designing and executing kitchens, wardrobes and interiors.` },
   { y: "2021", t: "THE FURN PROJECTS is established", d: "Our modular furniture studio opens in Surat. Modules are made in our contracted factories in Pune and Mumbai, on German machinery." },
-  { y: "Today", t: "Across India", d: `Our own install teams work in ${STATS.cities.slice(0, -1).join(", ")} and ${STATS.cities.at(-1)}.` },
+  { y: "Today", t: "Across India", d: `We work in ${STATS.cities.slice(0, -1).join(", ")} and ${STATS.cities.at(-1)}.` },
 ];
 
 // Three stand-alone sections replace the old pinned "in numbers" scroller
@@ -40,11 +39,11 @@ export function HomesStat() {
   );
 }
 
-// 2. Years of craft + hardware warranty, side by side
+// 2. Years of experience + hardware warranty, side by side
 export function CraftStats() {
   const items = [
-    { n: `${STATS.years}+`, k: "Years of craft", d: `${STATS.years}+ years of designing, executing and refining, and learning something from every home.` },
-    { n: `${STATS.warrantyYears} yr`, k: "Hardware warranty", d: "Every hinge, channel and fitting we install is covered, and we come back if anything needs attention." },
+    { n: `${STATS.years}+`, k: "Years of experience", d: `${STATS.years}+ years of designing, executing and refining, and learning something from every home.` },
+    { n: `${STATS.warrantyYears} yr`, k: "Hardware warranty", d: "Hardware carries a 15-year warranty, and we come back if anything needs attention." },
   ];
   return (
     <section className="grid border-b border-ink/10 md:grid-cols-2">
@@ -59,45 +58,6 @@ export function CraftStats() {
   );
 }
 
-// 3. Cities served: light particle globe with city labels and dotted routes from the hub (see globe.tsx)
-const CITY_COORDS: Record<string, [number, number]> = {
-  Surat: [21.17, 72.83], Mumbai: [19.08, 72.88], "Navi Mumbai": [19.03, 73.03], Ahmedabad: [23.02, 72.57],
-  Hyderabad: [17.39, 78.49], Pune: [18.52, 73.86], Vadodara: [22.31, 73.18], Rajkot: [22.3, 70.8],
-  Gandhinagar: [23.22, 72.65], Bhavnagar: [21.76, 72.15], Navsari: [20.95, 72.93], Vapi: [20.37, 72.9], Bharuch: [21.7, 72.98],
-};
-const HUB = "Surat";
-
-const SERVED = STATS.cities.filter((c) => CITY_COORDS[c]);
-
-export function CitiesMap() {
-  const cities = SERVED;
-  const [active, setActive] = useState(HUB);
-  return (
-    <section className="overflow-hidden border-b border-ink/10 px-5 py-24 md:px-12 md:py-32">
-      <Label>Cities served</Label>
-      <div className="mt-6 grid gap-12 md:grid-cols-[1fr_1.4fr] md:items-center">
-        <div>
-          <Reveal><p className="text-[22vw] leading-[0.85] font-bold tracking-[-0.05em] md:text-[9vw]">{cities.length}<span className="text-brass"> cities</span></p></Reveal>
-          <Reveal delay={0.1}><p className="mt-6 max-w-md text-lg text-ink/70">Designed in {HUB}, installed by our own teams. Pick a city to see where we work.</p></Reveal>
-          <ul className="mt-10 flex flex-wrap gap-2">
-            {cities.map((c) => (
-              <li key={c}>
-                <button type="button" onMouseEnter={() => setActive(c)} onFocus={() => setActive(c)} onClick={() => setActive(c)} aria-pressed={active === c}
-                  className={`min-h-11 rounded-full border px-5 text-sm font-semibold transition-colors duration-300 ${active === c ? "border-brass bg-brass text-ivory" : "border-ink/15 text-ink/75 hover:border-ink/40"}`}>
-                  {c}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="mx-auto w-full max-w-3xl md:-my-20">
-          <Globe cities={cities} coords={CITY_COORDS} hub={HUB} active={active} onSelect={setActive}
-            label={`Globe showing the cities we serve: ${cities.join(", ")}. Drag to spin.`} />
-        </div>
-      </div>
-    </section>
-  );
-}
 
 // Vertical line draws down as you scroll; each milestone dot lights up as the line reaches it (lunarch)
 export function Journey() {
@@ -146,7 +106,7 @@ export function FinalCta() {
         {risers.map((r, k) => <Riser key={r.i} r={r} k={k} p={scrollYProgress} />)}
         <div className="relative z-20 text-center">
           <h2 className="mx-auto max-w-3xl text-5xl leading-[1] font-bold tracking-tight md:text-8xl">
-            <span className="block"><SplitText text="Ready to transform" /></span><span className="block"><SplitText text="your space?" className="text-[#92908c]" delay={0.2} /></span>
+            <span className="block"><SplitText text="Visit our studio" /></span><span className="block"><SplitText text="to see more." className="text-[#92908c]" delay={0.2} /></span>
           </h2>
           <Reveal delay={0.3} className="mt-10 flex flex-wrap justify-center gap-3">
             <Link href="/contact" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Visit our studio to see more</RollText><Arrow /></Link>

@@ -101,13 +101,14 @@ function BlurWord({ children, p, range }: { children: string; p: ReturnType<type
 export function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
-  const [n, setN] = useState(0);
+  // The server HTML carries the final number (for search engines, AI and slow phones); only the visible digits count up
+  const [n, setN] = useState(to);
   useEffect(() => {
     if (!inView) return;
     const c = animate(0, to, { duration: 2, ease, onUpdate: (v) => setN(Math.round(v)) });
     return () => c.stop();
   }, [inView, to]);
-  return <span ref={ref}>{n}{suffix}</span>;
+  return <span ref={ref}><span className="sr-only">{to}{suffix}</span><span aria-hidden>{n}{suffix}</span></span>;
 }
 
 // Hover: label rolls up and a copy rolls in from below

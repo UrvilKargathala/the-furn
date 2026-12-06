@@ -50,7 +50,7 @@ export function StudioTestimonials() {
           <motion.div key={i} initial={{ clipPath: "inset(0 0 0 100%)" }} animate={{ clipPath: "inset(0 0 0 0%)" }} exit={{ opacity: 0, transition: { duration: 0.6, delay: 0.6 } }}
             transition={{ duration: 1.2, ease }} className="absolute inset-0">
             <motion.div style={{ y, scale: 1.2 }} className="h-full w-full will-change-transform">
-              <Pic src={photo} alt={p ? p.n : "Modular kitchen by The Furn"} sizes="100vw" quality={90} className="h-full w-full object-cover" />
+              <Pic src={photo} alt={p ? p.n : "Modular kitchen by THE FURN"} sizes="100vw" quality={90} className="h-full w-full object-cover" />
             </motion.div>
           </motion.div>
         </AnimatePresence>

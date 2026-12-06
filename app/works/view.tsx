@@ -15,7 +15,7 @@ export function WorksView() {
 
       <section className="px-5 pt-40 pb-14 md:px-12 md:pt-48">
         
-        <PageHero label="Our Works" lines={["Homes we've", "brought to life"]} />
+        <PageHero label="Our works" lines={["Homes we've", "brought to life"]} />
         <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
           <BlurIn delay={0.45}><p className="max-w-lg text-lg text-ink/70">Kitchens, wardrobes and complete homes across India, each one designed around the family that lives in it.</p></BlurIn>
           <BlurIn delay={0.6}><p className="text-sm font-semibold tracking-[0.2em] text-ink/65 uppercase">{String(projects.length).padStart(2, "0")} projects</p></BlurIn>

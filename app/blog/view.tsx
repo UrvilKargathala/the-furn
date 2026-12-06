@@ -15,7 +15,7 @@ const idOf = (h: string) => h.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
 // Card: photo zooms on hover, read time and title below
 function GuideCard({ g, i }: { g: Guide; i: number }) {
   return (
-    <Link href={`/guides/${g.slug}`} className="group block">
+    <Link href={`/blog/${g.slug}`} className="group block">
       <div className="relative aspect-[4/3] overflow-hidden bg-ink">
         <Pic src={photoOf(g)} alt={g.t} sizes="(min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
         <span className="absolute top-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-ivory/90 text-ink backdrop-blur transition-transform duration-500 group-hover:rotate-45">
@@ -35,9 +35,9 @@ export function GuidesView() {
       <SmoothScroll />
       <Nav light />
       <section className="px-5 pt-40 pb-16 md:px-12 md:pt-48">
-        <PageHero label="Guides" lines={["Know before", "you build."]} />
+        <PageHero label="Blog" lines={["Notes from", "the studio."]} />
         <BlurIn delay={0.4}>
-          <p className="mt-10 max-w-xl text-lg text-ink/70">Straight answers to the questions we hear most, from choosing a kitchen layout to planning a wardrobe, written by the team that designs and executes them in Surat.</p>
+          <p className="mt-10 max-w-xl text-lg text-ink/70">Articles on the questions we hear most, from choosing a kitchen layout to planning a wardrobe, written by the team that designs and executes them in Surat.</p>
         </BlurIn>
       </section>
       <section className="px-5 pb-24 md:px-12 md:pb-32">
@@ -66,7 +66,7 @@ export function GuideView({ g }: { g: Guide }) {
       <section className="px-5 pt-36 pb-16 md:px-12 md:pt-44">
         <BlurIn>
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-ink/65">
-            <Link href="/guides" className="inline-flex min-h-11 items-center hover:text-ink">Guides</Link><span>/</span><span className="line-clamp-1 text-ink">{g.t}</span>
+            <Link href="/blog" className="inline-flex min-h-11 items-center hover:text-ink">Blog</Link><span>/</span><span className="line-clamp-1 text-ink">{g.t}</span>
           </nav>
         </BlurIn>
         <BlurIn delay={0.1}>
@@ -74,17 +74,17 @@ export function GuideView({ g }: { g: Guide }) {
         </BlurIn>
         <BlurIn delay={0.3}>
           <p className="mt-8 max-w-2xl text-xl text-ink/70">{g.short}</p>
-          <p className="mt-6 text-sm font-semibold tracking-[0.15em] text-ink/65 uppercase">{g.read} min read · Updated <time dateTime={g.updated}>{date(g.updated)}</time> · By The Furn</p>
+          <p className="mt-6 text-sm font-semibold tracking-[0.15em] text-ink/65 uppercase">{g.read} min read · Updated <time dateTime={g.updated}>{date(g.updated)}</time> · By THE FURN</p>
         </BlurIn>
       </section>
 
-      <WideningImage src={photoOf(g)} alt={getProject(g.photo)?.n ? `${getProject(g.photo)?.n} by The Furn` : g.t} />
+      <WideningImage src={photoOf(g)} alt={getProject(g.photo)?.n ? `${getProject(g.photo)?.n} by THE FURN` : g.t} />
 
       {/* Article: contents pin on the left while the text scrolls */}
       <section className="px-5 py-24 md:px-12 md:py-32">
         <div className="grid gap-12 lg:grid-cols-[1fr_2fr] lg:gap-20">
           <aside className="lg:sticky lg:top-32 lg:self-start">
-            <Label>In this guide</Label>
+            <Label>In this article</Label>
             <ol className="mt-6 space-y-1 border-l border-ink/15">
               {g.sections.map((s) => (
                 <li key={s.h}><a href={`#${idOf(s.h)}`} className="-ml-px inline-flex min-h-11 items-center border-l border-transparent pl-4 text-ink/70 hover:border-brass hover:text-ink">{s.h}</a></li>
@@ -132,7 +132,7 @@ export function GuideView({ g }: { g: Guide }) {
               <Reveal key={p.slug} delay={i * 0.08}>
                 <Link href={`/works/${p.slug}`} className="group block">
                   <div className="aspect-[4/5] overflow-hidden bg-ink">
-                    <Pic src={p.i} alt={`${p.n} by The Furn`} sizes="(min-width: 1024px) 25vw, 50vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105" />
+                    <Pic src={p.i} alt={`${p.n} by THE FURN`} sizes="(min-width: 1024px) 25vw, 50vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105" />
                   </div>
                   <p className="mt-4 text-xl font-semibold tracking-tight">{p.n}</p>
                   <p className="text-ink/65">{p.c}{p.l ? `, ${p.l}` : ""}</p>
@@ -143,13 +143,13 @@ export function GuideView({ g }: { g: Guide }) {
         </section>
       )}
 
-      <div className="pt-24 md:pt-32"><Faqs name="this guide" faqs={g.faqs} /></div>
+      <div className="pt-24 md:pt-32"><Faqs name="this article" faqs={g.faqs} /></div>
 
-      {/* More guides */}
+      {/* More articles */}
       <section className="px-5 pb-24 md:px-12 md:pb-32">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div><Label>Keep reading</Label><Heading text="More" accent="guides" /></div>
-          <Reveal><Link href="/guides" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-3 px-6 text-sm font-semibold text-ivory"><RollText>All guides</RollText></Link></Reveal>
+          <div><Label>Keep reading</Label><Heading text="More" accent="articles" /></div>
+          <Reveal><Link href="/blog" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-3 px-6 text-sm font-semibold text-ivory"><RollText>All articles</RollText></Link></Reveal>
         </div>
         <div className="mt-14 grid gap-x-8 gap-y-16 md:grid-cols-3">
           {others.map((o) => <Reveal key={o.slug} delay={0.1}><GuideCard g={o} i={guides.indexOf(o)} /></Reveal>)}

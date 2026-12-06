@@ -5,7 +5,6 @@ import { Label, Heading, Cta, Footer, ArrowIcon } from "./ui";
 import { OurStory } from "./story";
 import { Testimonials } from "./testimonials";
 import { ServicesSection, FeaturedProjects, Process, HomeIntro } from "./home-parts";
-import { KeyFacts } from "./key-facts";
 import { JsonLd, faqLd } from "./seo";
 import { Faqs } from "./services/parts";
 import { homeFaqs, trustStrip } from "./content/facts";
@@ -37,7 +36,7 @@ export default function Home() {
         <FeaturedProjects />
         <Reveal className="mt-12 flex justify-center">
           <Link href="/works" className="group flex items-center gap-1 font-semibold text-ivory">
-            <span className="btn-fill btn-fill-brass rounded-full bg-ink px-7 py-4"><RollText>View All Projects</RollText></span>
+            <span className="btn-fill btn-fill-brass rounded-full bg-ink px-7 py-4"><RollText>View all projects</RollText></span>
             {/* Circle fills dark while the arrow flies out and a fresh one slides in, like the other buttons */}
             <span className="btn-fill btn-fill-ink relative grid h-14 w-14 place-items-center rounded-full bg-brass text-ink">
               <span className="transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-[220%] group-hover:-translate-y-[220%]"><ArrowIcon size={14} /></span>
@@ -49,14 +48,13 @@ export default function Home() {
 
       {/* Process: steps scroll on the left, pinned photo swaps on the right (prismae style) */}
       <section id="process" className="px-5 pt-24 pb-24 md:px-12 md:pt-32 md:pb-32">
-        <Label>How it Works</Label><Heading text="From first sketch" accent="to final handover" />
+        <Label>How it works</Label><Heading text="From first sketch" accent="to final handover" />
         <Process />
         <Reveal><Link href="/process" className="group mt-12 inline-flex items-center gap-2 font-semibold"><RollText>See the full process</RollText><span className="transition-transform duration-500 group-hover:translate-x-1">→</span></Link></Reveal>
       </section>
 
-      <KeyFacts />
 
-      <Faqs name="THE FURN" accent="THE FURN" faqs={homeFaqs} links={[{ t: "Modular furniture in Surat", href: "/surat" }, { t: "How a modular kitchen comes together", href: "/guides/modular-kitchen-process" }, { t: "Kitchen layouts", href: "/guides/kitchen-layouts" }, { t: "All guides", href: "/guides" }]} />
+      <Faqs name="THE FURN" accent="THE FURN" faqs={homeFaqs} links={[{ t: "How a modular kitchen comes together", href: "/blog/modular-kitchen-process" }, { t: "Kitchen layouts", href: "/blog/kitchen-layouts" }, { t: "All articles", href: "/blog" }]} />
 
       <Cta />
       <Footer />

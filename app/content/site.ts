@@ -10,7 +10,7 @@ export const SITE_URL = "https://www.thefurn.co";
 
 // Business facts used by page metadata, structured data (schema.org) and llms.txt
 export const BUSINESS = {
-  name: "The Furn",
+  name: "THE FURN",
   legalName: "THE FURN PROJECTS LLP",
   // Other names people and Google use: the logo form, and the name on the Google Business Profile
   alternateName: ["THE FURN", "THE FURN PROJECTS", "The Furn Modular Furniture"],
@@ -54,7 +54,7 @@ export const STATS = {
   warrantyYears: 15,
 };
 
-export const links = [["Home", "/"], ["Services", "/services"], ["Works", "/works"], ["Studio", "/studio"], ["Process", "/process"], ["Guides", "/guides"], ["Contact us", "/contact"]];
+export const links = [["Home", "/"], ["Services", "/services"], ["Works", "/works"], ["Studio", "/studio"], ["Process", "/process"], ["Blog", "/blog"], ["Contact us", "/contact"]];
 
 // Contact form: budget ranges (from 1 lakh up to unlimited). The tier tells us what kind of customer is enquiring.
 export const budgets = [

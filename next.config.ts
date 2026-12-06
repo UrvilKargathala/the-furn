@@ -15,6 +15,16 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/about", destination: "/studio", permanent: true },
+      // No city pages: everything about the studio and the cities we work in lives on /studio (301, Dec 2026)
+      { source: "/surat", destination: "/studio", statusCode: 301 },
+      { source: "/modular-furniture-surat", destination: "/studio", statusCode: 301 },
+      { source: "/interior-designers-surat", destination: "/studio", statusCode: 301 },
+      { source: "/works/studio-furn", destination: "/studio", statusCode: 301 },
+      // Guides became the blog (Dec 2026)
+      { source: "/guides", destination: "/blog", statusCode: 301 },
+      { source: "/guides/:slug", destination: "/blog/:slug", statusCode: 301 },
+      // One name for the whole-home service (Dec 2026)
+      { source: "/services/complete-interiors", destination: "/services/whole-home", statusCode: 301 },
       // Old Framer project names that were duplicates of the Drive projects
       { source: "/works/aestra", destination: "/works/statuario-blanc", permanent: true },
       { source: "/works/noir-arc", destination: "/works/torrent-grey", permanent: true },
