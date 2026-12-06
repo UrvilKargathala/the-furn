@@ -19,8 +19,8 @@ export const reasons = [
 export function WhyUs() {
   return (
     <section className="px-5 py-24 md:px-12 md:py-32">
-      <Label>Why The Furn</Label>
-      <Heading text="Built differently," accent="built to last" />
+      <Label>Why THE FURN</Label>
+      <Heading text="Designed around" accent="how you live" />
       <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {reasons.map((r, i) => (
           <Reveal key={r.t} delay={i * 0.1} className={`flex min-h-72 flex-col justify-between p-8 transition-transform duration-500 hover:-translate-y-1 ${r.c}`}>
@@ -84,7 +84,7 @@ export function Faqs({ name, faqs, links = [], accent }: { name: string; faqs: {
           <Reveal><p className="mt-6 max-w-sm text-lg text-ink/70">Still unsure? Message us on WhatsApp, or visit our studio to see more. Walk-ins are welcome.</p></Reveal>
           {links.length > 0 && (
             <Reveal delay={0.1}>
-              <p className="mt-10 text-xs font-semibold tracking-[0.2em] text-ink/65 uppercase">Read our guides</p>
+              <p className="mt-10 text-xs font-semibold tracking-[0.2em] text-ink/65 uppercase">Further reading</p>
               <ul className="mt-3 space-y-1">
                 {links.map((l) => <li key={l.href}><Link href={l.href} className="group inline-flex min-h-11 items-center gap-2 text-lg font-semibold underline-offset-4 hover:underline"><span>{l.t}</span><span aria-hidden className="text-brass">↗</span></Link></li>)}
               </ul>

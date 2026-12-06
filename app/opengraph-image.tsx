@@ -12,7 +12,7 @@ export default function Image() {
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#1b1915", color: "#f3f1ed", padding: 72, fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18, color: "#c7843f", fontSize: 26, letterSpacing: 8, textTransform: "uppercase" }}>
           <div style={{ width: 56, height: 3, background: "#c7843f" }} />
-          The Furn · Surat
+          THE FURN · Surat
         </div>
         <div style={{ display: "flex", flexDirection: "column", fontSize: 84, fontWeight: 700, lineHeight: 1.02, letterSpacing: -3 }}>
           <span>Modular kitchens,</span>

@@ -38,8 +38,8 @@ ${processDetail.map((st, i) => `${i + 1}. ${st.t}: ${st.d}`).join("\n")}
 ## Common questions
 ${services.map((s) => `### ${s.t} ([full page](${url(`/services/${s.slug}#faq`)}))\n${s.faqs.map((f) => `- **${f.q}** ${f.a}`).join("\n")}`).join("\n\n")}
 
-## Guides
-${guides.map((g) => `- [${g.t}](${url(`/guides/${g.slug}`)}): ${g.answer}`).join("\n")}
+## Blog
+${guides.map((g) => `- [${g.t}](${url(`/blog/${g.slug}`)}): ${g.answer}`).join("\n")}
 
 ## Projects
 ${projects.map((p) => `- [${p.n}](${url(`/works/${p.slug}`)}): ${p.c}${p.l ? `, ${p.l}` : ""}${p.y ? `, ${p.y}` : ""}. ${p.d}`).join("\n")}
@@ -49,8 +49,8 @@ ${projects.map((p) => `- [${p.n}](${url(`/works/${p.slug}`)}): ${p.c}${p.l ? `, 
 - [Services](${url("/services")})
 - [Our work](${url("/works")})
 - [Our process](${url("/process")})
-- [Guides](${url("/guides")})
-- [Studio / about](${url("/studio")})
+- [Blog](${url("/blog")})
+- [Studio](${url("/studio")}): address, map, hours, walk-ins and the cities we work in.
 - [Contact and studio visits](${url("/contact")}): ${CONTACT.phone.label} · ${CONTACT.email}
 - Visit our studio to see more. ${CONTACT.phone.label}
 `;

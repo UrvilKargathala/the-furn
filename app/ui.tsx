@@ -98,7 +98,7 @@ function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className="flex min-h-11 items-center text-ivory">
       <Mark className={`w-auto transition-all duration-500 ${compact ? "h-6" : "h-7 md:h-9"}`} />
-      <span className="sr-only">The Furn</span>
+      <span className="sr-only">THE FURN</span>
     </Link>
   );
 }
@@ -139,7 +139,6 @@ let navIntroPlayed = false;
 // `light` = page starts on a light background, so the bar needs its dark fill even at the top
 // Pages shown in a dropdown under a main menu item
 const subLinks: Record<string, [string, string][]> = {
-  "/studio": [["Our studio", "/studio"], ["Modular furniture in Surat", "/surat"]],
 };
 
 export function Nav({ show = true, light = false }: { show?: boolean; light?: boolean }) {
@@ -159,7 +158,7 @@ export function Nav({ show = true, light = false }: { show?: boolean; light?: bo
   });
   const clear = atTop && !light;
   const path = usePathname();
-  const current = path.startsWith("/surat") ? "/studio" : links.map(([, h]) => h).find((h) => h !== "/contact" && (h === "/" ? path === "/" : path.startsWith(h)));
+  const current = links.map(([, h]) => h).find((h) => h !== "/contact" && (h === "/" ? path === "/" : path.startsWith(h)));
   const [hover, setHover] = useState<string | null>(null);
   const pill = hover ?? current;
   const [intro] = useState(() => !navIntroPlayed);
@@ -207,7 +206,7 @@ export function Nav({ show = true, light = false }: { show?: boolean; light?: bo
       </nav>
       <motion.div initial={false} animate={open ? { opacity: 1, y: 0, pointerEvents: "auto" } : { opacity: 0, y: -12, pointerEvents: "none" }}
         transition={{ duration: 0.4, ease }}
-        className="border-b border-ivory/10 bg-ink/90 p-3 text-ivory backdrop-blur-xl lg:hidden">
+        className="border-b border-ivory/10 bg-ink p-3 text-ivory lg:hidden">
         {links.map(([t, h]) => (
           <div key={t}>
             <Link href={h} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 text-lg font-medium hover:bg-ivory/10">{t}</Link>
@@ -216,10 +215,6 @@ export function Nav({ show = true, light = false }: { show?: boolean; light?: bo
             ))}
           </div>
         ))}
-        <div className="mt-2 grid grid-cols-2 gap-2 border-t border-ivory/10 pt-3">
-          <a href={CONTACT.phone.href} className="flex items-center justify-center gap-2 rounded-full bg-brass px-4 py-3 font-semibold text-ink">{phoneIcon}Call us</a>
-          <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-full border border-ivory/30 px-4 py-3 font-semibold">{waIcon("h-5 w-5")}WhatsApp</a>
-        </div>
       </motion.div>
       </div>
     </motion.header>
@@ -342,8 +337,8 @@ export function Footer() {
           </div>
 
           <div className="mt-16 flex flex-col gap-2 border-t sm:flex-row sm:flex-wrap sm:justify-between sm:gap-4 md:mt-20 border-ivory/15 pt-6 text-sm text-ivory/70">
-            <span>© <CurrentYear /> The Furn. All rights reserved.</span>
-            <span>Tailored Modular Furniture · Surat, India</span>
+            <span>© <CurrentYear /> THE FURN PROJECTS LLP. All rights reserved.</span>
+            <span>Tailored modular furniture · Surat, India</span>
           </div>
           {/* Giant wordmark: letters rise one after another when the bottom of the page comes into view */}
           {/* The row is what's observed: the letters start clipped below it, so they can't trigger themselves */}

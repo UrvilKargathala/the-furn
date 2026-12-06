@@ -1,7 +1,7 @@
 import type { Guide } from "./types";
 
 // Guides: helpful articles that answer what people ask before they hire anyone.
-// Facts about The Furn (materials, hardware, warranty, timelines, process) match the service pages;
+// Facts about THE FURN (materials, hardware, warranty, timelines, process) match the service pages;
 // general advice is kept to widely accepted rules of thumb. `photo` and `projects` are project slugs.
 export const guides: Guide[] = [
   {
@@ -274,8 +274,8 @@ export const guides: Guide[] = [
       { q: "Do I need to finish tiling before the kitchen is installed?", a: "Yes, flooring, wall tiling (except the backsplash), plumbing and electrical points should be ready before installation. We confirm exactly what is needed when we visit the site, after the quote and advance." },
       { q: "Can I change the design after signing the quote?", a: "Small changes are possible before production starts. Once modules are being made, changes add cost and time, which is why we show the full 3D design before you sign." },
     ],
-    services: ["modular-kitchens", "complete-interiors"],
-    projects: ["serene-art", "island-axis", "studio-furn"],
+    services: ["modular-kitchens", "whole-home"],
+    projects: ["serene-art", "island-axis"],
   },
   {
     slug: "wardrobe-planning",

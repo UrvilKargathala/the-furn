@@ -12,8 +12,8 @@ const manrope = Manrope({ subsets: ["latin"], variable: "--font-body" });
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "The Furn | Modular Kitchens, Wardrobes & Furniture in Surat",
-    template: "%s | The Furn",
+    default: "THE FURN | Modular Kitchens, Wardrobes & Furniture in Surat",
+    template: "%s | THE FURN",
   },
   description: "Modular kitchens, wardrobes and furniture in Surat. Design and execution, experience since 2004. Visit our studio to see more. +91 99256 18895",
   applicationName: BUSINESS.name,
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     siteName: BUSINESS.name,
     locale: "en_IN",
     url: "/",
-    title: "The Furn | Modular Kitchens, Wardrobes & Furniture in Surat",
+    title: "THE FURN | Modular Kitchens, Wardrobes & Furniture in Surat",
     description: "Modular kitchens, wardrobes and furniture in Surat. Design and execution, experience since 2004. Visit our studio to see more. +91 99256 18895",
   },
   twitter: { card: "summary_large_image" },

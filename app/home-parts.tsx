@@ -40,45 +40,23 @@ export const heroScenes = [
 // Same five steps as the /process page
 const steps = processDetail;
 
-// Services (after clearpath). Desktop is one pinned sequence with no dead space:
-//  1. a warm screen with a "Made to measure" toggle in the off position: "If only the perfect home came off a shelf."
-//  2. scrolling flips it on, the gradient clears and the line answers itself
-//  3. the headline glides up and the row of cards rises in beneath it
-//  4. further scrolling moves through the services one card at a time, the card in focus in full colour.
-// Phones get the same story without pinning: the switch flips once it's on screen, then the cards swipe.
+// Services: one headline, then a row of cards. Desktop pins the section: the headline glides up,
+// the cards rise in beneath it and scrolling moves through them one at a time. Phones swipe the cards.
 const CARD_VW = 36;
 const GAP_VW = 2.5;
-const FLIP = 0.1; // progress where the switch turns on
 const RISE = [0.12, 0.24] as const; // headline moves up, cards rise in
 const ROW = [0.28, 0.97] as const; // the row moves one card at a time
 
-const switchLines = {
-  off: { a: "If only the perfect home", b: "came off a shelf.", d: "Standard sizes mean standard compromises." },
-  on: { a: "It doesn't. So we design", b: "every piece to fit yours.", d: "Six ways we work, each one designed and executed to your exact measurements." },
-};
-
-function SwitchHeadline({ on, onToggle, compact = false }: { on: boolean; onToggle: () => void; compact?: boolean }) {
-  const line = on ? switchLines.on : switchLines.off;
+// One calm headline over the service cards (no toggle)
+function ServicesHeadline({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex flex-col items-center text-center">
-      <button type="button" onClick={onToggle} aria-pressed={on} aria-label="Made to measure"
-        className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.25em] text-ink/65 uppercase">
-        Made to measure
-        <span className={`relative h-7 w-12 rounded-full transition-colors duration-500 ${on ? "bg-brass" : "bg-ink/15"}`}>
-          <motion.span layout transition={{ type: "spring", stiffness: 500, damping: 32 }}
-            className={`absolute top-1 h-5 w-5 rounded-full bg-ivory shadow ${on ? "right-1" : "left-1"}`} />
-        </span>
-      </button>
-      <AnimatePresence mode="wait">
-        <motion.div key={on ? "on" : "off"} initial={{ opacity: 0, y: 18, filter: "blur(10px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0, y: -14, filter: "blur(10px)" }} transition={{ duration: 0.6, ease }}>
-          <h2 className={`mt-6 leading-[1.08] font-medium tracking-tight ${compact ? "text-[8.2vw]" : "text-[4.4vw]"}`}>
-            <span className="block">{line.a}</span>
-            <span className={`block ${on ? "text-brass" : "text-ink/50"}`}>{line.b}</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-md text-ink/70">{line.d}</p>
-        </motion.div>
-      </AnimatePresence>
+      <p className="text-[11px] font-semibold tracking-[0.25em] text-ink/65 uppercase">Our services</p>
+      <h2 className={`mt-6 leading-[1.08] font-medium tracking-tight ${compact ? "text-[8.2vw]" : "text-[4.4vw]"}`}>
+        <span className="block">We design every piece</span>
+        <span className="block text-brass">to fit your home.</span>
+      </h2>
+      <p className="mx-auto mt-4 max-w-md text-ink/70">Six ways we work, each one designed and executed to your exact measurements.</p>
     </div>
   );
 }
@@ -96,17 +74,11 @@ function ServicesPinned() {
   const ref = useRef<HTMLDivElement>(null);
   const n = services.length;
   const { scrollYProgress: p } = useSmoothScroll({ target: ref, offset: ["start start", "end end"] });
-  const [auto, setAuto] = useState(false);
-  const [manual, setManual] = useState<boolean | null>(null);
   const [active, setActive] = useState(0);
   useMotionValueEvent(p, "change", (v) => {
-    setAuto(v > FLIP);
-    if (v < 0.02 || v > RISE[1]) setManual(null);
     const k = Math.min(n - 1, Math.max(0, Math.round(((v - ROW[0]) / (ROW[1] - ROW[0])) * (n - 1))));
     setActive((a) => (a === k ? a : k));
   });
-  const on = manual ?? auto;
-  const glow = useTransform(p, [FLIP - 0.04, FLIP + 0.06], [1, 0]);
   const headY = useTransform(p, [...RISE], ["0svh", "-31svh"]);
   const headScale = useTransform(p, [...RISE], [1, 0.66]);
   const rowY = useTransform(p, [...RISE], ["75svh", "0svh"]);
@@ -116,16 +88,9 @@ function ServicesPinned() {
   return (
     <div ref={ref} className="relative hidden md:block" style={{ height: `${120 + n * 50}svh` }}>
       <div className="sticky top-0 h-svh overflow-hidden">
-        {/* Warm gradient that clears as the switch flips */}
-        <motion.div aria-hidden style={{ opacity: glow }} className="absolute inset-0">
-          <div className="absolute inset-0" style={{ background: "radial-gradient(90% 70% at 18% 12%, #d8b98c 0%, transparent 60%), radial-gradient(80% 70% at 88% 88%, #bfa98d 0%, transparent 62%), linear-gradient(180deg, #e9dfcf, #e3d5c1)" }} />
-          <div className="absolute top-1/2 left-1/2 h-[90vmin] w-[90vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border border-ivory/40" />
-          <div className="absolute top-1/2 left-1/2 h-[130vmin] w-[130vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border border-ivory/25" />
-        </motion.div>
-
         {/* Headline: centred at first, then glides up to make room for the cards */}
         <motion.div style={{ y: headY, scale: headScale }} className="absolute inset-x-0 top-1/2 -translate-y-1/2 px-12">
-          <SwitchHeadline on={on} onToggle={() => setManual(!on)} />
+          <ServicesHeadline />
         </motion.div>
 
         {/* The row: rises in under the headline, then moves one card at a time */}
@@ -148,19 +113,9 @@ function ServicesPinned() {
 
 // Phones: no pinning. The switch flips by itself a moment after it comes into view, then the cards swipe.
 function ServicesPhone() {
-  const ref = useRef<HTMLDivElement>(null);
-  const seen = useInView(ref, { once: true, margin: "-35% 0px" });
-  const [flipped, setFlipped] = useState(false);
-  const [manual, setManual] = useState<boolean | null>(null);
-  useEffect(() => {
-    if (!seen) return;
-    const t = setTimeout(() => setFlipped(true), 1400);
-    return () => clearTimeout(t);
-  }, [seen]);
-  const on = manual ?? flipped;
   return (
     <div className="px-5 py-20 md:hidden">
-      <div ref={ref}><SwitchHeadline on={on} onToggle={() => setManual(!on)} compact /></div>
+      <ServicesHeadline compact />
       <div className="-mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
         {services.map((s, k) => (
           <div key={s.slug} className="aspect-[3/4.2] w-[80vw] shrink-0 snap-start"><ServiceCard x={s} k={k} on /></div>
@@ -341,13 +296,14 @@ export function Hero({ ready }: { ready: boolean }) {
         </motion.div>
         <motion.div style={{ y }} className="relative z-10 flex h-full flex-col justify-end gap-8 p-6 md:flex-row md:items-end md:justify-between md:p-12">
           <div>
+            {/* One headline (the page's H1) stays put; only the line under it follows the film */}
+            <h1 className="text-[9vw] leading-[0.95] font-bold tracking-[-0.04em] md:text-[6vw]">
+              {heroScenes[0].h.map((line, j) => (
+                <span key={line} className="block whitespace-nowrap"><SplitText text={line} play={ready} delay={0.6 + j * 0.15} /></span>
+              ))}
+            </h1>
             <AnimatePresence mode="wait">
-              <motion.div key={active} exit={{ opacity: 0, y: -30, filter: "blur(6px)" }} transition={{ duration: 0.5, ease }}>
-                <h1 className="text-[9vw] leading-[0.95] font-bold tracking-[-0.04em] md:text-[6vw]">
-                  {scene.h.map((line, j) => (
-                    <span key={line} className="block whitespace-nowrap"><SplitText text={line} play={ready} delay={base + j * 0.15} /></span>
-                  ))}
-                </h1>
+              <motion.div key={active} exit={{ opacity: 0, y: -10, filter: "blur(6px)" }} transition={{ duration: 0.5, ease }}>
                 <motion.p initial={{ opacity: 0, y: 20, filter: "blur(10px)" }} animate={ready ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}} transition={{ duration: 1, ease, delay: base + 0.4 }}
                   className="mt-5 max-w-md text-base text-ivory/80 md:text-lg">{scene.d}</motion.p>
               </motion.div>

@@ -16,9 +16,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/studio", 0.7),
     page("/process", 0.7),
     page("/contact", 0.8),
-    page("/surat", 0.9),
-    page("/guides", 0.7, "monthly"),
-    ...guides.map((g) => ({ ...page(`/guides/${g.slug}`, 0.7, "monthly", [getProject(g.photo)?.i].filter((x): x is string => !!x)), lastModified: g.updated })),
+    page("/blog", 0.7, "monthly"),
+    ...guides.map((g) => ({ ...page(`/blog/${g.slug}`, 0.7, "monthly", [getProject(g.photo)?.i].filter((x): x is string => !!x)), lastModified: g.updated })),
     ...services.map((s) => page(`/services/${s.slug}`, 0.8, "monthly", s.i.startsWith("/") ? [s.i] : [])),
     ...projects.map((p) => page(`/works/${p.slug}`, 0.7, "monthly", [p.i, ...p.gallery].slice(0, 10))),
   ];

@@ -11,7 +11,7 @@ export type Service = {
   deliverables: string[];
   options: { t: string; d: string; i: string }[];
   process: { t: string; d: string }[];
-  // Search result title (before " | The Furn", keep under ~50 characters) and description (140-160 characters)
+  // Search result title (before " | THE FURN", keep under ~50 characters) and description (140-160 characters)
   seo: { title: string; description: string };
   // Common questions, shown on the page and sent to search engines and AI assistants as FAQ data
   faqs: { q: string; a: string }[];
@@ -29,7 +29,7 @@ export type Project = {
 export type Guide = {
   slug: string;
   t: string;
-  // Search result title (before " | The Furn") and description (140-160 characters)
+  // Search result title (before " | THE FURN") and description (140-160 characters)
   seo: { title: string; description: string };
   short: string;
   // The direct answer, shown first: what search engines and AI assistants quote

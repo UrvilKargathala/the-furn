@@ -150,7 +150,7 @@ export function PhoneGallery({ p, onOpen }: { p: Project; onOpen: (i: number) =>
           const wide = odd && i === 0;
           return (
             <Reveal key={g + i} delay={(i % 2) * 0.06} className={wide ? "col-span-2" : ""}>
-              <Pic src={g} alt={`${p.n}, photo ${i + 1}`} width={800} height={1000} sizes={wide ? "100vw" : "50vw"} data-cursor="Expand" onClick={() => onOpen(i)}
+              <Pic src={g} alt={`${p.c} by THE FURN, ${p.n}${p.l ? `, ${p.l}` : ""}, photo ${i + 1}`} width={800} height={1000} sizes={wide ? "100vw" : "50vw"} data-cursor="Expand" onClick={() => onOpen(i)}
                 className={`w-full cursor-zoom-in bg-sand object-cover ${wide ? "aspect-[4/3]" : "aspect-[4/5]"}`} />
             </Reveal>
           );
@@ -175,7 +175,7 @@ export function GalleryGrid({ p, onOpen }: { p: Project; onOpen: (i: number) => 
           const shape = four || (tail && rest === 2) ? "col-span-3 aspect-square" : tail && rest === 1 ? "col-span-6 aspect-[2/1]" : "col-span-2 aspect-[2/3]";
           return (
             <Reveal key={g + i} delay={(i % 3) * 0.08} className={shape}>
-              <Pic src={g} alt={`${p.n}, photo ${i + 1}`} width={1200} height={1200} sizes={shape.includes("col-span-2") ? "33vw" : shape.includes("col-span-3") ? "50vw" : "100vw"}
+              <Pic src={g} alt={`${p.c} by THE FURN, ${p.n}${p.l ? `, ${p.l}` : ""}, photo ${i + 1}`} width={1200} height={1200} sizes={shape.includes("col-span-2") ? "33vw" : shape.includes("col-span-3") ? "50vw" : "100vw"}
                 data-cursor="Expand" onClick={() => onOpen(i)} className="h-full w-full cursor-zoom-in bg-sand object-cover" />
             </Reveal>
           );

@@ -8,8 +8,8 @@ import { StatsRow, type Stat } from "./stats";
 const stats: Stat[] = [
   { n: STATS.homes, s: "+", t: "Homes delivered across India", href: "/works" },
   { n: STATS.years, s: "+", t: "Years of experience, since 2004", href: "/studio" },
-  { n: STATS.cities.length, s: "", t: "Cities served by our own install teams", href: "/contact" },
-  { n: 100, s: "%", t: "Made to measure for your home", href: "/process" },
+  { n: STATS.cities.length, s: "", t: "Cities we work in", href: "/contact" },
+  { n: STATS.warrantyYears, s: " yr", t: "Hardware warranty", href: "/process" },
 ];
 
 export function OurStory() {
@@ -17,7 +17,7 @@ export function OurStory() {
     <section id="about" className="pt-24 md:pt-32">
       <div className="px-5 md:px-12">
         <div className="flex items-center justify-between">
-          <div className="shrink-0 whitespace-nowrap"><Label>Our Story</Label></div>
+          <div className="shrink-0 whitespace-nowrap"><Label>Our story</Label></div>
           <span className="text-right font-mono text-xs tracking-[0.2em] text-ink/65 uppercase">Experience since 2004 · THE FURN PROJECTS est. 2021</span>
         </div>
         <div className="mt-8"><PageHero as="h2" large lines={["Furniture that", "fits your life."]} /></div>

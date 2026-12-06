@@ -13,7 +13,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const g = getGuide((await params).slug);
-  return g ? pageMeta({ title: g.seo.title, description: g.seo.description, path: `/guides/${g.slug}`, image: getProject(g.photo)?.i }) : {};
+  return g ? pageMeta({ title: g.seo.title, description: g.seo.description, path: `/blog/${g.slug}`, image: getProject(g.photo)?.i }) : {};
 }
 
 // The slug is read inside Suspense so the page shell (and the streamed metadata) never blocks navigation
@@ -31,8 +31,8 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <>
       <JsonLd data={articleLd(g)} />
-      <JsonLd data={faqLd(g.faqs, `/guides/${g.slug}`)} />
-      <JsonLd data={breadcrumbLd([["Guides", "/guides"], [g.t, `/guides/${g.slug}`]])} />
+      <JsonLd data={faqLd(g.faqs, `/blog/${g.slug}`)} />
+      <JsonLd data={breadcrumbLd([["Blog", "/blog"], [g.t, `/blog/${g.slug}`]])} />
       <GuideView g={g} />
     </>
   );

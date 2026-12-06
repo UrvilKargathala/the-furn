@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { KeyFacts } from "../key-facts";
+import { CONTACT } from "../content/site";
 import { SmoothScroll, Reveal, SplitText, ScrollWords, RollText, WideningImage, BlurIn } from "../fx";
 import { img, STATS } from "../content/site";
 import { services } from "../content/services";
@@ -44,7 +44,7 @@ export function ServicesView() {
       {/* Hero: big split title + stats row (primedecor) */}
       <section className="px-5 pt-40 pb-20 md:px-12 md:pt-48">
         
-        <PageHero label="Our Services" lines={["Modular furniture", "services in Surat"]} />
+        <PageHero label="Our services" lines={["Modular furniture", "services in Surat"]} />
         <div className="mt-10 flex flex-wrap items-end justify-between gap-8">
           <BlurIn delay={0.45}><p className="max-w-lg text-lg text-ink/70">From the kitchen to the wardrobe, every piece is designed and executed to your exact measurements, with one team taking you from first sketch to handover.</p></BlurIn>
           <BlurIn delay={0.6}>
@@ -53,9 +53,9 @@ export function ServicesView() {
         </div>
         <div className="mt-20">
           <StatsRow stats={[
-            { n: STATS.years, s: "+", t: "Years of design & build experience", href: "/studio" },
+            { n: STATS.years, s: "+", t: "Years of experience", href: "/studio" },
             { n: STATS.homes, s: "+", t: "Homes delivered across India", href: "/works" },
-            { n: STATS.cities.length, s: "", t: "Cities served by our own install teams", href: "/contact" },
+            { n: STATS.cities.length, s: "", t: "Cities we work in", href: "/contact" },
             { n: STATS.warrantyYears, s: " yr", t: "Hardware warranty on every project", href: "/process" },
           ]} />
         </div>
@@ -73,7 +73,6 @@ export function ServicesView() {
       </section>
 
       <WhyUs />
-      <KeyFacts />
       <Cta />
       <Footer />
     </main>
@@ -100,12 +99,13 @@ export function ServiceDetailView({ s }: { s: Service }) {
         <div className="mt-10 flex flex-wrap items-end justify-between gap-8">
           <BlurIn delay={0.4}>
             <p className="max-w-lg text-lg text-ink/70">{s.short}</p>
+            <p className="mt-3 max-w-lg text-ink/65">Studio in Pal Gam, Surat. Walk-ins welcome, {CONTACT.hours}. <a href={CONTACT.phone.href} className="whitespace-nowrap underline underline-offset-4">{CONTACT.phone.label}</a>.</p>
             <div className="mt-5 flex flex-wrap gap-2">
               {s.tags.map((t) => <span key={t} className="rounded-full border border-ink/15 px-4 py-1.5 text-sm">{t}</span>)}
             </div>
           </BlurIn>
           <BlurIn delay={0.55}>
-            <a href="#contact" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Get an itemised quote</RollText><Arrow /></a>
+            <Link href="/studio#visit" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Visit our studio to see more</RollText><Arrow /></Link>
           </BlurIn>
         </div>
       </section>
@@ -178,8 +178,7 @@ export function ServiceDetailView({ s }: { s: Service }) {
         </div>
       </section>
 
-      <KeyFacts />
-      <Faqs name={s.t} faqs={s.faqs} links={[...(s.slug === "modular-kitchens" ? [{ t: "Modular furniture in Surat", href: "/surat" }] : []), ...guidesFor(s.slug).map((g) => ({ t: g.t, href: `/guides/${g.slug}` }))]} />
+      <Faqs name={s.t} faqs={s.faqs} links={[...guidesFor(s.slug).map((g) => ({ t: g.t, href: `/blog/${g.slug}` }))]} />
 
       {/* Other services */}
       <section className="px-5 pb-24 md:px-12 md:pb-32">
