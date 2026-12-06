@@ -1,12 +1,11 @@
 "use client";
+import { motion, useTransform, useSmoothScroll, Reveal, RollText, ease } from "@/components/motion";
+import { Label, Heading, Pic } from "@/components/ui";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, useInView } from "motion/react";
-import { motion, useTransform, useSmoothScroll, Reveal, RollText, ease } from "../fx";
-import { Label, Heading } from "../ui";
 import { getProject, testimonialPhoto } from "../content/projects";
-import { list } from "../testimonials";
-import { Pic } from "../pic";
+import { list } from "@/components/sections/testimonials";
 
 const SLIDE_MS = 8000;
 

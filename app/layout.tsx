@@ -1,8 +1,8 @@
+import { HoverCursor } from "@/components/motion";
+import { MobileContactBar } from "@/components/sections";
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import "./globals.css";
-import { HoverCursor } from "./fx";
-import { MobileContactBar } from "./ui";
 import { BUSINESS, SITE_URL } from "./content/site";
 import { JsonLd, businessLd, organizationLd, websiteLd } from "./seo";
 import { Analytics } from "./analytics";

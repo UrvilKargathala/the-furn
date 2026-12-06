@@ -1,7 +1,7 @@
-import { SmoothScroll, Reveal, HeroGrow, BlurIn } from "../fx";
+import { SmoothScroll, Reveal, HeroGrow, BlurIn } from "@/components/motion";
+import { Nav, Footer, PageHero } from "@/components/sections";
+import { Pic } from "@/components/ui";
 import { BUSINESS, CONTACT, STATS } from "../content/site";
-import { Nav, Footer, PageHero } from "../ui";
-import { Pic } from "../pic";
 import { Form, JumpTo } from "./form";
 
 

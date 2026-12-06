@@ -1,14 +1,15 @@
 "use client";
+import { SplitText, motion, useTransform, ease, MotionPic, useSmoothScroll } from "@/components/motion";
+import { Loader } from "./loader";
+import { Nav } from "@/components/sections";
+import { Button, ArrowIcon, Pic } from "@/components/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import { AnimatePresence, useInView, useMotionValueEvent, type MotionValue } from "motion/react";
 import Link from "next/link";
-import { SplitText, RollText, motion, useTransform, ease, MotionPic, useSmoothScroll } from "./fx";
-import { MEDIA } from "./content/site";
-import { services, processDetail } from "./content/services";
-import { getProject } from "./content/projects";
-import { Loader, Nav, ArrowIcon, Arrow } from "./ui";
-import { Pic } from "./pic";
+import { MEDIA } from "@/app/content/site";
+import { services, processDetail } from "@/app/content/services";
+import { getProject } from "@/app/content/projects";
 
 // Featured on the home page: projects that have our own photos and videos
 export const projects = ["amber-travertine", "vapour-mist", "torrent-grey", "statuario-blanc"].map((s) => getProject(s)!);
@@ -309,8 +310,8 @@ export function Hero({ ready }: { ready: boolean }) {
               </motion.div>
             </AnimatePresence>
             <motion.div initial={{ opacity: 0, y: 20, filter: "blur(10px)" }} animate={ready ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}} transition={{ duration: 1, ease, delay: 1.1 }} className="mt-7 flex flex-wrap gap-3">
-              <Link href="/contact" className="btn-fill btn-fill-ivory group flex items-center gap-3 rounded-full bg-brass py-2 pr-2 pl-6 font-semibold text-ink"><RollText>Visit our studio to see more</RollText><Arrow /></Link>
-              <Link href="/works" className="btn-fill btn-fill-ivory group rounded-full border border-ivory/40 px-6 py-3 font-semibold backdrop-blur-md"><RollText>See our work</RollText></Link>
+              <Button href="/contact" variant="brass" arrow>Visit our studio to see more</Button>
+              <Button href="/works" variant="outline-light">See our work</Button>
             </motion.div>
           </div>
           {/* Which project is on screen right now */}

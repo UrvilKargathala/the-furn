@@ -1,11 +1,10 @@
+import { SmoothScroll, Reveal, RollText, WideningImage, BlurIn } from "@/components/motion";
+import { Button, Label, Heading, ArrowIcon, Pic } from "@/components/ui";
+import { Nav, Cta, Footer, PageHero, Faqs } from "@/components/sections";
 import Link from "next/link";
-import { SmoothScroll, Reveal, RollText, WideningImage, BlurIn } from "../fx";
 import { guides } from "../content/guides";
 import { getProject } from "../content/projects";
 import { getService } from "../content/services";
-import { Label, Heading, Nav, Cta, Footer, ArrowIcon, PageHero } from "../ui";
-import { Pic } from "../pic";
-import { Faqs } from "../services/parts";
 import type { Guide } from "../content/types";
 
 const date = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -149,7 +148,7 @@ export function GuideView({ g }: { g: Guide }) {
       <section className="px-5 pb-24 md:px-12 md:pb-32">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div><Label>Keep reading</Label><Heading text="More" accent="articles" /></div>
-          <Reveal><Link href="/blog" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-3 px-6 text-sm font-semibold text-ivory"><RollText>All articles</RollText></Link></Reveal>
+          <Reveal><Button href="/blog" size="sm">All articles</Button></Reveal>
         </div>
         <div className="mt-14 grid gap-x-8 gap-y-16 md:grid-cols-3">
           {others.map((o) => <Reveal key={o.slug} delay={0.1}><GuideCard g={o} i={guides.indexOf(o)} /></Reveal>)}

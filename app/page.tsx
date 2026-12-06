@@ -1,12 +1,12 @@
+import { SmoothScroll, Reveal, RollText } from "@/components/motion";
+import { Label, Heading, ArrowIcon } from "@/components/ui";
+import { Cta, Footer, Faqs } from "@/components/sections";
 import Link from "next/link";
-import { SmoothScroll, Reveal, RollText } from "./fx";
 
-import { Label, Heading, Cta, Footer, ArrowIcon } from "./ui";
-import { OurStory } from "./story";
-import { Testimonials } from "./testimonials";
-import { ServicesSection, FeaturedProjects, Process, HomeIntro } from "./home-parts";
+import { OurStory } from "./_home/story";
+import { Testimonials } from "@/components/sections";
+import { ServicesSection, FeaturedProjects, Process, HomeIntro } from "./_home/parts";
 import { JsonLd, faqLd } from "./seo";
-import { Faqs } from "./services/parts";
 import { homeFaqs, trustStrip } from "./content/facts";
 
 export default function Home() {

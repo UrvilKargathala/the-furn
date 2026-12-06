@@ -1,11 +1,10 @@
+import { Faqs, Nav, Footer } from "@/components/sections";
+import { SmoothScroll, Reveal, SplitText, ScrollWords, RollText, HeroGrow, BlurIn } from "@/components/motion";
+import { Button, Label, Heading, Pic } from "@/components/ui";
 import Link from "next/link";
 import { StudioVisit } from "./visit";
-import { Faqs } from "../services/parts";
 import { studioFaqs } from "../content/facts";
-import { SmoothScroll, Reveal, SplitText, ScrollWords, RollText, HeroGrow, BlurIn } from "../fx";
 import { img, MEDIA } from "../content/site";
-import { Label, Heading, Arrow, Nav, Footer } from "../ui";
-import { Pic } from "../pic";
 import { HomesStat, CraftStats, Journey, FinalCta } from "./parts";
 import { StudioTestimonials } from "./testimonials";
 
@@ -52,7 +51,7 @@ export function StudioView() {
               <p className="max-w-2xl text-base text-ivory/80 md:text-lg">THE FURN is a modular furniture provider in Pal Gam, Surat. We design modular kitchens, wardrobes and furniture for the whole home, and manage execution from design to handover. Modules are made in our contracted factories in Pune and Mumbai, on German machinery, and installed by our own team. Experience since 2004. THE FURN PROJECTS LLP established 2021.</p>
             </BlurIn>
             <BlurIn delay={1.6}>
-              <Link href="/works" className="btn-fill btn-fill-brass group inline-flex items-center gap-3 rounded-full bg-ivory py-2 pr-2 pl-6 font-semibold text-ink"><RollText>View our work</RollText><Arrow /></Link>
+              <Button href="/works" variant="ivory" arrow>View our work</Button>
             </BlurIn>
           </div>
         </div>

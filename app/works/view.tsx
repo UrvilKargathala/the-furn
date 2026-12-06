@@ -1,8 +1,8 @@
+import { SmoothScroll, Reveal, SplitText, ScrollWords, RollText, WideningImage, BlurIn } from "@/components/motion";
+import { Label, Heading, Arrow, ArrowIcon, Pic } from "@/components/ui";
+import { Nav, Cta, Footer, PageHero, EnquiryBand } from "@/components/sections";
 import Link from "next/link";
-import { SmoothScroll, Reveal, SplitText, ScrollWords, RollText, WideningImage, BlurIn } from "../fx";
 import { projects } from "../content/projects";
-import { Label, Heading, Arrow, Nav, Cta, Footer, ArrowIcon, PageHero, EnquiryBand } from "../ui";
-import { Pic } from "../pic";
 
 import type { Project } from "../content/types";
 import { Spotlight, ProjectVideo, WorksFilter, ProjectGallery } from "./parts";

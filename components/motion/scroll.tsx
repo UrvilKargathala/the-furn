@@ -1,0 +1,43 @@
+"use client";
+import { useEffect } from "react";
+import Lenis from "lenis";
+import { motion, useScroll, useTransform, useSpring } from "motion/react";
+
+// Back/forward should keep the old scroll position; every other page change starts at the top
+let backForward = false;
+if (typeof window !== "undefined") window.addEventListener("popstate", () => { backForward = true; });
+
+export function SmoothScroll() {
+  useEffect(() => {
+    if (!backForward && !location.hash) window.scrollTo(0, 0);
+    backForward = false;
+    // Respect "reduce motion": keep the browser's native scrolling
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const lenis = new Lenis({
+      lerp: 0.075,           // lower = longer, softer glide after each wheel step
+      wheelMultiplier: 0.9,  // slightly calmer mouse wheel
+      touchMultiplier: 1.4,  // trackpads and touch keep their natural speed
+      smoothWheel: true,
+      anchors: true,         // in-page links (#contact etc.) glide instead of jumping
+    });
+    let id = requestAnimationFrame(function raf(t) {
+      lenis.raf(t);
+      id = requestAnimationFrame(raf);
+    });
+    return () => { cancelAnimationFrame(id); lenis.destroy(); };
+  }, []);
+  return null;
+}
+
+// Scroll progress for scroll-linked animation (parallax, sticky sections), lightly damped
+// so movement glides with the page instead of stepping with each wheel tick.
+export function useSmoothScroll(options: Parameters<typeof useScroll>[0]) {
+  const { scrollYProgress, ...rest } = useScroll(options);
+  const spring = useSpring(scrollYProgress, { stiffness: 180, damping: 32, mass: 0.35, restDelta: 0.0005 });
+  // Always a real number between 0 and 1: sections that turn progress into a list index
+  // (Studio "In numbers", Our Story chapters) must never see -0.001, 1.002 or NaN
+  const smooth = useTransform(spring, (v) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0));
+  return { ...rest, scrollYProgress: smooth };
+}
+
+export { motion, useScroll, useTransform };

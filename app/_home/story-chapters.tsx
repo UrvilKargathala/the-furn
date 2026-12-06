@@ -1,7 +1,7 @@
 "use client";
+import { motion, useTransform, MotionPic, useSmoothScroll } from "@/components/motion";
 import { useRef } from "react";
 import type { MotionValue } from "motion/react";
-import { motion, useTransform, MotionPic, useSmoothScroll } from "./fx";
 
 // Story chapters: photos swap and copy changes as the section scrolls (pinned, like prismae / pietra)
 export const chapters = [

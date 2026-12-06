@@ -1,8 +1,8 @@
-import { ScrollWords } from "./fx";
-import { Label, PageHero } from "./ui";
+import { ScrollWords } from "@/components/motion";
+import { Label } from "@/components/ui";
+import { PageHero, StatsRow, type Stat } from "@/components/sections";
 import { Chapters } from "./story-chapters";
-import { STATS } from "./content/site";
-import { StatsRow, type Stat } from "./stats";
+import { STATS } from "@/app/content/site";
 
 // Headline numbers. Values come from the shared STATS so every page agrees; each one links to the page that backs it up.
 const stats: Stat[] = [

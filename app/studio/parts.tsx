@@ -1,11 +1,9 @@
 "use client";
+import { Reveal, SplitText, motion, useTransform, MotionPic, useSmoothScroll } from "@/components/motion";
+import { Button, Label, Pic } from "@/components/ui";
 import { useRef } from "react";
-import Link from "next/link";
 import type { MotionValue } from "motion/react";
-import { Reveal, SplitText, RollText, motion, useTransform, MotionPic, useSmoothScroll } from "../fx";
 import { img, STATS } from "../content/site";
-import { Label, Arrow } from "../ui";
-import { Pic } from "../pic";
 
 // ponytail: placeholder studio content, replace with real team, awards and history
 
@@ -109,8 +107,8 @@ export function FinalCta() {
             <span className="block"><SplitText text="Visit our studio" /></span><span className="block"><SplitText text="to see more." className="text-[#92908c]" delay={0.2} /></span>
           </h2>
           <Reveal delay={0.3} className="mt-10 flex flex-wrap justify-center gap-3">
-            <Link href="/contact" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Visit our studio to see more</RollText><Arrow /></Link>
-            <Link href="/works" className="btn-fill btn-fill-ink group rounded-full border border-ink/20 bg-ivory/80 px-6 py-3 font-semibold backdrop-blur"><RollText>See our work</RollText></Link>
+            <Button href="/contact" arrow>Visit our studio to see more</Button>
+            <Button href="/works" variant="outline" className="bg-ivory/80 backdrop-blur">See our work</Button>
           </Reveal>
         </div>
       </div>
