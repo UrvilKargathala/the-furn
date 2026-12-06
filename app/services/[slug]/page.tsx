@@ -1,7 +1,7 @@
+import { PageLoading } from "@/components/ui";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PageLoading } from "../../page-loading";
 import { JsonLd, breadcrumbLd, faqLd, pageMeta, serviceLd } from "../../seo";
 import { services, getService } from "../../content/services";
 import { ServiceDetailView } from "../view";

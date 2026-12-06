@@ -1,15 +1,14 @@
+import { SmoothScroll, Reveal, SplitText, ScrollWords, RollText, WideningImage, BlurIn } from "@/components/motion";
+import { Button, Label, Heading, Arrow, ArrowIcon, Pic } from "@/components/ui";
+import { Nav, Cta, Footer, PageHero, StatsRow, Faqs } from "@/components/sections";
 import Link from "next/link";
 import { CONTACT } from "../content/site";
-import { SmoothScroll, Reveal, SplitText, ScrollWords, RollText, WideningImage, BlurIn } from "../fx";
 import { img, STATS } from "../content/site";
 import { services } from "../content/services";
 import { guidesFor } from "../content/guides";
-import { Label, Heading, Arrow, Nav, Cta, Footer, ArrowIcon, PageHero } from "../ui";
-import { Pic } from "../pic";
 
 import type { Service } from "../content/types";
-import { WhyUs, Options, Faqs } from "./parts";
-import { StatsRow } from "../stats";
+import { WhyUs, Options } from "./parts";
 
 // Card: photo zooms on hover and a scrolling "Explore" strip slides across it (primedecor + lunarch)
 function ServiceCard({ s, i }: { s: Service; i: number }) {
@@ -48,7 +47,7 @@ export function ServicesView() {
         <div className="mt-10 flex flex-wrap items-end justify-between gap-8">
           <BlurIn delay={0.45}><p className="max-w-lg text-lg text-ink/70">From the kitchen to the wardrobe, every piece is designed and executed to your exact measurements, with one team taking you from first sketch to handover.</p></BlurIn>
           <BlurIn delay={0.6}>
-            <a href="#contact" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Visit our studio to see more</RollText><Arrow /></a>
+            <Button href="#contact" arrow>Visit our studio to see more</Button>
           </BlurIn>
         </div>
         <div className="mt-20">
@@ -105,7 +104,7 @@ export function ServiceDetailView({ s }: { s: Service }) {
             </div>
           </BlurIn>
           <BlurIn delay={0.55}>
-            <Link href="/studio#visit" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Visit our studio to see more</RollText><Arrow /></Link>
+            <Button href="/studio#visit" arrow>Visit our studio to see more</Button>
           </BlurIn>
         </div>
       </section>
@@ -184,7 +183,7 @@ export function ServiceDetailView({ s }: { s: Service }) {
       <section className="px-5 pb-24 md:px-12 md:pb-32">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div><Label>Explore more</Label><Heading text="Other" accent="services" /></div>
-          <Reveal><Link href="/services" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-1.5 pr-1.5 pl-5 text-sm font-semibold text-ivory"><RollText>All services</RollText><Arrow /></Link></Reveal>
+          <Reveal><Button href="/services" size="sm" arrow>All services</Button></Reveal>
         </div>
         <div className="mt-14 grid gap-8 md:grid-cols-3">
           {others.map((o) => (

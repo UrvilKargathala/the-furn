@@ -1,8 +1,8 @@
 // "Visit the studio": the studio's facts beside a photo of the studio (v3 sheet, 2b). Plain HTML so search engines and AI can read it.
+import { Button, Pic } from "@/components/ui";
+import { Reveal } from "@/components/motion";
 import { studioFacts } from "../content/facts";
 import { CONTACT } from "../content/site";
-import { Pic } from "../pic";
-import { Reveal } from "../fx";
 
 export function StudioVisit() {
   return (
@@ -20,8 +20,8 @@ export function StudioVisit() {
             ))}
           </dl>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={CONTACT.maps} target="_blank" rel="noreferrer" className="btn-fill btn-fill-brass inline-flex min-h-11 items-center rounded-full bg-ink px-6 font-semibold text-ivory">Get directions ↗</a>
-            <a href={CONTACT.phone.href} className="inline-flex min-h-11 items-center rounded-full border border-ink/25 px-6 font-semibold hover:border-ink">Call {CONTACT.phone.label}</a>
+            <Button href={CONTACT.maps}>Get directions ↗</Button>
+            <Button href={CONTACT.phone.href} variant="outline">{`Call ${CONTACT.phone.label}`}</Button>
           </div>
         </div>
         <Reveal className="lg:sticky lg:top-32 lg:self-start">

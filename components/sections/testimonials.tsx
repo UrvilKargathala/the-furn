@@ -2,10 +2,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence } from "motion/react";
-import { Reveal, SplitText, RollText, motion, ease } from "./fx";
-import { getProject, testimonials, testimonialPhoto } from "./content/projects";
-import { Pic } from "./pic";
-import { Label } from "./ui";
+import { Reveal, SplitText, RollText, motion, ease } from "@/components/motion";
+import { getProject, testimonials, testimonialPhoto } from "@/app/content/projects";
+import { Pic, Label } from "@/components/ui";
 
 const SLIDE_MS = 8000;
 // Sample quotes are hidden on the live site (they still show in development). Add real quotes in content/projects.ts

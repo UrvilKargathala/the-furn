@@ -1,7 +1,7 @@
+import { PageLoading } from "@/components/ui";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PageLoading } from "../../page-loading";
 import { JsonLd, breadcrumbLd, pageMeta, projectLd } from "../../seo";
 import { projects, getProject } from "../../content/projects";
 import { WorkDetailView } from "../view";

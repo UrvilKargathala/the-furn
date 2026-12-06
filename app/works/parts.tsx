@@ -1,11 +1,10 @@
 "use client";
+import { Reveal, SplitText, motion, useTransform, ease, MotionPic, useSmoothScroll } from "@/components/motion";
+import { Label, ArrowIcon, Pic } from "@/components/ui";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, useInView } from "motion/react";
-import { Reveal, SplitText, motion, useTransform, ease, MotionPic, useSmoothScroll } from "../fx";
 import { projects, workCats } from "../content/projects";
-import { Label, ArrowIcon } from "../ui";
-import { Pic } from "../pic";
 import type { Project } from "../content/types";
 
 // Card: hover zoom + "See project details" strip (primedecor), spec table underneath (resonance)

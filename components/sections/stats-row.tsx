@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Reveal, Counter } from "./fx";
-import { ArrowIcon } from "./ui";
+import { Reveal, Counter } from "@/components/motion";
+import { ArrowIcon } from "@/components/ui";
 
 export type Stat = { n: number; s: string; t: string; href: string };
 

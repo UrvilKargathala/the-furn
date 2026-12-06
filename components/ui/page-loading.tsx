@@ -1,4 +1,4 @@
-import { Mark } from "./ui";
+import { Mark } from "./mark";
 
 // Shown for a moment while a project or service page resolves which one was asked for
 export function PageLoading() {

@@ -1,7 +1,7 @@
-import Link from "next/link";
-import { SmoothScroll, Reveal, SplitText, RollText, ParallaxImg, BlurIn } from "../fx";
+import { SmoothScroll, Reveal, SplitText, ParallaxImg, BlurIn } from "@/components/motion";
+import { Button, Label, Heading } from "@/components/ui";
+import { Nav, Cta, Footer, PageHero } from "@/components/sections";
 import { processDetail } from "../content/services";
-import { Label, Heading, Arrow, Nav, Cta, Footer, PageHero } from "../ui";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -49,7 +49,7 @@ export function ProcessView() {
         <div className="mt-10 flex flex-wrap items-end justify-between gap-8">
           <BlurIn delay={0.45}><p className="max-w-lg text-lg text-ink/70">Five clear steps, one team the whole way. You always know what happens next, what it costs and when your room will be ready.</p></BlurIn>
           <BlurIn delay={0.6}>
-            <Link href="/contact" className="btn-fill btn-fill-brass group flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 font-semibold text-ivory"><RollText>Visit our studio to see more</RollText><Arrow /></Link>
+            <Button href="/contact" arrow>Visit our studio to see more</Button>
           </BlurIn>
         </div>
 
