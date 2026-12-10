@@ -94,7 +94,7 @@ export function ServiceDetailView({ s }: { s: Service }) {
             <Link href="/services" className="inline-flex min-h-11 items-center hover:text-ink">Services</Link><span>/</span><span className="text-ink">{s.t}</span>
           </nav>
         </BlurIn>
-        <h1 className="mt-6 text-[14vw] leading-[0.9] font-bold tracking-[-0.04em] md:text-[9vw]"><SplitText text={s.t} /><span className="mt-3 block text-[0.4em] leading-none tracking-[-0.02em] text-ink/45">in Surat</span></h1>
+        <h1 className="mt-6 text-[14vw] leading-[0.9] font-bold tracking-[-0.04em] md:text-[9vw]"><SplitText text={s.t} /><span className="mt-3 block text-[0.4em] leading-none tracking-[-0.02em] text-ink/55">in Surat</span></h1>
         <div className="mt-10 flex flex-wrap items-end justify-between gap-8">
           <BlurIn delay={0.4}>
             <p className="max-w-lg text-lg text-ink/70">{s.short}</p>

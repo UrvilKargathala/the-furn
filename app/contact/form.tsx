@@ -71,7 +71,7 @@ export function Select({ label, value, onChange, options, placeholder, error, re
         aria-labelledby={`${id} ${id}-value`} aria-describedby={error ? errorId : undefined}
         onClick={() => (open ? close() : openList())} disabled={disabled}
         className={`mt-2 flex w-full items-center justify-between gap-4 border-b py-3 text-left text-lg transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass ${error ? "border-red-600" : open ? "border-ink" : "border-ink/25 hover:border-ink/60"} ${disabled ? "cursor-not-allowed opacity-45" : ""}`}>
-        <span id={`${id}-value`} className={current ? "" : "text-ink/45"}>{loading ? "Loading..." : current ? current.t : placeholder}</span>
+        <span id={`${id}-value`} className={current ? "" : "text-ink/65"}>{loading ? "Loading..." : current ? current.t : placeholder}</span>
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden className={`shrink-0 transition-transform duration-300 ${open ? "rotate-180" : ""}`}><path d="M2 5l5 5 5-5" stroke="currentColor" strokeWidth="1.6" /></svg>
       </button>
       <AnimatePresence>
@@ -91,7 +91,7 @@ export function Select({ label, value, onChange, options, placeholder, error, re
                 <li key={o.v} id={optId(i)} role="option" aria-selected={o.v === value}
                   onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)}
                   className={`flex cursor-pointer items-center justify-between gap-4 rounded-xl px-4 py-3 transition-colors ${i === active ? "bg-sand" : ""} ${o.v === value ? "font-semibold" : ""}`}>
-                  <span>{o.t}</span>{o.hint && <span className="text-xs tracking-wider text-ink/45 uppercase">{o.hint}</span>}
+                  <span>{o.t}</span>{o.hint && <span className="text-xs tracking-wider text-ink/65 uppercase">{o.hint}</span>}
                 </li>
               ))}
             </ul>

@@ -1,5 +1,4 @@
 import { HoverCursor } from "@/components/motion";
-import { MobileContactBar } from "@/components/sections";
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import "./globals.css";
@@ -49,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={organizationLd} />
         <JsonLd data={businessLd} />
         <JsonLd data={websiteLd} />
-        {children}<HoverCursor /><MobileContactBar />
+        {children}<HoverCursor />
         <Analytics />
       </body>
     </html>

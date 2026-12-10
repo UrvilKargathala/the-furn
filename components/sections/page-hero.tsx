@@ -11,7 +11,7 @@ export function PageHero({ label, lines, dark = false, as: Tag = "h1", large = f
       {label && <Label dark={dark}>{label}</Label>}
       <Tag className={`${label ? "mt-6" : ""} text-[13vw] leading-[0.9] font-bold tracking-[-0.04em] ${large ? "md:text-[9vw]" : "md:text-[8vw]"}`}>
         <span className="block"><SplitText text={lines[0]} delay={delay} /></span>
-        <span className={`block ${dark ? "text-stone" : "text-ink/45"}`}><SplitText text={lines[1]} delay={delay + 0.2} /></span>
+        <span className={`block ${dark ? "text-stone" : "text-ink/55"}`}><SplitText text={lines[1]} delay={delay + 0.2} /></span>
       </Tag>
     </>
   );

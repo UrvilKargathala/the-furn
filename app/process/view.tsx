@@ -59,7 +59,7 @@ export function ProcessView() {
             {processDetail.map((st, i) => (
               <li key={st.t} className={i === processDetail.length - 1 ? "col-span-2 md:col-span-1" : ""}>
                 <a href={`#step-${i + 1}`} className="group flex h-full flex-col justify-between gap-6 bg-ivory p-5 transition-colors duration-500 hover:bg-ink hover:text-ivory">
-                  <span className="text-sm font-semibold text-brass">{pad(i + 1)}</span>
+                  <span className="text-sm font-semibold text-brass-deep">{pad(i + 1)}</span>
                   <span className="text-base font-semibold leading-snug md:text-lg">{st.t}</span>
                 </a>
               </li>
@@ -83,7 +83,7 @@ export function ProcessView() {
             ["Installed by our own team", "No subcontractors on site. Our team aligns, cleans up and hands over."],
           ].map(([t, d], i) => (
             <Reveal key={t} delay={i * 0.1} className="bg-ink p-8 md:p-10">
-              <span className="text-sm font-semibold text-brass">{pad(i + 1)}</span>
+              <span className="text-sm font-semibold text-brass-deep">{pad(i + 1)}</span>
               <h3 className="mt-6 text-2xl font-semibold tracking-tight">{t}</h3>
               <p className="mt-3 text-ivory/65">{d}</p>
             </Reveal>

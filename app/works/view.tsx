@@ -78,7 +78,7 @@ export function WorkDetailView({ p }: { p: Project }) {
         {story.map(([k, v], i) => (
           <div key={k} className="grid gap-6 border-t border-ink/15 py-12 md:grid-cols-[1fr_2fr] md:py-16">
             <div className="md:sticky md:top-32 md:self-start">
-              <span className="text-sm font-semibold text-brass">0{i + 1}</span>
+              <span className="text-sm font-semibold text-brass-deep">0{i + 1}</span>
               <h2 className="mt-2 text-3xl font-semibold tracking-tight md:text-5xl">{k}</h2>
             </div>
             {i === 0

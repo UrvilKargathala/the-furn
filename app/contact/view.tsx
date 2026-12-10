@@ -26,7 +26,7 @@ function Trust() {
         {trust.map((x, k) => (
           <li key={x.t} className={`group py-5 sm:py-7 ${k ? "border-l border-ink/15 pl-4 sm:pl-7" : "pr-4 sm:pr-7"} ${k === 1 ? "pr-4 sm:pr-7" : ""}`}>
             <p className="text-[2rem] leading-none font-semibold tracking-tight sm:text-5xl">
-              {x.n}<span className="text-[0.6em] text-brass sm:text-[1em]">{x.u}</span>
+              {x.n}<span className="text-[0.6em] text-brass-deep sm:text-[1em]">{x.u}</span>
             </p>
             <p className="mt-3 text-[10px] font-semibold tracking-[0.2em] text-ink/65 uppercase sm:text-xs">{x.t}</p>
             <p className="mt-2 hidden max-w-[16rem] text-sm leading-relaxed text-ink/65 sm:block">{x.d}</p>

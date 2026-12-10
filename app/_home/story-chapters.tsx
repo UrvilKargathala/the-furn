@@ -29,7 +29,7 @@ export function ChapterText({ c, i, n, p }: { c: (typeof chapters)[number]; i: n
   const y = useTransform(p, range, [first ? 0 : 40, 0, 0, last ? 0 : -40]);
   return (
     <motion.div style={{ opacity, y }} className="absolute inset-0 flex flex-col justify-center">
-      <span className="font-mono text-sm tracking-[0.2em] text-brass">{c.n} / 0{n}</span>
+      <span className="font-mono text-sm tracking-[0.2em] text-brass-deep">{c.n} / 0{n}</span>
       <h3 className="mt-3 text-3xl leading-[1.05] font-bold tracking-[-0.03em] md:mt-4 md:text-7xl">{c.t}</h3>
       <p className="mt-4 max-w-md text-base leading-relaxed text-ink/70 md:mt-6 md:text-xl">{c.d}</p>
     </motion.div>
