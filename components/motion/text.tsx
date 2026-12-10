@@ -23,7 +23,10 @@ export function SplitText({ text, className = "", delay = 0, play }: { text: str
   );
 }
 
-// Paragraph whose words light up as you scroll through it; `blur` also brings each word into focus
+// Paragraph whose words light up as you scroll through it; `blur` also brings each word into focus.
+// Words start at half strength (not fainter) so the text still passes contrast checks (3:1 for large text)
+// before the visitor has scrolled to it.
+const FAINT = 0.5;
 export function ScrollWords({ text, className = "", blur = false }: { text: string; className?: string; blur?: boolean }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const { scrollYProgress } = useSmoothScroll({ target: ref, offset: ["start 85%", "end 45%"] });
@@ -37,12 +40,12 @@ export function ScrollWords({ text, className = "", blur = false }: { text: stri
   );
 }
 function Word({ children, p, range }: { children: string; p: ReturnType<typeof useScroll>["scrollYProgress"]; range: [number, number] }) {
-  const opacity = useTransform(p, range, [0.15, 1]);
+  const opacity = useTransform(p, range, [FAINT, 1]);
   return <motion.span style={{ opacity }}>{children} </motion.span>;
 }
 // Each word starts soft and faint, then sharpens and rises a touch; neighbours overlap so it reads as a wave
 function BlurWord({ children, p, range }: { children: string; p: ReturnType<typeof useScroll>["scrollYProgress"]; range: [number, number] }) {
-  const opacity = useTransform(p, range, [0.12, 1]);
+  const opacity = useTransform(p, range, [FAINT, 1]);
   const filter = useTransform(p, range, ["blur(10px)", "blur(0px)"]);
   const y = useTransform(p, range, [10, 0]);
   return <><motion.span className="inline-block will-change-[filter,opacity]" style={{ opacity, filter, y }}>{children}</motion.span>{" "}</>;

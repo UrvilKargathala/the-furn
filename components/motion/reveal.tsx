@@ -1,6 +1,7 @@
 "use client";
 import { motion } from "motion/react";
 import { ease } from "./ease";
+import { phoneSkip } from "./phone";
 
 // Fade + rise when scrolled into view
 export function Reveal({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
@@ -16,7 +17,7 @@ export function Reveal({ children, delay = 0, className = "" }: { children: Reac
 export function BlurIn({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
   return (
     <motion.div className={className} initial={{ opacity: 0, y: 24, filter: "blur(10px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      transition={{ duration: 1, ease, delay }}>
+      transition={{ duration: 1, ease, delay, ...phoneSkip }}>
       {children}
     </motion.div>
   );
@@ -36,7 +37,7 @@ export function HeroGrow({ children, className = "" }: { children?: React.ReactN
   return (
     <motion.div className={`absolute inset-0 ${className}`}
       initial={{ clipPath: "inset(34% 30% 34% 30% round 20px)" }} animate={{ clipPath: "inset(0% 0% 0% 0% round 0px)" }}
-      transition={{ duration: 1.5, ease: [0.76, 0, 0.24, 1], delay: 0.2 }}>
+      transition={{ duration: 1.5, ease: [0.76, 0, 0.24, 1], delay: 0.2, ...phoneSkip }}>
       <motion.div className="h-full w-full" initial={{ scale: 1.35 }} animate={{ scale: 1 }} transition={{ duration: 2.2, ease, delay: 0.2 }}>
         {children}
       </motion.div>

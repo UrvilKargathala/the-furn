@@ -46,6 +46,12 @@ const nextConfig: NextConfig = {
     ];
   },
   turbopack: {
+    // Swap Next's polyfills for a slimmer file: modern browsers don't need most of them (see polyfills.js)
+    resolveAlias: {
+      "next/dist/build/polyfills/polyfill-module": "./polyfills.js",
+      // Next imports it by a relative path from next/dist/client/app-globals.js
+      "../build/polyfills/polyfill-module": "./polyfills.js",
+    },
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

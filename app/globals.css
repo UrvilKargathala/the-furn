@@ -6,6 +6,8 @@
   --color-stone: #b9a88f;
   --color-walnut: #6b4a33;
   --color-brass: #c7843f;
+  /* Brass for small text on light backgrounds: plain brass is only 2.7:1 on ivory; this passes 4.5:1 on ivory and sand */
+  --color-brass-deep: #865322;
   --color-ink: #1b1915;
   --font-sans: var(--font-body);
 }

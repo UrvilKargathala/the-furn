@@ -1,5 +1,5 @@
 "use client";
-import { SplitText, motion, useTransform, ease, MotionPic, useSmoothScroll } from "@/components/motion";
+import { SplitText, motion, useTransform, ease, MotionPic, useSmoothScroll, phoneSkip } from "@/components/motion";
 import { Loader } from "./loader";
 import { Nav } from "@/components/sections";
 import { Button, ArrowIcon, Pic } from "@/components/ui";
@@ -55,7 +55,7 @@ function ServicesHeadline({ compact = false }: { compact?: boolean }) {
       <p className="text-[11px] font-semibold tracking-[0.25em] text-ink/65 uppercase">Our services</p>
       <h2 className={`mt-6 leading-[1.08] font-medium tracking-tight ${compact ? "text-[8.2vw]" : "text-[4.4vw]"}`}>
         <span className="block">We design every piece</span>
-        <span className="block text-brass">to fit your home.</span>
+        <span className="block text-brass-deep">to fit your home.</span>
       </h2>
       <p className="mx-auto mt-4 max-w-md text-ink/70">Six ways we work, each one designed and executed to your exact measurements.</p>
     </div>
@@ -288,7 +288,7 @@ export function Hero({ ready }: { ready: boolean }) {
       <div className="relative h-full overflow-hidden bg-ink text-ivory">
         {/* The film opens out from a small frame in the centre, then settles from a slight zoom */}
         <motion.div className="absolute inset-0" initial={{ clipPath: "inset(34% 30% 34% 30% round 20px)" }}
-          animate={ready ? { clipPath: "inset(0% 0% 0% 0% round 0px)" } : {}} transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1], delay: 0.1 }}>
+          animate={ready ? { clipPath: "inset(0% 0% 0% 0% round 0px)" } : {}} transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1], delay: 0.1, ...phoneSkip }}>
           <motion.div className="absolute inset-0" initial={{ scale: 1.35 }} animate={ready ? { scale: 1 } : {}} transition={{ duration: 1.8, ease, delay: 0.1 }}>
             <video ref={video} src={HERO_REMIX} poster={heroReel[0].p.i} muted loop playsInline preload="auto" onTimeUpdate={onTime}
               className="absolute inset-0 h-full w-full object-cover" />
@@ -304,18 +304,18 @@ export function Hero({ ready }: { ready: boolean }) {
               ))}
             </h1>
             <AnimatePresence mode="wait">
-              <motion.div key={active} exit={{ opacity: 0, y: -10, filter: "blur(6px)" }} transition={{ duration: 0.5, ease }}>
-                <motion.p initial={{ opacity: 0, y: 20, filter: "blur(10px)" }} animate={ready ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}} transition={{ duration: 1, ease, delay: base + 0.4 }}
+              <motion.div key={active} exit={{ opacity: 0, y: -10, filter: "blur(6px)" }} transition={{ duration: 0.5, ease, ...phoneSkip }}>
+                <motion.p initial={{ opacity: 0, y: 20, filter: "blur(10px)" }} animate={ready ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}} transition={{ duration: 1, ease, delay: base + 0.4, ...phoneSkip }}
                   className="mt-5 max-w-md text-base text-ivory/80 md:text-lg">{scene.d}</motion.p>
               </motion.div>
             </AnimatePresence>
-            <motion.div initial={{ opacity: 0, y: 20, filter: "blur(10px)" }} animate={ready ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}} transition={{ duration: 1, ease, delay: 1.1 }} className="mt-7 flex flex-wrap gap-3">
+            <motion.div initial={{ opacity: 0, y: 20, filter: "blur(10px)" }} animate={ready ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}} transition={{ duration: 1, ease, delay: 1.1, ...phoneSkip }} className="mt-7 flex flex-wrap gap-3">
               <Button href="/contact" variant="brass" arrow>Visit our studio to see more</Button>
               <Button href="/works" variant="outline-light">See our work</Button>
             </motion.div>
           </div>
           {/* Which project is on screen right now */}
-          <motion.div initial={{ opacity: 0, filter: "blur(10px)" }} animate={ready ? { opacity: 1, filter: "blur(0px)" } : {}} transition={{ duration: 1, ease, delay: 1.2 }} className="self-start md:self-end">
+          <motion.div initial={{ opacity: 0, filter: "blur(10px)" }} animate={ready ? { opacity: 1, filter: "blur(0px)" } : {}} transition={{ duration: 1, ease, delay: 1.2, ...phoneSkip }} className="self-start md:self-end">
           <Link href={`/works/${now.slug}`} className="group flex min-h-11 items-center gap-3 text-sm text-ivory/80 hover:text-ivory">
             <span className="font-mono tracking-[0.2em] whitespace-nowrap">{String(clip + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
             <span className="h-px w-8 bg-ivory/40" />

@@ -1,9 +1,10 @@
 "use client";
 import { Reveal, SplitText, motion, useTransform, MotionPic, useSmoothScroll } from "@/components/motion";
 import { Button, Label, Pic } from "@/components/ui";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { MotionValue } from "motion/react";
 import { img, STATS } from "../content/site";
+import { Globe } from "./globe";
 
 // ponytail: placeholder studio content, replace with real team, awards and history
 
@@ -57,16 +58,56 @@ export function CraftStats() {
 }
 
 
+// 3. Cities served: light particle globe with city labels and dotted routes from the hub (see globe.tsx)
+const CITY_COORDS: Record<string, [number, number]> = {
+  Surat: [21.17, 72.83], Mumbai: [19.08, 72.88], "Navi Mumbai": [19.03, 73.03], Ahmedabad: [23.02, 72.57],
+  Hyderabad: [17.39, 78.49], Pune: [18.52, 73.86], Vadodara: [22.31, 73.18], Rajkot: [22.3, 70.8],
+  Gandhinagar: [23.22, 72.65], Bhavnagar: [21.76, 72.15], Navsari: [20.95, 72.93], Vapi: [20.37, 72.9], Bharuch: [21.7, 72.98],
+};
+const HUB = "Surat";
+
+const SERVED = STATS.cities.filter((c) => CITY_COORDS[c]);
+
+export function CitiesMap() {
+  const cities = SERVED;
+  const [active, setActive] = useState(HUB);
+  return (
+    <section className="overflow-hidden border-b border-ink/10 px-5 py-24 md:px-12 md:py-32">
+      <Label>Cities served</Label>
+      <div className="mt-6 grid gap-12 md:grid-cols-[1fr_1.4fr] md:items-center">
+        <div>
+          <Reveal><p className="text-[22vw] leading-[0.85] font-bold tracking-[-0.05em] md:text-[9vw]">{cities.length}<span className="text-brass"> cities</span></p></Reveal>
+          <Reveal delay={0.1}><p className="mt-6 max-w-md text-lg text-ink/70">Designed in {HUB}, installed by our own team. Pick a city to see where we work.</p></Reveal>
+          <ul className="mt-10 flex flex-wrap gap-2">
+            {cities.map((c) => (
+              <li key={c}>
+                <button type="button" onMouseEnter={() => setActive(c)} onFocus={() => setActive(c)} onClick={() => setActive(c)} aria-pressed={active === c}
+                  className={`min-h-11 rounded-full border px-5 text-sm font-semibold transition-colors duration-300 ${active === c ? "border-brass bg-brass text-ink" : "border-ink/15 text-ink/75 hover:border-ink/40"}`}>
+                  {c}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="mx-auto w-full max-w-3xl md:-my-20">
+          <Globe cities={cities} coords={CITY_COORDS} hub={HUB} active={active} onSelect={setActive}
+            label={`Globe showing the cities we serve: ${cities.join(", ")}. Drag to spin.`} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // Vertical line draws down as you scroll; each milestone dot lights up as the line reaches it (lunarch)
 export function Journey() {
-  const ref = useRef<HTMLOListElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useSmoothScroll({ target: ref, offset: ["start 70%", "end 60%"] });
   return (
-    <ol ref={ref} className="relative ml-2">
-      <span className="absolute top-0 bottom-0 left-0 w-px bg-ink/15" />
-      <motion.span style={{ scaleY: scrollYProgress }} className="absolute top-0 bottom-0 left-0 w-px origin-top bg-brass" />
-      {journey.map((j, i) => <Milestone key={j.y} j={j} i={i} p={scrollYProgress} />)}
-    </ol>
+    <div ref={ref} className="relative ml-2">
+      <span aria-hidden className="absolute top-0 bottom-0 left-0 w-px bg-ink/15" />
+      <motion.span aria-hidden style={{ scaleY: scrollYProgress }} className="absolute top-0 bottom-0 left-0 w-px origin-top bg-brass" />
+      <ol>{journey.map((j, i) => <Milestone key={j.y} j={j} i={i} p={scrollYProgress} />)}</ol>
+    </div>
   );
 }
 

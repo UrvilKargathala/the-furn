@@ -5,7 +5,7 @@ import Link from "next/link";
 import { StudioVisit } from "./visit";
 import { studioFaqs } from "../content/facts";
 import { img, MEDIA } from "../content/site";
-import { HomesStat, CraftStats, Journey, FinalCta } from "./parts";
+import { HomesStat, CraftStats, CitiesMap, Journey, FinalCta } from "./parts";
 import { StudioTestimonials } from "./testimonials";
 
 const principles = [
@@ -76,6 +76,7 @@ export function StudioView() {
 
       <HomesStat />
       <CraftStats />
+      <CitiesMap />
 
       {/* Mission & vision (lunarch / raumora) */}
       <section className="px-5 py-24 md:px-12 md:py-32">

@@ -1,5 +1,5 @@
 "use client";
-import { motion, useTransform, useSmoothScroll, Reveal, RollText, ease } from "@/components/motion";
+import { motion, useTransform, useSmoothScroll, Reveal, RollText, ease, phoneSkip } from "@/components/motion";
 import { Label, Heading, Pic } from "@/components/ui";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -59,7 +59,7 @@ export function StudioTestimonials() {
         <div className="absolute right-5 bottom-5 left-5 md:right-auto md:bottom-10 md:left-10 md:w-[26rem]">
           <AnimatePresence mode="wait">
             <motion.div key={i} initial={{ opacity: 0, y: 24, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -16, filter: "blur(8px)" }}
-              transition={{ duration: 0.7, ease }}
+              transition={{ duration: 0.7, ease, ...phoneSkip }}
               className="border border-ivory/25 bg-ivory/10 p-6 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.5)] backdrop-blur-xl md:p-8">
               <p className="text-xs font-semibold tracking-[0.2em] text-ivory/75 uppercase">{p ? "The home" : t.role}</p>
               <p className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">{p?.n ?? t.place}</p>

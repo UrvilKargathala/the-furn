@@ -6,4 +6,4 @@ export { Label } from "./label";
 export { Heading } from "./heading";
 export { Pic } from "./pic";
 export { PageLoading } from "./page-loading";
-export { phoneIcon, waIcon } from "./icons";
+export { phoneIcon } from "./icons";
