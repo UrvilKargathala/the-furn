@@ -66,4 +66,6 @@ export const budgets = [
   { v: "100+", t: "₹1 crore and above", tier: "Ultra" },
   { v: "unlimited", t: "Unlimited / no fixed budget", tier: "Ultra" },
 ];
+// Contact form: what a vendor / supplier / partner offers (vendor enquiries skip service and budget)
+export const supplyTypes = ["Plywood & boards", "Laminates & veneers", "Hardware & fittings", "Glass & mirrors", "Lighting", "Stone & tiles", "Paint & finishes", "Contractor / labour", "Other"];
 export const enquiryTypes = ["Modular kitchen", "Wardrobes", "Living room & TV unit", "Bedroom furniture", "Dining & crockery", "Complete interior", "Other"];
