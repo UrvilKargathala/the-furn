@@ -3,7 +3,7 @@ import { RollText, motion, ease } from "@/components/motion";
 import { Button } from "@/components/ui";
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
-import { budgets, enquiryTypes, CONTACT } from "../content/site";
+import { budgets, enquiryTypes, supplyTypes, CONTACT } from "../content/site";
 import { track } from "../analytics";
 
 type Option = { v: string; t: string; hint?: string };
@@ -120,7 +120,8 @@ export function Field({ label, name, value, onChange, error, type = "text", requ
 
 export const OTHER = "__other__";
 
-export const empty = { name: "", phone: "", email: "", state: "", city: "", cityOther: "", type: "", budget: "", message: "", company: "" };
+// "firm" is the vendor's company name; "company" is the hidden spam trap, so it can't be reused
+export const empty = { kind: "client", name: "", phone: "", email: "", state: "", city: "", cityOther: "", type: "", budget: "", message: "", company: "", firm: "", supplies: "", gst: "", website: "" };
 
 export function Form() {
   const [f, setF] = useState(empty);
@@ -129,7 +130,11 @@ export function Form() {
   const [states, setStates] = useState<Option[]>([]);
   const [cities, setCities] = useState<Option[]>([]);
   const [loadingCities, setLoadingCities] = useState(false);
+  const vendor = f.kind === "vendor";
+  // /contact?type=vendor opens the form with "Vendor / supplier" already picked
   useEffect(() => {
+    const fromLink = new URLSearchParams(window.location.search).get("type") === "vendor";
+    Promise.resolve().then(() => { if (fromLink) setF((p) => ({ ...p, kind: "vendor" })); });
     fetch("/api/geo").then((r) => r.json()).then((d: { states: { code: string; name: string }[] }) => {
       setStates(d.states.map((s) => ({ v: s.code, t: s.name })));
       // Most enquiries are local: start with Gujarat / Surat filled in (both can be changed)
@@ -156,6 +161,7 @@ export function Form() {
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, state: states.find((s) => s.v === f.state)?.t ?? "", city: f.city === OTHER ? f.cityOther : f.city, pageUrl: window.location.href }) });
       const data = await res.json().catch(() => ({}));
+      if (res.ok && vendor) { setState("done"); track("vendor_enquiry", { form: "contact", supplies: f.supplies, page_path: window.location.pathname }); return; }
       if (res.ok) { setState("done"); track("generate_lead", { method: "form", form: "contact", service: f.type, city: f.city === OTHER ? f.cityOther : f.city, page_path: window.location.pathname, page_location: window.location.href }); return; }
       if (res.status === 422 && data.errors) { setErrors(data.errors); setState("idle"); return; }
       setState("fail");
@@ -163,24 +169,35 @@ export function Form() {
   }
 
   const tier = budgets.find((b) => b.v === f.budget)?.tier;
-  const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(`New enquiry from ${f.name || "website"}`)}&body=${encodeURIComponent(
-    [`Name: ${f.name}`, `Phone: ${f.phone}`, `Email: ${f.email}`, `City: ${f.city === OTHER ? f.cityOther : f.city}, ${states.find((s) => s.v === f.state)?.t ?? ""}`, `Looking for: ${f.type}`, `Budget: ${budgets.find((b) => b.v === f.budget)?.t ?? ""}`, "", f.message].join("\n"))}`;
+  const where = `City: ${f.city === OTHER ? f.cityOther : f.city}, ${states.find((s) => s.v === f.state)?.t ?? ""}`;
+  const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(vendor ? `Vendor enquiry from ${f.firm || f.name || "website"}` : `New enquiry from ${f.name || "website"}`)}&body=${encodeURIComponent(
+    (vendor
+      ? [`Company: ${f.firm}`, `Supplies: ${f.supplies}`, `GST: ${f.gst}`, `Website: ${f.website}`, `Name: ${f.name}`, `Phone: ${f.phone}`, `Email: ${f.email}`, where, "", f.message]
+      : [`Name: ${f.name}`, `Phone: ${f.phone}`, `Email: ${f.email}`, where, `Looking for: ${f.type}`, `Budget: ${budgets.find((b) => b.v === f.budget)?.t ?? ""}`, "", f.message]).join("\n"))}`;
 
   if (state === "done") {
     return (
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className=" bg-ink p-8 text-ivory md:p-12">
         <span className="grid h-14 w-14 place-items-center rounded-full bg-brass text-2xl text-ink">✓</span>
         <h2 className="mt-8 text-4xl font-semibold tracking-tight md:text-5xl">Thank you, {f.name.split(" ")[0]}.</h2>
-        <p className="mt-4 max-w-md text-ivory/75">Thank you. We will call you shortly. You are always welcome to visit our studio: Monday to Saturday, 10 am to 7 pm. +91 99256 18895.</p>
-        <Button href={CONTACT.whatsapp} variant="brass" className="mt-8">Prefer WhatsApp? Message us now</Button>
+        {vendor
+          ? <p className="mt-4 max-w-md text-ivory/75">Our purchase team will review your details and get back to you if there&apos;s a fit for our projects.</p>
+          : <p className="mt-4 max-w-md text-ivory/75">Thank you. We will call you shortly. You are always welcome to visit our studio: Monday to Saturday, 10 am to 7 pm. +91 99256 18895.</p>}
+        {!vendor && <Button href={CONTACT.whatsapp} variant="brass" className="mt-8">Prefer WhatsApp? Message us now</Button>}
         <br />
-        <button onClick={() => { setF(empty); setState("idle"); const gj = states.find((s) => s.t === "Gujarat"); if (gj) pickState(gj.v, "Surat"); }} className="group mt-8 text-sm font-semibold underline underline-offset-4"><RollText>Send another enquiry</RollText></button>
+        <button onClick={() => { setF({ ...empty, kind: f.kind }); setState("idle"); const gj = states.find((s) => s.t === "Gujarat"); if (gj) pickState(gj.v, "Surat"); }} className="group mt-8 text-sm font-semibold underline underline-offset-4"><RollText>Send another enquiry</RollText></button>
       </motion.div>
     );
   }
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-8">
+      <div role="radiogroup" aria-label="Who are you?" className="flex flex-wrap gap-3">
+        {[["client", "I want furniture / interiors"], ["vendor", "I'm a vendor / supplier"]].map(([k, t]) => (
+          <button key={k} type="button" role="radio" aria-checked={f.kind === k} onClick={() => { setF((p) => ({ ...p, kind: k })); setErrors({}); }}
+            className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition-colors ${f.kind === k ? "border-ink bg-ink text-ivory" : "border-ink/25 hover:border-ink/60"}`}>{t}</button>
+        ))}
+      </div>
       <fieldset className="grid gap-8">
         <legend className="mb-2 flex items-center gap-3 text-sm font-semibold tracking-[0.2em] text-ink/65 uppercase"><span className="grid h-6 w-6 place-items-center rounded-full bg-ink text-xs tracking-normal text-ivory">1</span>About you</legend>
         <div className="grid gap-8 md:grid-cols-2">
@@ -193,6 +210,18 @@ export function Form() {
           <Field label="Email (optional)" name="email" type="email" value={f.email} onChange={set("email")} error={errors.email} autoComplete="email" />
         </div>
       </fieldset>
+      {vendor ? (
+      <fieldset className="mt-4 grid gap-8">
+        <legend className="mb-2 flex items-center gap-3 text-sm font-semibold tracking-[0.2em] text-ink/65 uppercase"><span className="grid h-6 w-6 place-items-center rounded-full bg-ink text-xs tracking-normal text-ivory">2</span>About your business</legend>
+        <div className="grid gap-8 md:grid-cols-2">
+          <Field label="Company name" name="firm" value={f.firm} onChange={set("firm")} error={errors.firm} required autoComplete="organization" />
+          <Select label="What do you supply?" required value={f.supplies} onChange={set("supplies")} placeholder="Select a category" options={supplyTypes.map((t) => ({ v: t, t }))} error={errors.supplies} />
+          <Field label="GST number (optional)" name="gst" value={f.gst} onChange={set("gst")} error={errors.gst} />
+          <Field label="Website or catalogue link (optional)" name="website" type="url" value={f.website} onChange={set("website")} error={errors.website} autoComplete="url" />
+        </div>
+        <Field label="Tell us about your products (optional)" name="message" value={f.message} onChange={set("message")} multiline />
+      </fieldset>
+      ) : (
       <fieldset className="mt-4 grid gap-8">
         <legend className="mb-2 flex items-center gap-3 text-sm font-semibold tracking-[0.2em] text-ink/65 uppercase"><span className="grid h-6 w-6 place-items-center rounded-full bg-ink text-xs tracking-normal text-ivory">2</span>About your project</legend>
         <div className="grid gap-8 md:grid-cols-2">
@@ -202,10 +231,11 @@ export function Form() {
         </div>
         <Field label="Tell us about your space (optional)" name="message" value={f.message} onChange={set("message")} multiline />
       </fieldset>
+      )}
       {/* Honeypot: hidden from people, bots fill it in */}
       <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden value={f.company} onChange={(e) => set("company")(e.target.value)} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
       <div className="flex flex-wrap items-center justify-between gap-6">
-        <p className="max-w-xs text-sm text-ink/65">{tier ? <>Enquiry category: <strong className="font-semibold text-ink">{tier}</strong>. </> : null}</p>
+        <p className="max-w-xs text-sm text-ink/65">{!vendor && tier ? <>Enquiry category: <strong className="font-semibold text-ink">{tier}</strong>. </> : null}</p>
         <Button type="submit" disabled={state === "sending"} arrow className="disabled:opacity-60">{state === "sending" ? "Sending..." : "Send enquiry"}</Button>
       </div>
       {state === "fail" && (
