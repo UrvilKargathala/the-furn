@@ -38,6 +38,10 @@ export async function migrate(): Promise<void> {
       day date PRIMARY KEY,
       at  timestamptz NOT NULL DEFAULT now()
     );
+    CREATE TABLE IF NOT EXISTS once_done (
+      key text PRIMARY KEY,
+      at  timestamptz NOT NULL DEFAULT now()
+    );
     CREATE TABLE IF NOT EXISTS handled (
       message_id text PRIMARY KEY,
       at         timestamptz NOT NULL DEFAULT now()
@@ -104,4 +108,10 @@ export async function addBooking(b: NewBooking): Promise<number> {
 export async function windowOpen(phone: string): Promise<boolean> {
   const { rows } = await pool.query("SELECT window_start > now() - interval '23 hours' AS open FROM chats WHERE phone = $1", [phone]);
   return rows[0]?.open === true;
+}
+
+/** True the first time a key is claimed, false ever after (one-off actions that must survive restarts) */
+export async function claimOnce(key: string): Promise<boolean> {
+  const r = await pool.query("INSERT INTO once_done(key) VALUES ($1) ON CONFLICT DO NOTHING", [key]);
+  return r.rowCount === 1;
 }

@@ -5,7 +5,7 @@
 // Outside the customer's 24-hour window Meta only delivers approved templates, so each send tries the template
 // (once approved in Meta) and falls back to free text when the window is open. Opted-out chats are skipped.
 import { booking, business, config } from "./config.js";
-import { pool } from "./db.js";
+import { claimOnce, pool } from "./db.js";
 import { sendTemplate, sendText } from "./meta.js";
 import { istToday, prettyDay } from "./slots.js";
 
@@ -57,18 +57,24 @@ export async function followUp(today = istToday()): Promise<number> {
 }
 
 /** Monday summary of the last 7 days, posted to Slack (#website-seo) through an incoming webhook */
-export async function weeklySummary(): Promise<string> {
+export async function weeklySummary(title = "last 7 days"): Promise<string> {
   const q = await pool.query(`SELECT
     (SELECT count(*) FROM chats WHERE first_seen > now() - interval '7 days')::int AS new_chats,
     (SELECT count(*) FROM bookings WHERE created_at > now() - interval '7 days')::int AS bookings,
     (SELECT count(*) FROM bookings WHERE created_at > now() - interval '7 days' AND visit_type = 'site')::int AS site,
     (SELECT count(*) FROM bookings WHERE status <> 'cancelled' AND day BETWEEN current_date AND current_date + 6)::int AS upcoming`);
   const s = q.rows[0];
-  const text = `*${business.name} WhatsApp – last 7 days*\nNew chats: ${s.new_chats}\nVisit requests: ${s.bookings} (${s.site} site, ${s.bookings - s.site} studio)\nVisits booked for the next 7 days: ${s.upcoming}`;
+  const text = `*${business.name} WhatsApp – ${title}*\nNew chats: ${s.new_chats}\nVisit requests: ${s.bookings} (${s.site} site, ${s.bookings - s.site} studio)\nVisits booked for the next 7 days: ${s.upcoming}`;
   if (!config.slackWebhook) { console.log("weekly summary (no SLACK_WEBHOOK_URL set):", text); return text; }
   const res = await fetch(config.slackWebhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
   console.log("weekly summary to Slack:", res.status);
   return text;
+}
+
+/** First start with a Slack webhook: post one "connected" summary so the setup can be checked straight away */
+export async function slackHello(): Promise<void> {
+  if (!config.slackWebhook || !(await claimOnce("slack_hello"))) return;
+  await weeklySummary("connected to Slack (test, last 7 days)").catch((e) => console.error("slack hello failed", (e as Error).message));
 }
 
 export function startJobs(): void {
