@@ -1,8 +1,8 @@
 // Runs one incoming WhatsApp message: skips repeats, paused or opted-out chats, steps the menu,
 // then sends the replies, saves bookings and alerts the team.
 import { booking, config, TEAM_PAUSE_HOURS } from "./config.js";
-import { addBooking, firstTime, saveChat, touchChat, type Draft, type Turn } from "./db.js";
-import { markRead, sendButtons, sendList, sendText, type Inbound } from "./meta.js";
+import { addBooking, firstTime, saveChat, touchChat, windowOpen, type Draft, type Turn } from "./db.js";
+import { markRead, sendButtons, sendList, oneLine, sendTemplate, sendText, type Inbound } from "./meta.js";
 import { step, type Reply } from "./menu.js";
 import { prettyDay } from "./slots.js";
 import { answer } from "./ai.js";
@@ -66,16 +66,17 @@ async function saveBooking(to: string, d: Required<Draft>, notes = ""): Promise<
 }
 
 /**
- * Team alert to OWNER_PHONE. A free-form message only reaches the owner inside an open 24-hour window;
- * outside it Meta needs an approved template (added in the templates step). Failures are logged, never thrown,
- * so a customer's booking is never lost because an alert failed.
+ * Team alert to OWNER_PHONE. Inside the owner's 24-hour window the full text is sent; outside it Meta drops
+ * free-form messages without an error, so the approved "team_alert" template carries a one-line summary instead
+ * (template parameters may not contain line breaks). Failures are logged, never thrown, so a customer's booking
+ * is never lost because an alert failed.
  */
 async function alertTeam(body: string): Promise<void> {
   try {
-    await sendText(config.ownerPhone, body);
+    if (await windowOpen(config.ownerPhone)) await sendText(config.ownerPhone, body);
+    else await sendTemplate(config.ownerPhone, "team_alert", [oneLine(body)]);
   } catch (e) {
     console.error("team alert failed", (e as Error).message);
   }
 }
 
-export { TEAM_PAUSE_HOURS };

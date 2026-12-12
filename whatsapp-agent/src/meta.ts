@@ -32,6 +32,9 @@ export const sendTemplate = (to: string, name: string, params: string[], lang = 
     template: { name, language: { code: lang }, components: params.length ? [{ type: "body", parameters: params.map((text) => ({ type: "text", text })) }] : [] },
   });
 
+/** Template parameters: no line breaks, tabs or 4+ spaces, and at most 1024 characters */
+export const oneLine = (s: string) => s.replace(/\s*\n+\s*/g, " · ").replace(/\s{2,}/g, " ").trim().slice(0, 1000);
+
 /** Up to 3 reply buttons (titles max 20 characters) */
 export const sendButtons = (to: string, body: string, buttons: Button[]) =>
   send(to, {

@@ -1,0 +1,65 @@
+# WhatsApp message templates
+
+WhatsApp only delivers free-form messages within 24 hours of the person's last message. Reminders, follow-ups,
+the Monday summary, and team alerts sent outside that window need these approved templates. The bot already
+uses them by these exact names; it only needs Meta to approve them.
+
+## How to submit (once per template)
+
+1. developers.facebook.com → app **The Furn** → WhatsApp → **Templates** (or WhatsApp Manager → Message templates) → **Create template**.
+2. **Category:** Utility. **Name:** exactly as below (lowercase, underscores). **Language:** English.
+3. Paste the **Body**. For each `{{1}}`, `{{2}}`, … Meta asks for a sample: use the sample given.
+4. No header, footer or buttons. **Submit.** Approval usually takes minutes, sometimes up to a day.
+
+Rules kept in these texts: no prices, never "free", no promises the team has not made.
+
+---
+
+### 1. `visit_reminder_site`
+Sent at 7 PM the day before a site visit.
+
+**Body**
+```
+Hello {{1}}, this is a reminder from The Furn: our team will visit your site tomorrow, {{2}}. If you need to change the time, just reply here.
+```
+Samples: `{{1}}` = `Rupal` · `{{2}}` = `Friday, 18 December, 10 AM – 1 PM`
+
+### 2. `visit_reminder_studio`
+Sent at 7 PM the day before a studio visit.
+
+**Body**
+```
+Hello {{1}}, this is a reminder from The Furn: we look forward to seeing you at our studio tomorrow, {{2}}. Studio: 220, 219 Sumerru Business Corner, near Park Inn by Radisson Blue, Pal Gam, Surat 394510. Map: https://maps.app.goo.gl/4Uj64GrYCCQEvjfF9
+```
+Samples: `{{1}}` = `Rupal` · `{{2}}` = `Friday, 18 December, 2 PM – 5 PM`
+
+### 3. `visit_follow_up`
+Sent 2 days after a site visit.
+
+**Body**
+```
+Hello {{1}}, thank you for having The Furn over. Do you have any questions about your design so far? Just reply here and our team will help.
+```
+Sample: `{{1}}` = `Rupal`
+
+### 4. `weekly_summary`
+Sent to the alert number every Monday at 7 PM.
+
+**Body**
+```
+The Furn WhatsApp, last 7 days: {{1}} new chats and {{2}} visit requests. Visits booked for the next 7 days: {{3}}.
+```
+Samples: `{{1}}` = `12` · `{{2}}` = `4` · `{{3}}` = `3`
+
+### 5. `team_alert`
+Sent to the alert number for new bookings and "please reply" handovers when that number has not messaged the bot in the last 24 hours.
+
+**Body**
+```
+New alert from The Furn WhatsApp: {{1}}. Please follow up with the customer.
+```
+Sample: `{{1}}` = `NEW BOOKING #4 · Name: Rupal · Phone: +919800000000 · Type: site visit · Need: Modular kitchen · Area: Vesu · When: Friday, 18 December, 10 AM – 1 PM`
+
+---
+
+After approval, nothing else is needed: the bot picks templates by name. If Meta rejects one, send me the reason and I'll adjust the wording (and the bot) to match.

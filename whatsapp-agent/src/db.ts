@@ -99,3 +99,9 @@ export async function addBooking(b: NewBooking): Promise<number> {
   );
   return Number(r.rows[0].id);
 }
+
+/** True when this number messaged us in the last 23 hours, so a free-form message will be delivered. */
+export async function windowOpen(phone: string): Promise<boolean> {
+  const { rows } = await pool.query("SELECT window_start > now() - interval '23 hours' AS open FROM chats WHERE phone = $1", [phone]);
+  return rows[0]?.open === true;
+}

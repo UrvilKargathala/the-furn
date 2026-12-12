@@ -66,3 +66,11 @@ test("AI bookings are checked against real days and rules", async () => {
   assert.equal(pickModel("do you make wardrobes?", []), "claude-sonnet-5-5");
   assert.equal(pickModel("x".repeat(400), []), "claude-opus-5-5");
 });
+
+test("team alert template parameter is one clean line", async () => {
+  const { oneLine } = await import("./meta.js");
+  const out = oneLine("NEW BOOKING #3 - The Furn\nName: Urvil\n\nPlease confirm.");
+  assert.equal(out, "NEW BOOKING #3 - The Furn · Name: Urvil · Please confirm.");
+  assert.ok(!/\n|\s{2,}/.test(out));
+  assert.ok(oneLine("x".repeat(5000)).length <= 1024);
+});
