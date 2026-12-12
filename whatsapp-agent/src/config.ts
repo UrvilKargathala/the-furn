@@ -7,6 +7,7 @@ export const config = {
   meta: {
     graphVersion: env("META_GRAPH_VERSION", "v25.0"),
     phoneNumberId: env("META_PHONE_NUMBER_ID"),
+    wabaId: env("META_WABA_ID", "1164397979661619"),
     accessToken: env("META_ACCESS_TOKEN"),
     appSecret: env("META_APP_SECRET"),
     verifyToken: env("META_VERIFY_TOKEN"),

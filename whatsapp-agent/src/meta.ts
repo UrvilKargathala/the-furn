@@ -65,6 +65,21 @@ export async function markRead(messageId: string): Promise<void> {
 }
 
 /** Inbound message, normalised from Meta's webhook payload */
+// Meta only forwards a WhatsApp account's messages to apps that account is subscribed to.
+// Subscribing again is harmless, so do it on every start and log the outcome.
+export async function ensureSubscribed(): Promise<void> {
+  const { wabaId, accessToken, graphVersion } = config.meta;
+  if (!wabaId || !accessToken) return;
+  try {
+    const res = await fetch(`https://graph.facebook.com/${graphVersion}/${wabaId}/subscribed_apps`, {
+      method: "POST", headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    console.log("WhatsApp account subscription:", res.status, (await res.text()).slice(0, 200));
+  } catch (e) {
+    console.error("WhatsApp account subscription failed", (e as Error).message);
+  }
+}
+
 export type Inbound = { id: string; from: string; name: string; text?: string; replyId?: string; media?: boolean };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
