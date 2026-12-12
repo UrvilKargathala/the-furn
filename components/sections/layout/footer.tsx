@@ -82,7 +82,7 @@ export function Footer() {
 
           <div className="mt-16 flex flex-col gap-2 border-t sm:flex-row sm:flex-wrap sm:justify-between sm:gap-4 md:mt-20 border-ivory/15 pt-6 text-sm text-ivory/70">
             <span>© <CurrentYear /> THE FURN PROJECTS LLP. All rights reserved.</span>
-            <span>Tailored modular furniture · Surat, India</span>
+            <span>Tailored modular furniture · Surat, India · <Link href="/privacy" className="underline-offset-4 hover:text-ivory hover:underline">Privacy</Link></span>
           </div>
           {/* Giant wordmark: letters rise one after another when the bottom of the page comes into view */}
           {/* The row is what's observed: the letters start clipped below it, so they can't trigger themselves */}
