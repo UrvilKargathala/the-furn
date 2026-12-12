@@ -47,9 +47,11 @@ Sent to the alert number every Monday at 7 PM.
 
 **Body**
 ```
-The Furn WhatsApp, last 7 days: {{1}} new chats and {{2}} visit requests. Visits booked for the next 7 days: {{3}}.
+Your weekly account update from The Furn WhatsApp: {{1}} new chats, {{2}} visit requests and {{3}} visits booked for the next 7 days. Reply to see the details.
 ```
 Samples: `{{1}}` = `12` · `{{2}}` = `4` · `{{3}}` = `3`
+
+Not submitted yet (12 Dec 2026): Meta's check classes any weekly stats message as Marketing and would reject it as Utility. Meta also rejects a variable at the very end of a body, so the first wording was changed.
 
 ### 5. `team_alert`
 Sent to the alert number for new bookings and "please reply" handovers when that number has not messaged the bot in the last 24 hours.
