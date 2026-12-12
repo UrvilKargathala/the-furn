@@ -8,19 +8,11 @@ import { config } from "./config.js";
 import { migrate } from "./db.js";
 import { handleInbound } from "./handler.js";
 import { startJobs } from "./jobs.js";
-import { buildIcs, tokenOk, weeks } from "./calendar.js";
 import { ensureSubscribed, parseWebhook, validSignature } from "./meta.js";
 
 const app = new Hono();
 
 app.get("/health", (c) => c.text("ok"));
-
-// Private Monday-summary calendar feed (see calendar.ts)
-app.get("/calendar/:file", async (c) => {
-  const token = c.req.param("file").replace(/\.ics$/, "");
-  if (!tokenOk(token)) return c.text("not found", 404);
-  return c.body(buildIcs(await weeks()), 200, { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "no-store" });
-});
 
 app.get("/webhook", (c) => {
   const mode = c.req.query("hub.mode");

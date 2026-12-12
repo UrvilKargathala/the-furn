@@ -56,7 +56,20 @@ export async function followUp(today = istToday()): Promise<number> {
   return n;
 }
 
-// The Monday summary is a calendar feed now (calendar.ts), not a WhatsApp message.
+/** Monday summary of the last 7 days, posted to Slack (#website-seo) through an incoming webhook */
+export async function weeklySummary(): Promise<string> {
+  const q = await pool.query(`SELECT
+    (SELECT count(*) FROM chats WHERE first_seen > now() - interval '7 days')::int AS new_chats,
+    (SELECT count(*) FROM bookings WHERE created_at > now() - interval '7 days')::int AS bookings,
+    (SELECT count(*) FROM bookings WHERE created_at > now() - interval '7 days' AND visit_type = 'site')::int AS site,
+    (SELECT count(*) FROM bookings WHERE status <> 'cancelled' AND day BETWEEN current_date AND current_date + 6)::int AS upcoming`);
+  const s = q.rows[0];
+  const text = `*${business.name} WhatsApp – last 7 days*\nNew chats: ${s.new_chats}\nVisit requests: ${s.bookings} (${s.site} site, ${s.bookings - s.site} studio)\nVisits booked for the next 7 days: ${s.upcoming}`;
+  if (!config.slackWebhook) { console.log("weekly summary (no SLACK_WEBHOOK_URL set):", text); return text; }
+  const res = await fetch(config.slackWebhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+  console.log("weekly summary to Slack:", res.status);
+  return text;
+}
 
 export function startJobs(): void {
   const tick = async () => {
@@ -68,6 +81,7 @@ export function startJobs(): void {
     if (claim.rowCount !== 1) return;
     const reminded = await remindTomorrow(today);
     const followed = await followUp(today);
+    if (ist.getUTCDay() === 1) await weeklySummary().catch((e) => console.error("weekly summary failed", (e as Error).message));
     console.log(`daily jobs ${today}: ${reminded} reminders, ${followed} follow-ups`);
   };
   setInterval(() => tick().catch((e) => console.error("daily jobs failed", (e as Error).message)), 10 * 60_000);

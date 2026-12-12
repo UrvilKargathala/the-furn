@@ -51,7 +51,7 @@ Your weekly account update from The Furn WhatsApp: {{1}} new chats, {{2}} visit 
 ```
 Samples: `{{1}}` = `12` · `{{2}}` = `4` · `{{3}}` = `3`
 
-Not used: the Monday summary is a Google Calendar feed instead (owner's choice, 12 Dec 2026). Kept for reference: Meta's check classes any weekly stats message as Marketing and would reject it as Utility. Meta also rejects a variable at the very end of a body, so the first wording was changed.
+Not used: the Monday summary is posted to Slack #website-seo instead (owner's choice, 12 Dec 2026). Kept for reference: Meta's check classes any weekly stats message as Marketing and would reject it as Utility. Meta also rejects a variable at the very end of a body, so the first wording was changed.
 
 ### 5. `team_alert`
 Sent to the alert number for new bookings and "please reply" handovers when that number has not messaged the bot in the last 24 hours.
