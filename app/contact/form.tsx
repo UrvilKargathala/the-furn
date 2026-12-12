@@ -1,7 +1,7 @@
 "use client";
 import { RollText, motion, ease } from "@/components/motion";
 import { Button } from "@/components/ui";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { budgets, enquiryTypes, supplyTypes, CONTACT } from "../content/site";
 import { track } from "../analytics";
@@ -131,6 +131,16 @@ export function Form() {
   const [cities, setCities] = useState<Option[]>([]);
   const [loadingCities, setLoadingCities] = useState(false);
   const vendor = f.kind === "vendor";
+  // Only state setters inside, so it never changes (safe to list in the effect below)
+  const pickState = useCallback((code: string, preset = "") => {
+    setF((p) => ({ ...p, state: code, city: "", cityOther: "" }));
+    setErrors((e) => ({ ...e, state: "", city: "" }));
+    setCities([]); setLoadingCities(true);
+    fetch(`/api/geo?state=${code}`).then((r) => r.json()).then((d: { cities: string[] }) => {
+      setCities(d.cities.map((c) => ({ v: c, t: c })));
+      if (preset && d.cities.includes(preset)) setF((p) => (p.state === code && !p.city ? { ...p, city: preset } : p));
+    }).catch(() => {}).finally(() => setLoadingCities(false));
+  }, []);
   // /contact?type=vendor opens the form with "Vendor / supplier" already picked
   useEffect(() => {
     const fromLink = new URLSearchParams(window.location.search).get("type") === "vendor";
@@ -141,17 +151,7 @@ export function Form() {
       const gj = d.states.find((s) => s.name === "Gujarat");
       if (gj) pickState(gj.code, "Surat");
     }).catch(() => {});
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const pickState = (code: string, preset = "") => {
-    setF((p) => ({ ...p, state: code, city: "", cityOther: "" }));
-    setErrors((e) => ({ ...e, state: "", city: "" }));
-    setCities([]); setLoadingCities(true);
-    fetch(`/api/geo?state=${code}`).then((r) => r.json()).then((d: { cities: string[] }) => {
-      setCities(d.cities.map((c) => ({ v: c, t: c })));
-      if (preset && d.cities.includes(preset)) setF((p) => (p.state === code && !p.city ? { ...p, city: preset } : p));
-    }).catch(() => {}).finally(() => setLoadingCities(false));
-  };
+  }, [pickState]);
   const set = (k: keyof typeof empty) => (v: string) => { setF((p) => ({ ...p, [k]: v })); if (errors[k]) setErrors((e) => ({ ...e, [k]: "" })); };
 
   async function submit(e: React.FormEvent) {
