@@ -16,6 +16,7 @@ services:
       OWNER_PHONE: ${OWNER_PHONE:-919925618889}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
       KNOWLEDGE_URL: ${KNOWLEDGE_URL:-https://www.thefurn.co/llms-full.txt}
+      CALENDAR_TOKEN: ${SERVICE_PASSWORD_CALENDAR}
     depends_on:
       db:
         condition: service_healthy

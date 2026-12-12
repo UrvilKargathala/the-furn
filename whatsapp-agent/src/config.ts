@@ -14,6 +14,7 @@ export const config = {
   },
   ownerPhone: env("OWNER_PHONE", "919925618889"),
   anthropicKey: env("ANTHROPIC_API_KEY"),
+  calendarToken: env("CALENDAR_TOKEN"),
   knowledgeUrl: env("KNOWLEDGE_URL", "https://www.thefurn.co/llms-full.txt"),
 };
 

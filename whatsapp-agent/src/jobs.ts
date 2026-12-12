@@ -56,19 +56,8 @@ export async function followUp(today = istToday()): Promise<number> {
   return n;
 }
 
-export async function weeklySummary(): Promise<string> {
-  const q = await pool.query(`SELECT
-    (SELECT count(*) FROM chats WHERE first_seen > now() - interval '7 days') AS new_chats,
-    (SELECT count(*) FROM bookings WHERE created_at > now() - interval '7 days') AS bookings,
-    (SELECT count(*) FROM bookings WHERE created_at > now() - interval '7 days' AND visit_type = 'site') AS site,
-    (SELECT count(*) FROM bookings WHERE day BETWEEN current_date AND current_date + 6) AS upcoming`);
-  const s = q.rows[0];
-  const text = `${business.name} WhatsApp, last 7 days:\nNew chats: ${s.new_chats}\nVisit requests: ${s.bookings} (${s.site} site, ${s.bookings - s.site} studio)\nVisits in the next 7 days: ${s.upcoming}`;
-  await send(config.ownerPhone, false, text, "weekly_summary", [String(s.new_chats), String(s.bookings), String(s.upcoming)]);
-  return text;
-}
+// The Monday summary is a calendar feed now (calendar.ts), not a WhatsApp message.
 
-/** Runs the daily jobs once a day at 7 PM IST (checked every 10 minutes; a jobs_run row stops double runs) */
 export function startJobs(): void {
   const tick = async () => {
     const now = new Date();
@@ -79,7 +68,6 @@ export function startJobs(): void {
     if (claim.rowCount !== 1) return;
     const reminded = await remindTomorrow(today);
     const followed = await followUp(today);
-    if (ist.getUTCDay() === 1) await weeklySummary();
     console.log(`daily jobs ${today}: ${reminded} reminders, ${followed} follow-ups`);
   };
   setInterval(() => tick().catch((e) => console.error("daily jobs failed", (e as Error).message)), 10 * 60_000);

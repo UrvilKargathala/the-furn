@@ -74,3 +74,17 @@ test("team alert template parameter is one clean line", async () => {
   assert.ok(!/\n|\s{2,}/.test(out));
   assert.ok(oneLine("x".repeat(5000)).length <= 1024);
 });
+
+test("calendar feed: Mondays and ICS events", async () => {
+  const { pastMondays, buildIcs } = await import("./calendar.js");
+  // Saturday 12 Dec 2026, 16:00 IST -> last Monday is 7 Dec
+  assert.equal(pastMondays(new Date("2026-12-12T10:30:00Z"), 2).join(), "2026-12-07,2026-11-30");
+  // Monday 14 Dec before 7 PM IST -> still 7 Dec; after 7 PM -> 14 Dec
+  assert.equal(pastMondays(new Date("2026-12-14T12:00:00Z"), 1)[0], "2026-12-07");
+  assert.equal(pastMondays(new Date("2026-12-14T14:00:00Z"), 1)[0], "2026-12-14");
+  const ics = buildIcs([{ monday: "2026-12-07", chats: 5, bookings: 3, site: 2, upcoming: 4 }], new Date("2026-12-12T00:00:00Z"));
+  assert.match(ics, /DTSTART:20261207T133000Z/);
+  assert.match(ics, /SUMMARY:The Furn WhatsApp: 5 new chats\\, 3 visit requests/);
+  assert.match(ics, /\(2 site\\, 1 studio\)/);
+  assert.ok(ics.startsWith("BEGIN:VCALENDAR\r\n") && ics.endsWith("END:VCALENDAR\r\n"));
+});
