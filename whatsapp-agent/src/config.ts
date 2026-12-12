@@ -5,7 +5,7 @@ export const config = {
   port: Number(env("PORT", "8080")),
   databaseUrl: env("DATABASE_URL"),
   meta: {
-    graphVersion: env("META_GRAPH_VERSION", "v23.0"),
+    graphVersion: env("META_GRAPH_VERSION", "v25.0"),
     phoneNumberId: env("META_PHONE_NUMBER_ID"),
     accessToken: env("META_ACCESS_TOKEN"),
     appSecret: env("META_APP_SECRET"),
