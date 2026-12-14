@@ -40,7 +40,7 @@ export function crmPayload(b: CrmBooking, now = new Date()) {
 
 export async function sendBookingToCrm(b: CrmBooking): Promise<void> {
   const { webhookUrl: url, webhookSecret: secret } = config.crm;
-  if (!url || !secret) return;
+  if (!url || !secret) { console.warn(`CRM link off (url ${url ? "set" : "missing"}, secret ${secret ? "set" : "missing"}), booking #${b.id} not sent`); return; }
   const body = JSON.stringify(crmPayload(b));
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt) await new Promise((r) => setTimeout(r, attempt * 600));
@@ -51,7 +51,7 @@ export async function sendBookingToCrm(b: CrmBooking): Promise<void> {
         method: "POST", body, signal: AbortSignal.timeout(8000),
         headers: { "Content-Type": "application/json", "X-TheFurn-Timestamp": ts, "X-TheFurn-Signature": sig },
       });
-      if (res.ok) return;
+      if (res.ok) { console.log(`CRM: booking #${b.id} sent to Modusys (${res.status})`); return; }
       console.error("CRM webhook returned", res.status);
       if (res.status !== 429 && res.status < 500) return;
     } catch (e) {

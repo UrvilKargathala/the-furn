@@ -38,4 +38,4 @@ await migrate();
 startJobs();
 void ensureSubscribed();
 void slackHello();
-serve({ fetch: app.fetch, port: config.port }, (info) => console.log(`The Furn WhatsApp agent on :${info.port}`));
+serve({ fetch: app.fetch, port: config.port }, (info) => console.log(`The Furn WhatsApp agent on :${info.port} (CRM link ${config.crm.webhookUrl && config.crm.webhookSecret ? "on" : "off"})`));
