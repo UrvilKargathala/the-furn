@@ -15,6 +15,7 @@ export const config = {
   ownerPhone: env("OWNER_PHONE", "919925618889"),
   anthropicKey: env("ANTHROPIC_API_KEY"),
   slackWebhook: env("SLACK_WEBHOOK_URL"),
+  crm: { webhookUrl: env("MODUSYS_WEBHOOK_URL"), webhookSecret: env("THEFURN_WEBHOOK_SECRET") },
   knowledgeUrl: env("KNOWLEDGE_URL", "https://www.thefurn.co/llms-full.txt"),
 };
 

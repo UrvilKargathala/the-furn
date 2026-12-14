@@ -6,6 +6,7 @@ import { markRead, sendButtons, sendList, oneLine, sendTemplate, sendText, type 
 import { step, type Reply } from "./menu.js";
 import { prettyDay } from "./slots.js";
 import { answer } from "./ai.js";
+import { sendBookingToCrm } from "./crm.js";
 
 const HISTORY_TURNS = 20;
 
@@ -60,6 +61,7 @@ async function saveBooking(to: string, d: Required<Draft>, notes = ""): Promise<
   const id = await addBooking({ phone: to, name: d.name, visitType: d.visitType, service: d.service, area: d.area, day: d.day, slot: d.slot, notes });
   const svc = booking.services.find((s) => s.id === d.service)?.label ?? d.service;
   const slot = booking.slots.find((s) => s.id === d.slot)?.label ?? d.slot;
+  await sendBookingToCrm({ id, phone: to, name: d.name, visitType: d.visitType, service: d.service, area: d.area, when: `${prettyDay(d.day)}, ${slot}`, notes });
   await alertTeam(
     `NEW BOOKING #${id} - The Furn\nName: ${d.name}\nPhone: +${to}\nType: ${d.visitType} visit\nNeed: ${svc}\nArea: ${d.area || "-"}\nWhen: ${prettyDay(d.day)}, ${slot}\n\nPlease confirm with the customer.`,
   );

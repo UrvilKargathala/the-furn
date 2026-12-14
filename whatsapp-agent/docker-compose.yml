@@ -17,6 +17,8 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
       KNOWLEDGE_URL: ${KNOWLEDGE_URL:-https://www.thefurn.co/llms-full.txt}
       SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL}
+      MODUSYS_WEBHOOK_URL: ${MODUSYS_WEBHOOK_URL}
+      THEFURN_WEBHOOK_SECRET: ${THEFURN_WEBHOOK_SECRET}
     depends_on:
       db:
         condition: service_healthy
