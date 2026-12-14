@@ -33,6 +33,7 @@ export async function migrate(): Promise<void> {
       followed_up boolean NOT NULL DEFAULT false,
       created_at  timestamptz NOT NULL DEFAULT now()
     );
+    ALTER TABLE bookings ADD COLUMN IF NOT EXISTS budget text NOT NULL DEFAULT '';
     CREATE INDEX IF NOT EXISTS bookings_day ON bookings(day);
     CREATE TABLE IF NOT EXISTS jobs_run (
       day date PRIMARY KEY,
@@ -49,7 +50,9 @@ export async function migrate(): Promise<void> {
   `);
 }
 
-export type Draft = { visitType?: "site" | "studio"; service?: string; name?: string; area?: string; day?: string; slot?: string };
+export type Draft = { visitType?: "site" | "studio"; service?: string; budget?: string; name?: string; area?: string; day?: string; slot?: string };
+/** A finished booking: everything required except budget (bookings made by typed chat may not have one) */
+export type Booked = Required<Omit<Draft, "budget">> & { budget?: string };
 export type Turn = { role: "user" | "assistant"; content: string };
 export type Chat = { phone: string; name: string; step: string; draft: Draft; history: Turn[]; paused_until: Date | null; opted_out: boolean };
 
@@ -93,13 +96,13 @@ export async function pauseChat(phone: string, hours: number): Promise<void> {
   );
 }
 
-export type NewBooking = { phone: string; name: string; visitType: "site" | "studio"; service: string; area: string; day: string; slot: string; notes?: string };
+export type NewBooking = { phone: string; name: string; visitType: "site" | "studio"; service: string; budget?: string; area: string; day: string; slot: string; notes?: string };
 
 export async function addBooking(b: NewBooking): Promise<number> {
   const r = await pool.query(
-    `INSERT INTO bookings(phone, name, visit_type, service, area, day, slot, notes)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
-    [b.phone, b.name, b.visitType, b.service, b.area, b.day, b.slot, b.notes ?? ""],
+    `INSERT INTO bookings(phone, name, visit_type, service, area, day, slot, notes, budget)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+    [b.phone, b.name, b.visitType, b.service, b.area, b.day, b.slot, b.notes ?? "", b.budget ?? ""],
   );
   return Number(r.rows[0].id);
 }

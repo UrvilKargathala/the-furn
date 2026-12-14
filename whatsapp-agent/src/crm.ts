@@ -2,7 +2,7 @@
 // (MODUSYS_WEBHOOK_URL + THEFURN_WEBHOOK_SECRET). Modusys files it under Leads → New; the note says it came from WhatsApp.
 // Never throws, and logs status codes only (no customer details, no secret), so a booking is never lost over this.
 import { createHmac } from "node:crypto";
-import { config } from "./config.js";
+import { booking, config } from "./config.js";
 
 // Bot service ids → the website's enquiry types, so Modusys fills "Looking for" the same way
 const INQUIRY_TYPE: Record<string, string> = {
@@ -15,7 +15,7 @@ const INQUIRY_TYPE: Record<string, string> = {
   other: "Other",
 };
 
-export type CrmBooking = { id: number; phone: string; name: string; visitType: string; service: string; area: string; when: string; notes?: string };
+export type CrmBooking = { id: number; phone: string; name: string; visitType: string; service: string; budget?: string; area: string; when: string; notes?: string };
 
 export function crmPayload(b: CrmBooking, now = new Date()) {
   const lines = [
@@ -24,6 +24,7 @@ export function crmPayload(b: CrmBooking, now = new Date()) {
     b.area && `Area: ${b.area}`,
     b.notes,
   ].filter(Boolean);
+  const bud = booking.budgets.find((x) => x.id === b.budget);
   return {
     externalId: `whatsapp-booking-${b.id}`,
     submittedAt: now.toISOString(),
@@ -31,8 +32,8 @@ export function crmPayload(b: CrmBooking, now = new Date()) {
     phone: `+${b.phone}`,
     city: b.area.slice(0, 120),
     inquiryType: INQUIRY_TYPE[b.service] ?? "Other",
-    budgetLabel: "Not given",
-    tier: "Not given",
+    budgetLabel: bud && bud.id !== "unsure" ? bud.label : "Not given",
+    tier: bud?.tier ?? "Not given",
     message: lines.join("\n").slice(0, 3000),
     pageUrl: "WhatsApp",
   };

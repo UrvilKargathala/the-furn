@@ -2,7 +2,7 @@
 // No WhatsApp or database calls here, so it can be tested on its own. Typed text the menu can't use
 // becomes an "ai" reply, which the handler sends to Claude.
 import { booking, business } from "./config.js";
-import type { Draft } from "./db.js";
+import type { Booked, Draft } from "./db.js";
 import { bookableDays, prettyDay } from "./slots.js";
 
 export type Reply =
@@ -10,7 +10,7 @@ export type Reply =
   | { kind: "buttons"; body: string; buttons: { id: string; title: string }[] }
   | { kind: "list"; body: string; button: string; rows: { id: string; title: string; description?: string }[] }
   | { kind: "ai"; question: string }
-  | { kind: "book"; draft: Required<Draft> }
+  | { kind: "book"; draft: Booked }
   | { kind: "handover"; reason: string };
 
 export type Result = { replies: Reply[]; step: string; draft: Draft; optOut?: boolean };
@@ -37,6 +37,13 @@ const serviceList = (): Reply => ({
   rows: booking.services.map((s) => ({ id: `svc_${s.id}`, title: s.label })),
 });
 
+const budgetList = (): Reply => ({
+  kind: "list",
+  body: "What budget do you have in mind?",
+  button: "Choose budget",
+  rows: booking.budgets.map((b) => ({ id: `bud_${b.id}`, title: b.label })),
+});
+
 const dayList = (now?: Date): Reply => ({
   kind: "list",
   body: "Which day suits you? (Monday to Saturday)",
@@ -61,7 +68,8 @@ function summary(d: Draft): string {
   const svc = booking.services.find((s) => s.id === d.service)?.label ?? d.service;
   const slot = booking.slots.find((s) => s.id === d.slot)?.label ?? d.slot;
   const where = d.visitType === "site" ? `Site visit, ${d.area}` : "Studio visit, Pal Gam";
-  return `${where}\n${svc}\n${prettyDay(d.day!)}, ${slot}\nName: ${d.name}`;
+  const bud = booking.budgets.find((b) => b.id === d.budget)?.label;
+  return `${where}\n${svc}${bud ? `\nBudget: ${bud}` : ""}\n${prettyDay(d.day!)}, ${slot}\nName: ${d.name}`;
 }
 
 const confirm = (d: Draft): Reply => ({
@@ -77,6 +85,7 @@ const confirm = (d: Draft): Reply => ({
 export function reprompt(step: string, draft: Draft, now?: Date): Reply {
   switch (step) {
     case "service": return serviceList();
+    case "budget": return budgetList();
     case "details": return askDetails(draft);
     case "day": return dayList(now);
     case "slot": return slotButtons();
@@ -116,6 +125,12 @@ export function step(current: string, draft: Draft, msg: Incoming, now?: Date): 
   }
   if (id.startsWith("svc_") && current === "service") {
     const d = { ...draft, service: id.slice(4) };
+    return { replies: [budgetList()], step: "budget", draft: d };
+  }
+  if (id.startsWith("bud_") && current === "budget") {
+    const budget = id.slice(4);
+    if (!booking.budgets.some((b) => b.id === budget)) return { replies: [budgetList()], step: "budget", draft };
+    const d = { ...draft, budget };
     return { replies: [askDetails(d)], step: "details", draft: d };
   }
   if (id.startsWith("day_") && current === "day") {
@@ -128,7 +143,7 @@ export function step(current: string, draft: Draft, msg: Incoming, now?: Date): 
     return { replies: [confirm(d)], step: "confirm", draft: d };
   }
   if (id === "confirm_yes" && current === "confirm") {
-    const d = draft as Required<Draft>;
+    const d = draft as Booked;
     return {
       replies: [
         { kind: "book", draft: d },

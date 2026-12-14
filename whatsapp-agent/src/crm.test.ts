@@ -17,3 +17,11 @@ test("short or missing names still pass Modusys validation", () => {
   assert.equal(p.inquiryType, "Other");
   assert.doesNotMatch(p.message, /Area:/);
 });
+
+test("budget goes to Modusys with the website's tier", () => {
+  const p = crmPayload({ id: 9, phone: "91999", name: "Asha", visitType: "site", service: "kitchen", budget: "10-20", area: "Vesu", when: "x" });
+  assert.equal(p.budgetLabel, "₹10 – 20 lakh");
+  assert.equal(p.tier, "Premium");
+  const q = crmPayload({ id: 10, phone: "91999", name: "Asha", visitType: "site", service: "kitchen", budget: "unsure", area: "Vesu", when: "x" });
+  assert.equal(q.budgetLabel, "Not given");
+});

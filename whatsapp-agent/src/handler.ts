@@ -1,7 +1,7 @@
 // Runs one incoming WhatsApp message: skips repeats, paused or opted-out chats, steps the menu,
 // then sends the replies, saves bookings and alerts the team.
 import { booking, config, TEAM_PAUSE_HOURS } from "./config.js";
-import { addBooking, firstTime, saveChat, touchChat, windowOpen, type Draft, type Turn } from "./db.js";
+import { addBooking, firstTime, saveChat, touchChat, windowOpen, type Booked, type Turn } from "./db.js";
 import { markRead, sendButtons, sendList, oneLine, sendTemplate, sendText, type Inbound } from "./meta.js";
 import { step, type Reply } from "./menu.js";
 import { prettyDay } from "./slots.js";
@@ -57,13 +57,14 @@ async function run(to: string, name: string, r: Reply, history: Turn[]): Promise
   }
 }
 
-async function saveBooking(to: string, d: Required<Draft>, notes = ""): Promise<void> {
-  const id = await addBooking({ phone: to, name: d.name, visitType: d.visitType, service: d.service, area: d.area, day: d.day, slot: d.slot, notes });
+async function saveBooking(to: string, d: Booked, notes = ""): Promise<void> {
+  const id = await addBooking({ phone: to, name: d.name, visitType: d.visitType, service: d.service, budget: d.budget, area: d.area, day: d.day, slot: d.slot, notes });
   const svc = booking.services.find((s) => s.id === d.service)?.label ?? d.service;
   const slot = booking.slots.find((s) => s.id === d.slot)?.label ?? d.slot;
-  await sendBookingToCrm({ id, phone: to, name: d.name, visitType: d.visitType, service: d.service, area: d.area, when: `${prettyDay(d.day)}, ${slot}`, notes });
+  const bud = booking.budgets.find((b) => b.id === d.budget)?.label ?? "-";
+  await sendBookingToCrm({ id, phone: to, name: d.name, visitType: d.visitType, service: d.service, budget: d.budget, area: d.area, when: `${prettyDay(d.day)}, ${slot}`, notes });
   await alertTeam(
-    `NEW BOOKING #${id} - The Furn\nName: ${d.name}\nPhone: +${to}\nType: ${d.visitType} visit\nNeed: ${svc}\nArea: ${d.area || "-"}\nWhen: ${prettyDay(d.day)}, ${slot}\n\nPlease confirm with the customer.`,
+    `NEW BOOKING #${id} - The Furn\nName: ${d.name}\nPhone: +${to}\nType: ${d.visitType} visit\nNeed: ${svc}\nBudget: ${bud}\nArea: ${d.area || "-"}\nWhen: ${prettyDay(d.day)}, ${slot}\n\nPlease confirm with the customer.`,
   );
 }
 

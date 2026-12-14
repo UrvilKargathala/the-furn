@@ -19,7 +19,10 @@ test("full site-visit booking through the menu", () => {
   r = step(r.step, r.draft, { replyId: "book_site" }, NOW);
   assert.equal(r.step, "service");
   r = step(r.step, r.draft, { replyId: "svc_kitchen" }, NOW);
+  assert.equal(r.step, "budget");
+  r = step(r.step, r.draft, { replyId: "bud_5-10" }, NOW);
   assert.equal(r.step, "details");
+  assert.equal(r.draft.budget, "5-10");
   r = step(r.step, r.draft, { text: "Rupal, Vesu" }, NOW);
   assert.equal(r.step, "day");
   assert.deepEqual([r.draft.name, r.draft.area], ["Rupal", "Vesu"]);
@@ -75,3 +78,8 @@ test("team alert template parameter is one clean line", async () => {
   assert.ok(oneLine("x".repeat(5000)).length <= 1024);
 });
 
+
+test("unknown budget ids are asked again", () => {
+  const r = step("budget", { visitType: "site", service: "kitchen" }, { replyId: "bud_xyz" }, NOW);
+  assert.equal(r.step, "budget");
+});

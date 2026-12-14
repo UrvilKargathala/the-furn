@@ -45,6 +45,17 @@ export const booking = {
     { id: "home", label: "Complete home" },
     { id: "other", label: "Something else" },
   ],
+  // Same ranges and tiers as the website contact form (titles kept within WhatsApp's 24-character limit)
+  budgets: [
+    { id: "3-5", label: "₹3 – 5 lakh", tier: "Essential" },
+    { id: "5-10", label: "₹5 – 10 lakh", tier: "Standard" },
+    { id: "10-20", label: "₹10 – 20 lakh", tier: "Premium" },
+    { id: "20-50", label: "₹20 – 50 lakh", tier: "Signature" },
+    { id: "50-100", label: "₹50 lakh – 1 crore", tier: "Luxury" },
+    { id: "100+", label: "₹1 crore and above", tier: "Ultra" },
+    { id: "unlimited", label: "No fixed budget", tier: "Ultra" },
+    { id: "unsure", label: "Not sure yet", tier: "Not given" },
+  ],
 };
 
 // Hours a team reply keeps the bot quiet in that chat

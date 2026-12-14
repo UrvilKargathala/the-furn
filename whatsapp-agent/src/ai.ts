@@ -3,14 +3,14 @@
 // Claude can also take a booking from free text (book_visit) or pass the chat to the team (handover).
 import Anthropic from "@anthropic-ai/sdk";
 import { booking, business, config } from "./config.js";
-import type { Draft, Turn } from "./db.js";
+import type { Booked, Turn } from "./db.js";
 import { bookableDays, istToday, prettyDay } from "./slots.js";
 
 const client = new Anthropic({ apiKey: config.anthropicKey || undefined });
 
 export const MODELS = { everyday: "claude-sonnet-5-5", harder: "claude-opus-5-5" } as const;
 
-export type Answer = { text: string; booking?: Required<Draft>; handover?: string; model: string };
+export type Answer = { text: string; booking?: Booked; handover?: string; model: string };
 
 // ---- Knowledge from the website, refreshed every 6 hours (a stable string keeps the prompt cache warm) ----
 let knowledge = "";
@@ -84,7 +84,7 @@ export function pickModel(question: string, history: Turn[]): string {
 }
 
 /** Checks a booking from Claude against the real rules; returns an error message for Claude, or null */
-export function checkBooking(b: Required<Draft>, now = new Date()): string | null {
+export function checkBooking(b: Booked, now = new Date()): string | null {
   if (!bookableDays(now).includes(b.day)) return `Day ${b.day} is not bookable. Bookable days: ${bookableDays(now).join(", ")}`;
   if (b.visitType === "site" && !b.area.trim()) return "Area is required for a site visit.";
   if (!b.name.trim()) return "Name is required.";
@@ -138,7 +138,7 @@ export async function answer(question: string, history: Turn[], name: string): P
       const results: Anthropic.Beta.BetaToolResultBlockParam[] = uses.map((u) => {
         const input = u.input as Record<string, string>;
         if (u.name === "book_visit") {
-          const b = input as unknown as Required<Draft>;
+          const b = input as unknown as Booked;
           const err = checkBooking(b);
           if (err) return { type: "tool_result", tool_use_id: u.id, content: err, is_error: true };
           out.booking = b;
