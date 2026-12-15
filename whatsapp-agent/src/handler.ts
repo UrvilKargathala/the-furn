@@ -69,15 +69,20 @@ async function saveBooking(to: string, d: Booked, notes = ""): Promise<void> {
 }
 
 /**
- * Team alert to OWNER_PHONE. Inside the owner's 24-hour window the full text is sent; outside it Meta drops
+ * Team alert to OWNER_PHONE (set OWNER_PHONE=off to disable, e.g. when the bot runs on the owner number). Inside the owner's 24-hour window the full text is sent; outside it Meta drops
  * free-form messages without an error, so the approved "team_alert" template carries a one-line summary instead
  * (template parameters may not contain line breaks). Failures are logged, never thrown, so a customer's booking
  * is never lost because an alert failed.
  */
 async function alertTeam(body: string): Promise<void> {
+  const to = config.ownerPhone.replace(/\D/g, "");
+  if (!to) {
+    console.log("team alert off (OWNER_PHONE=off):", oneLine(body).slice(0, 120));
+    return;
+  }
   try {
-    if (await windowOpen(config.ownerPhone)) await sendText(config.ownerPhone, body);
-    else await sendTemplate(config.ownerPhone, "team_alert", [oneLine(body)]);
+    if (await windowOpen(to)) await sendText(to, body);
+    else await sendTemplate(to, "team_alert", [oneLine(body)]);
   } catch (e) {
     console.error("team alert failed", (e as Error).message);
   }
