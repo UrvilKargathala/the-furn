@@ -34,8 +34,10 @@ const ADDRESS = `${BUSINESS.street}, ${BUSINESS.city}, ${BUSINESS.region} ${BUSI
 
 export const CONTACT = {
   phone: { label: "+91 99256 18895", href: "tel:+919925618895" },
-  // Every WhatsApp button opens the booking bot (+91 72268 98889) with this message; calls stay on 99256 18895
-  whatsapp: "https://wa.me/917226898889?text=" + encodeURIComponent("Hi THE FURN, I'd like to visit the studio to see more."),
+  // "WhatsApp us" buttons open the team's chat on 99256 18895
+  whatsapp: "https://wa.me/919925618895?text=" + encodeURIComponent("Hi THE FURN, I'd like to visit the studio to see more."),
+  // "Book a visit on WhatsApp" opens the booking bot (+91 72268 98889), which takes the visit and sends it to the CRM
+  whatsappBooking: "https://wa.me/917226898889?text=" + encodeURIComponent("Hi, I'd like to book a visit."),
   email: "info@thefurn.co",
   address: ADDRESS,
   // "Open in Google Maps" opens the business listing itself (address, hours, reviews)

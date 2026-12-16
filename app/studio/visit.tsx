@@ -22,6 +22,7 @@ export function StudioVisit() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Button href={CONTACT.maps}>Get directions ↗</Button>
             <Button href={CONTACT.phone.href} variant="outline">{`Call ${CONTACT.phone.label}`}</Button>
+            <Button href={CONTACT.whatsappBooking} variant="outline">Book a visit on WhatsApp</Button>
           </div>
         </div>
         <Reveal className="lg:sticky lg:top-32 lg:self-start">

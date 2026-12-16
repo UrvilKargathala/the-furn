@@ -7,6 +7,7 @@ import { Form, JumpTo } from "./form";
 
 const info: [string, string, string?][] = [
   ["Phone", CONTACT.phone.label, CONTACT.phone.href],
+  ["Book a visit", "Book on WhatsApp, any time", CONTACT.whatsappBooking],
   ["Email", CONTACT.email, `mailto:${CONTACT.email}`],
   ["Studio", CONTACT.address, CONTACT.maps],
   ["Instagram", CONTACT.instagram.label, CONTACT.instagram.href],
