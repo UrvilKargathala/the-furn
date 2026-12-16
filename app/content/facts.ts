@@ -30,7 +30,7 @@ export const studioFacts: [string, string, string?][] = [
 
 // /studio FAQs (v3 sheet, 2d): visible text and FAQPage schema use these same words
 export const studioFaqs = [
-  { q: "Can I walk in without calling first?", a: "Yes. Walk-ins are welcome Monday to Saturday, 10 am to 7 pm. The studio is closed on Sundays. If you would like us to have your details ready, call or WhatsApp +91 99256 18895 before you come." },
+  { q: "Can I walk in without calling first?", a: "Yes. Walk-ins are welcome Monday to Saturday, 10 am to 7 pm. The studio is closed on Sundays. If you would like us to have your details ready, call +91 99256 18895 or WhatsApp +91 72268 98889 before you come." },
   { q: "What will I see at the studio?", a: "Finishes, colour combinations and the hardware we recommend, so you can see and feel them before you decide. You can share the plan and photos of your home, and we will talk through your kitchen, wardrobes and furniture." },
   { q: "What happens after my studio visit?", a: "We share a scaled layout and 3D views, then an itemised, fixed quote. Once the quote is finalised and an advance is paid, we visit your site to measure and study it." },
   { q: "Which cities do you work in?", a: "Our studio is in Pal Gam, Surat, our home base. We also work in Mumbai, Navi Mumbai, Ahmedabad, Hyderabad and Pune." },
