@@ -67,7 +67,7 @@ const tools: Anthropic.Tool[] = [
   },
   {
     name: "handover",
-    description: "Pass this chat to a team member, who will reply on WhatsApp.",
+    description: "Pass this chat to a team member. The team replies from +91 99256 18895, not from this chat.",
     strict: true,
     input_schema: {
       type: "object",
@@ -91,7 +91,7 @@ export function checkBooking(b: Booked, now = new Date()): string | null {
   return null;
 }
 
-const fallbackText = `Thank you for your message. A member of our team will reply here shortly (${business.hours}).`;
+const fallbackText = `Thank you for your message. Our team is on WhatsApp at +91 99256 18895. Tap to chat with them: ${business.teamChat} or call that number (${business.hours}).`;
 
 export async function answer(question: string, history: Turn[], name: string): Promise<Answer> {
   const model = pickModel(question, history);
@@ -142,10 +142,10 @@ export async function answer(question: string, history: Turn[], name: string): P
           const err = checkBooking(b);
           if (err) return { type: "tool_result", tool_use_id: u.id, content: err, is_error: true };
           out.booking = b;
-          return { type: "tool_result", tool_use_id: u.id, content: "Saved. Tell the customer the team will confirm on WhatsApp shortly." };
+          return { type: "tool_result", tool_use_id: u.id, content: "Saved. Tell the customer the team will confirm on WhatsApp from +91 99256 18895 shortly." };
         }
         out.handover = input.reason ?? "Customer needs the team";
-        return { type: "tool_result", tool_use_id: u.id, content: "The team has been told and will reply in this chat." };
+        return { type: "tool_result", tool_use_id: u.id, content: `The team has been told. Tell the customer the team will contact them from +91 99256 18895, and that they can also chat with the team directly: ${business.teamChat}` };
       });
       messages.push({ role: "assistant", content: res.content as Anthropic.ContentBlockParam[] }, { role: "user", content: results });
     }

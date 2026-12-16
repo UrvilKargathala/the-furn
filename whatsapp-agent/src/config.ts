@@ -22,6 +22,8 @@ export const config = {
 export const business = {
   name: "The Furn",
   phone: "+91 99256 18895",
+  // The bot's own number has no team inbox: people reach the team on the business number
+  teamChat: "https://wa.me/919925618895",
   studio: "220, 219 Sumerru Business Corner, near Park Inn by Radisson Blue, Pal Gam, Surat, Gujarat 394510",
   maps: "https://maps.app.goo.gl/4Uj64GrYCCQEvjfF9",
   hours: "Monday to Saturday, 10 AM to 7 PM (Sunday closed)",

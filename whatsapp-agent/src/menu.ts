@@ -111,7 +111,7 @@ export function step(current: string, draft: Draft, msg: Incoming, now?: Date): 
     return { replies: [{ kind: "text", body: "Understood. We won't send reminders or follow-ups. Message us any time if you need us." }], step: "idle", draft: {}, optOut: true };
   }
   if (msg.media) {
-    return { replies: [{ kind: "text", body: "Thank you for sending this. Our team will take a look." }, { kind: "handover", reason: "Customer sent a photo, voice note or file" }, reprompt(current, draft, now)], step: current, draft };
+    return { replies: [{ kind: "text", body: `Thank you for sending this. Our team will take a look and contact you from +91 99256 18895.` }, { kind: "handover", reason: "Customer sent a photo, voice note or file" }, reprompt(current, draft, now)], step: current, draft };
   }
   if (RESTART.test(text) && text.split(/\s+/).length <= 4) return { replies: [mainMenu(true)], step: "menu", draft: {} };
 
@@ -121,7 +121,7 @@ export function step(current: string, draft: Draft, msg: Incoming, now?: Date): 
     return { replies: [serviceList()], step: "service", draft: d };
   }
   if (id === "talk_team") {
-    return { replies: [{ kind: "text", body: `Thank you. A member of our team will reply here shortly (${business.hours}).` }, { kind: "handover", reason: "Customer asked to talk to the team" }], step: "idle", draft: {} };
+    return { replies: [{ kind: "text", body: `Thank you. Our team is on WhatsApp at +91 99256 18895. Tap to chat with them: ${business.teamChat} or call that number (${business.hours}).` }, { kind: "handover", reason: "Customer asked to talk to the team" }], step: "idle", draft: {} };
   }
   if (id.startsWith("svc_") && current === "service") {
     const d = { ...draft, service: id.slice(4) };
@@ -147,7 +147,7 @@ export function step(current: string, draft: Draft, msg: Incoming, now?: Date): 
     return {
       replies: [
         { kind: "book", draft: d },
-        { kind: "text", body: `Thank you, ${d.name}. Your request is noted:\n\n${summary(d)}\n\nOur team will confirm on WhatsApp shortly.${d.visitType === "studio" ? `\n\nStudio: ${business.studio}\n${business.maps}` : ""}` },
+        { kind: "text", body: `Thank you, ${d.name}. Your request is noted:\n\n${summary(d)}\n\nOur team will confirm on WhatsApp from +91 99256 18895 shortly.${d.visitType === "studio" ? `\n\nStudio: ${business.studio}\n${business.maps}` : ""}` },
       ],
       step: "idle",
       draft: {},
