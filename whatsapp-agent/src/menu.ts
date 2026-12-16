@@ -121,7 +121,7 @@ export function step(current: string, draft: Draft, msg: Incoming, now?: Date): 
     return { replies: [serviceList()], step: "service", draft: d };
   }
   if (id === "talk_team") {
-    return { replies: [{ kind: "text", body: `Thank you. Our team is on WhatsApp at +91 99256 18895. Tap to chat with them: ${business.teamChat} or call that number (${business.hours}).` }, { kind: "handover", reason: "Customer asked to talk to the team" }], step: "idle", draft: {} };
+    return { replies: [{ kind: "text", body: `Thank you. Our team is on WhatsApp at +91 99256 18895. Tap to chat with them: ${business.teamChat} or call that number. Hours: ${business.hours}.` }, { kind: "handover", reason: "Customer asked to talk to the team" }], step: "idle", draft: {} };
   }
   if (id.startsWith("svc_") && current === "service") {
     const d = { ...draft, service: id.slice(4) };

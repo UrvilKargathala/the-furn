@@ -91,7 +91,7 @@ export function checkBooking(b: Booked, now = new Date()): string | null {
   return null;
 }
 
-const fallbackText = `Thank you for your message. Our team is on WhatsApp at +91 99256 18895. Tap to chat with them: ${business.teamChat} or call that number (${business.hours}).`;
+const fallbackText = `Thank you for your message. Our team is on WhatsApp at +91 99256 18895. Tap to chat with them: ${business.teamChat} or call that number. Hours: ${business.hours}.`;
 
 export async function answer(question: string, history: Turn[], name: string): Promise<Answer> {
   const model = pickModel(question, history);
