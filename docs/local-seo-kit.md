@@ -20,7 +20,7 @@ Everything needed to make Google Maps, directories and AI assistants describe Th
 
 **Long description (for Google profile and directories, under 750 characters):**
 
-The Furn is a design-and-build studio in Pal Gam, Surat. We design, manufacture and install modular kitchens, wardrobes, TV units, bedroom and dining furniture and complete home interiors, all made to measure. Every project starts with a site visit and measurement, then a 2D layout and 3D views, and an itemised, fixed quote before production. Modules are precision-built on German machinery with hardware from brands like Hettich and Blum, carry a 15-year hardware warranty, and are installed by our own team. We have delivered 250+ homes across Surat, Mumbai, Navi Mumbai, Ahmedabad, Hyderabad and Pune.
+The Furn is a design-and-build studio in Pal Gam, Surat. We design, manufacture and install modular kitchens, wardrobes, TV units, bedroom and office furniture and complete home interiors, all made to measure. Every project starts with a site visit and measurement, then a 2D layout and 3D views, and an itemised, fixed quote before production. Modules are precision-built on German machinery with hardware from brands like Hettich and Blum, carry a 15-year hardware warranty, and are installed by our own team. We have delivered 250+ homes across Surat, Mumbai, Navi Mumbai, Ahmedabad, Hyderabad and Pune.
 
 ## 2. Google Business Profile checklist
 
@@ -37,7 +37,7 @@ Sign in at business.google.com with the account that owns the profile.
   - Wardrobes: https://www.thefurn.co/services/wardrobes
   - Living & TV Units: https://www.thefurn.co/services/living-tv-units
   - Bedroom Furniture: https://www.thefurn.co/services/bedroom-furniture
-  - Dining & Crockery: https://www.thefurn.co/services/dining-crockery
+  - Office Furniture: https://www.thefurn.co/services/office-furniture
   - Complete Interiors: https://www.thefurn.co/services/complete-interiors
 - [ ] **Description:** the long description above.
 - [ ] **Photos:** at least 20 real project photos (kitchens, wardrobes, living rooms), plus the studio exterior, interior and team. Add 3–5 new photos every month.

@@ -10,7 +10,8 @@ const INQUIRY_TYPE: Record<string, string> = {
   wardrobe: "Wardrobes",
   tv: "Living room & TV unit",
   bedroom: "Bedroom furniture",
-  dining: "Dining & crockery",
+  office: "Office furniture",
+  dining: "Dining & crockery", // no longer offered; kept for chats started before the change
   home: "Complete interior",
   other: "Other",
 };

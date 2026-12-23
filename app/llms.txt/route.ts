@@ -15,7 +15,7 @@ Full content of every page in one file: ${url("/llms-full.txt")}
 
 ## Key facts
 - Name: THE FURN (company: ${BUSINESS.legalName})
-- What we do: modular furniture provider; design and execution of modular kitchens, wardrobes and furniture
+- What we do: modular furniture provider; design and execution of modular kitchens, wardrobes, office furniture and furniture for the whole home
 - Studio address: ${CONTACT.address}, India
 - Hours: ${CONTACT.hours}. ${CONTACT.closed}. ${CONTACT.walkIns}.
 - Phone / WhatsApp: ${CONTACT.phone.label}

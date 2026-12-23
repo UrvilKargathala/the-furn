@@ -37,11 +37,13 @@ export function WhyUs() {
 // Option list scrolls on the right; the pinned photo on the left follows the active option (linoxa)
 export function Options({ s }: { s: Service }) {
   const [active, setActive] = useState(0);
+  // Options with our own photo show it; the rest keep the service photo
+  const own = s.options[active].i.startsWith("/");
   return (
     <div className="mt-16 grid gap-10 md:grid-cols-2 md:gap-16">
       <div className="hidden md:block">
         <div className="sticky top-28 h-[70vh] overflow-hidden bg-ink">
-          <Pic src={img(s.i, 1600)} alt={s.t} sizes="(min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover" />
+          <Pic src={img(own ? s.options[active].i : s.i, 1600)} alt={own ? `${s.options[active].t}, ${s.t.toLowerCase()}` : s.t} sizes="(min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
           <AnimatePresence mode="wait">
             <motion.span key={active} initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -30, opacity: 0 }} transition={{ duration: 0.4, ease }}

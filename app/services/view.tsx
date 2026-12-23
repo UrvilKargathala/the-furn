@@ -117,7 +117,7 @@ export function ServiceDetailView({ s }: { s: Service }) {
           <div className="md:sticky md:top-32 md:self-start">
             
             <Label>Overview</Label>
-            <Heading text="Designed around" accent="everyday living" />
+            <Heading text="Designed around" accent={s.accent ?? "everyday living"} />
           </div>
           <div>
             <ScrollWords className="text-2xl leading-snug font-medium tracking-tight md:text-4xl" text={s.intro[0]} />

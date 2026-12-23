@@ -15,7 +15,7 @@ export const BUSINESS = {
   // Other names people and Google use: the logo form, and the name on the Google Business Profile
   alternateName: ["THE FURN", "THE FURN PROJECTS", "The Furn Modular Furniture"],
   tagline: "Tailored modular furniture in Surat",
-  description: "THE FURN is a modular furniture provider in Surat, Gujarat. Design and execution. Experience since 2004. THE FURN PROJECTS LLP established 2021. We design modular kitchens, wardrobes, TV units, bedroom furniture and furniture for the whole home, guide clients to premium, durable hardware, and manage execution. Modules are made in our contracted factories in Pune and Mumbai, on German machinery, and installed by our team, made to measure. Delivery is 45 days from design sign-off to handover. The studio is in Pal Gam, Surat. Walk-ins are welcome. We serve Surat, Mumbai, Navi Mumbai, Ahmedabad, Hyderabad and Pune.",
+  description: "THE FURN is a modular furniture provider in Surat, Gujarat. Design and execution. Experience since 2004. THE FURN PROJECTS LLP established 2021. We design modular kitchens, wardrobes, TV units, bedroom furniture, office furniture and furniture for the whole home, guide clients to premium, durable hardware, and manage execution. Modules are made in our contracted factories in Pune and Mumbai, on German machinery, and installed by our team, made to measure. Delivery is 45 days from design sign-off to handover. The studio is in Pal Gam, Surat. Walk-ins are welcome. We serve Surat, Mumbai, Navi Mumbai, Ahmedabad, Hyderabad and Pune.",
   founded: "2021", // THE FURN PROJECTS LLP
   experienceSince: "2004",
   street: "220, 219 Sumerru Business Corner, near Park Inn by Radisson Blue, Pal Gam",
@@ -70,4 +70,4 @@ export const budgets = [
 ];
 // Contact form: what a vendor / supplier / partner offers (vendor enquiries skip service and budget)
 export const supplyTypes = ["Plywood & boards", "Laminates & veneers", "Hardware & fittings", "Glass & mirrors", "Lighting", "Stone & tiles", "Paint & finishes", "Contractor / labour", "Other"];
-export const enquiryTypes = ["Modular kitchen", "Wardrobes", "Living room & TV unit", "Bedroom furniture", "Dining & crockery", "Complete interior", "Other"];
+export const enquiryTypes = ["Modular kitchen", "Wardrobes", "Living room & TV unit", "Bedroom furniture", "Office furniture", "Complete interior", "Other"];

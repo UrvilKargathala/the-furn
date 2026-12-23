@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
       { source: "/guides/:slug", destination: "/blog/:slug", statusCode: 301 },
       // One name for the whole-home service (Dec 2026)
       { source: "/services/complete-interiors", destination: "/services/whole-home", statusCode: 301 },
+      // Dining & crockery is no longer a separate service (Dec 2026)
+      { source: "/services/dining-crockery", destination: "/services", statusCode: 301 },
       // Old Framer project names that were duplicates of the Drive projects
       { source: "/works/aestra", destination: "/works/statuario-blanc", permanent: true },
       { source: "/works/noir-arc", destination: "/works/torrent-grey", permanent: true },

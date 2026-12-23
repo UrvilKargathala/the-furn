@@ -5,7 +5,7 @@ import { ServicesView } from "./view";
 
 const page = {
   title: "Modular Furniture Services in Surat",
-  description: "Modular kitchens, wardrobes, TV units, bedroom and dining furniture in Surat, designed and executed by one team.",
+  description: "Modular kitchens, wardrobes, TV units, bedroom and office furniture in Surat, designed and executed by one team.",
   path: "/services",
 };
 export const metadata: Metadata = pageMeta(page);

@@ -43,7 +43,7 @@ export const booking = {
     { id: "wardrobe", label: "Wardrobes" },
     { id: "tv", label: "TV unit / living" },
     { id: "bedroom", label: "Bedroom furniture" },
-    { id: "dining", label: "Dining & pooja" },
+    { id: "office", label: "Office furniture" },
     { id: "home", label: "Complete home" },
     { id: "other", label: "Something else" },
   ],

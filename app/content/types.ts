@@ -6,6 +6,8 @@ export type Service = {
   short: string;
   i: string;
   tags: string[];
+  // Second half of the "Designed around ..." heading (default: "everyday living")
+  accent?: string;
   intro: string[];
   sections: { h: string; p: string[] }[];
   deliverables: string[];

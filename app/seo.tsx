@@ -67,7 +67,7 @@ export const businessLd = {
   sameAs: BUSINESS.social,
   // No "review" list: Google only accepts reviews here with a star-rating total (aggregateRating), and our
   // clients gave words, not scores. Testimonials stay visible on the page; Google reviews live on the Business Profile.
-  knowsAbout: ["Modular kitchens", "Wardrobes", "TV units", "Bedroom furniture", "Modular furniture", "Custom furniture and modular furniture execution"],
+  knowsAbout: ["Modular kitchens", "Wardrobes", "TV units", "Bedroom furniture", "Office furniture", "Modular furniture", "Custom furniture and modular furniture execution"],
 };
 
 export const websiteLd = {

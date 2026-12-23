@@ -60,7 +60,7 @@ Short index: ${url("/llms.txt")}
 
 ## About the business
 - Brand name: THE FURN (company: ${BUSINESS.legalName})
-- What we do: modular furniture provider; design and execution of modular kitchens, wardrobes, TV units, bedroom and dining furniture and furniture for the whole home, made to measure
+- What we do: modular furniture provider; design and execution of modular kitchens, wardrobes, TV units, bedroom and office furniture and furniture for the whole home, made to measure
 - Studio: ${CONTACT.address}, India
 - Experience: since ${BUSINESS.experienceSince} (${STATS.years}+ years). ${BUSINESS.legalName} established ${BUSINESS.founded}. ${STATS.homes}+ homes delivered
 - Cities served: Surat (studio and home base), ${STATS.cities.filter((c) => c !== "Surat").join(", ")}

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import { AnimatePresence, useInView, useMotionValueEvent, type MotionValue } from "motion/react";
 import Link from "next/link";
-import { MEDIA } from "@/app/content/site";
+import { MEDIA, img } from "@/app/content/site";
 import { services, processDetail } from "@/app/content/services";
 import { getProject } from "@/app/content/projects";
 
@@ -132,7 +132,7 @@ function ServiceCard({ x, k, on }: { x: (typeof services)[number]; k: number; on
     <Link href={`/services/${x.slug}`} tabIndex={on ? 0 : -1}
       style={{ clipPath: on ? "inset(0% 0 0% 0)" : "inset(7% 0 7% 0)" }}
       className="group relative flex h-full w-full flex-col justify-between overflow-hidden bg-ink p-6 text-ivory transition-[clip-path] duration-700 ease-[cubic-bezier(.22,1,.36,1)] md:p-9">
-      <Pic src={x.i} alt={x.t} sizes="(min-width: 768px) 38vw, 80vw"
+      <Pic src={img(x.i, 1400)} alt={x.t} sizes="(min-width: 768px) 38vw, 80vw"
         className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.22,1,.36,1)] ${on ? "scale-100" : "scale-110"}`} />
       <div className={`absolute inset-0 bg-[#9c7a52] mix-blend-color transition-opacity duration-700 ${on ? "opacity-0" : "opacity-60"}`} />
       <div className={`absolute inset-0 bg-ink transition-opacity duration-700 ${on ? "opacity-0" : "opacity-30"}`} />
