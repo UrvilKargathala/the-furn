@@ -6,45 +6,45 @@ Everything needed to make Google Maps, directories and AI assistants describe Th
 
 | Field | Use this |
 |---|---|
-| Business name | The Furn (website, signboard) · **The Furn Modular Furniture** on the Google Business Profile. On directories, use the Google profile name so listings match Google |
-| Legal name (only where asked) | The Furn Projects LLP |
+| Business name | THE FURN, on the website, signboard, Google Business Profile and every directory |
+| Legal name (only where asked) | THE FURN PROJECTS LLP |
 | Address | 220, 219 Sumerru Business Corner, near Park Inn by Radisson Blue, Pal Gam, Surat, Gujarat 394510 |
 | Phone | +91 99256 18895 |
 | Website | https://www.thefurn.co |
 | Email | info@thefurn.co |
 | Hours | Monday to Saturday, 10:00 to 19:00. Sunday closed |
-| Founded | 2021 |
-| Short description (≈150 characters) | Design-and-build studio in Surat for modular kitchens, wardrobes, TV units and complete home interiors, made to measure on German machinery. |
+| Founded | 2021 (THE FURN PROJECTS LLP). Experience since 2004 |
+| Short description (≈150 characters) | Modular furniture provider in Surat: kitchens, wardrobes, TV units, bedroom and office furniture, and whole-home furniture. Experience since 2004. |
 
 > The hotel's own name is spelled "Radisson Blu". If you change the address on the site, change it on Google and every listing on the same day so they still match.
 
 **Long description (for Google profile and directories, under 750 characters):**
 
-The Furn is a design-and-build studio in Pal Gam, Surat. We design, manufacture and install modular kitchens, wardrobes, TV units, bedroom and office furniture and complete home interiors, all made to measure. Every project starts with a site visit and measurement, then a 2D layout and 3D views, and an itemised, fixed quote before production. Modules are precision-built on German machinery with hardware from brands like Hettich and Blum, carry a 15-year hardware warranty, and are installed by our own team. We have delivered 250+ homes across Surat, Mumbai, Navi Mumbai, Ahmedabad, Hyderabad and Pune.
+THE FURN is a modular furniture provider in Pal Gam, Surat, with experience since 2004. We design modular kitchens, wardrobes, TV units, bedroom furniture, office furniture and furniture for the whole home. Visit our studio first and share your details. We then prepare the design and an itemised, fixed quote. After the quote is finalised and an advance is paid, we visit your site to measure and study it. Modules are made in our contracted factories in Pune and Mumbai, on German machinery, and installed by our own team. Delivery is 45 days from design sign-off to handover. Hardware carries a 15-year warranty. Walk-ins are welcome, Monday to Saturday. We serve Surat, Mumbai, Navi Mumbai, Ahmedabad, Hyderabad and Pune.
 
 ## 2. Google Business Profile checklist
 
 Sign in at business.google.com with the account that owns the profile.
 
-- [ ] **Name** stays "The Furn Modular Furniture" (as it is now). Don't add more keywords like "Kitchen Surat": Google suspends profiles for that.
+- [ ] **Name** stays "THE FURN" (as it is now). Don't add keywords like "Kitchen Surat": Google suspends profiles for that.
 - [ ] Public profile link: https://maps.app.goo.gl/4Uj64GrYCCQEvjfF9 (already linked from the website).
-- [ ] **Primary category:** Kitchen remodeler, or Interior designer if most work is full homes.
-- [ ] **Extra categories:** Furniture manufacturer, Cabinet maker, Interior designer, Kitchen furniture store, Closet/Wardrobe store (use whichever Google offers).
+- [x] **Primary category:** Kitchen Furniture Shop (set, checked 23 Dec 2026).
+- [x] **Extra categories:** Furniture maker and Kitchen Renovator (set). Don't add "Interior designer": THE FURN is a modular furniture provider. It was removed on 23 Dec 2026.
 - [ ] **Address, phone, website and hours** match section 1 exactly.
 - [ ] **Service area:** Surat, Mumbai, Navi Mumbai, Ahmedabad, Hyderabad, Pune.
-- [ ] **Services:** add each one with its page link:
+- [x] **Services:** the profile lists Modular kitchens, Wardrobes, Full home interiors, Custom furniture, Office furniture, Living & TV units and Bedroom furniture (last three added 23 Dec 2026). For reference, the matching pages are:
   - Modular Kitchens: https://www.thefurn.co/services/modular-kitchens
   - Wardrobes: https://www.thefurn.co/services/wardrobes
   - Living & TV Units: https://www.thefurn.co/services/living-tv-units
   - Bedroom Furniture: https://www.thefurn.co/services/bedroom-furniture
   - Office Furniture: https://www.thefurn.co/services/office-furniture
-  - Complete Interiors: https://www.thefurn.co/services/complete-interiors
-- [ ] **Description:** the long description above.
+  - Whole Home: https://www.thefurn.co/services/whole-home
+- [x] **Description:** the long description above (submitted to Google 23 Dec 2026).
 - [ ] **Photos:** at least 20 real project photos (kitchens, wardrobes, living rooms), plus the studio exterior, interior and team. Add 3–5 new photos every month.
 - [ ] **Logo and cover photo** uploaded.
 - [ ] **Booking/appointment link:** https://www.thefurn.co/contact
 - [ ] **Posts:** one a month with a finished project (photo plus 2–3 lines and a link to its page on /works).
-- [ ] **Q&A:** add 3–5 common questions yourself and answer them. You can reuse the FAQ answers from the service pages.
+- [ ] **Questions:** don't spend time adding your own Q&A. Google's Ask Maps assistant is reported to be replacing it, and is said to answer from your profile, reviews, photos and website. Keep those complete and up to date instead. If a customer question does appear under Q&A, answer it.
 
 ## 3. Asking for Google reviews
 
@@ -81,5 +81,5 @@ After any change to address, phone or hours: update the website first (`app/cont
 
 - [ ] Post one project on Google profile, with photos.
 - [ ] Ask the month's finished clients for a review.
-- [ ] Reply to all new reviews and questions.
+- [ ] Reply to all new reviews, and to any customer questions.
 - [ ] Check Search Console → Performance for new "near me" and Surat searches.

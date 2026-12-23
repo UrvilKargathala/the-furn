@@ -39,6 +39,7 @@ Claude's browser can read Search Console, Bing Webmaster Tools and GA4 (Viewer),
 
 **1. Search Console** (search.google.com/search-console, property thefurn.co)
 - Performance → last 28 days, compared with the previous period: clicks, impressions, CTR, average position.
+- AI clicks: note clicks and CTR for AI Overviews and AI Mode. Search Console has shown these since 1 Dec 2026, so there is no November figure to compare with.
 - Queries tab: note the top 10 queries, and any new ones containing "Surat", "modular kitchen", "wardrobe" or "interior".
 - Pages tab: which service and project pages are getting impressions.
 - Pages (indexing): indexed count, and any "Not indexed" reasons beyond redirects.
@@ -50,7 +51,7 @@ Claude's browser can read Search Console, Bing Webmaster Tools and GA4 (Viewer),
 - Landing pages: which pages lead people to get in touch.
 
 **3. Bing Webmaster Tools** (bing.com/webmasters, site thefurn.co)
-- Sitemaps: status Success and URLs discovered (should be 31).
+- Sitemaps: status Success and URLs discovered (should match /sitemap.xml: 37 on 23 Dec 2026).
 - Search Performance: clicks and impressions on Bing.
 - **AI Performance:** how often Copilot and Bing's AI summaries cite thefurn.co, and which pages. This is the most direct measure of the AI-visibility work.
 
@@ -66,16 +67,18 @@ Claude's browser can read Search Console, Bing Webmaster Tools and GA4 (Viewer),
 
 ## Monthly log
 
-| Month | GSC clicks | GSC impressions | Avg position | Indexed pages | GA4 users | Leads | WhatsApp + call taps | AI visits | Reviews (rating) | AI questions named (/16) | Notes |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Nov 2026 (baseline) | 4 (2 days) | 65 (2 days) | 6.1 | processing | | | | | 11 (5.0) | | SEO phases 0–4 live on 26 Nov; sitemap submitted 26 Nov (31 pages) |
-| Dec 2026 | | | | | | | | | | | |
-| Jan 2027 | | | | | | | | | | | |
-| Feb 2027 | | | | | | | | | | | |
+| Month | GSC clicks | GSC impressions | Google AI clicks (CTR) | Avg position | Indexed pages | GA4 users | Leads | WhatsApp + call taps | Visits from AI assistants (GA4) | Reviews (rating) | AI questions named (/16) | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Nov 2026 (baseline) | 4 (2 days) | 65 (2 days) | not available | 6.1 | processing | | | | | 11 (5.0) | | SEO phases 0–4 live on 26 Nov; sitemap submitted 26 Nov (31 pages) |
+| Dec 2026 | | | | | | | | | | 12 (5.0) on 23 Dec | | Fill in the first week of Jan. Google spam update 8–9 Dec; core update finished 18 Dec. Office Furniture replaced Dining & Crockery on the site on 23 Dec; same day on the Google profile, Office furniture, Living & TV units and Bedroom furniture added, description updated and Interior designer category removed |
+| Jan 2027 | | | | | | | | | | | | Google has announced a core update for January (no start date yet) |
+| Feb 2027 | | | | | | | | | | | | |
+
+**Reading December and January:** the SEO work went live on 26 Nov, shortly before the December core update, and another update is due in January. Don't credit or blame either one alone for a change in rankings.
 
 ## What "working" looks like
 
-- **Month 1:** all 31 pages indexed, impressions rising for "modular kitchen Surat"-type queries, leads and WhatsApp taps showing up in GA4.
+- **Month 1:** all sitemap pages indexed (31 at launch, 37 on 23 Dec 2026), impressions rising for "modular kitchen Surat"-type queries, leads and WhatsApp taps showing up in GA4.
 - **Months 2–3:** more reviews, the first directory listings live, brand questions in AI tools answered correctly, and first visits from AI assistants.
 - **Months 3–6:** clicks rising from Surat searches, The Furn named in some discovery questions ("best modular kitchen in Surat"), and leads traceable to organic search.
 
