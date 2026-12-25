@@ -26,7 +26,7 @@ type Row = { id: string; title: string; description?: string };
 async function send(to: string, payload: Record<string, unknown>): Promise<void> {
   const url = `https://graph.facebook.com/${config.meta.graphVersion}/${config.meta.phoneNumberId}/messages`;
   const res = await fetch(url, {
-    method: "POST",
+    method: "POST", signal: AbortSignal.timeout(15_000),
     headers: { Authorization: `Bearer ${config.meta.accessToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, ...payload }),
   });

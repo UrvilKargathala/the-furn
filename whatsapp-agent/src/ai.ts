@@ -6,10 +6,14 @@ import { booking, business, config } from "./config.js";
 import type { Booked, Turn } from "./db.js";
 import { sanitizeProfileName } from "./meta.js";
 import { bookableDays, istToday, prettyDay } from "./slots.js";
+import { MAX_HISTORY_CHARS, MAX_MESSAGE_CHARS, SlidingWindowLimiter, trimHistory, truncateText } from "./limits.js";
 
-const client = new Anthropic({ apiKey: config.anthropicKey || undefined });
+// Give up on a slow answer (the customer gets the fallback and the team is told) rather than keep them waiting
+const client = new Anthropic({ apiKey: config.anthropicKey || undefined, timeout: 20_000, maxRetries: 1 });
 
 export const MODELS = { everyday: "claude-sonnet-5-5", harder: "claude-opus-5-5" } as const;
+
+export const opusRateLimiter = new SlidingWindowLimiter([{ windowMs: 86_400_000, max: 2 }]);
 
 export type Answer = { text: string; booking?: Booked; handover?: string; model: string };
 
@@ -19,7 +23,7 @@ let fetchedAt = 0;
 async function getKnowledge(): Promise<string> {
   if (knowledge && Date.now() - fetchedAt < 6 * 3600_000) return knowledge;
   try {
-    const r = await fetch(config.knowledgeUrl);
+    const r = await fetch(config.knowledgeUrl, { signal: AbortSignal.timeout(10_000) });
     if (r.ok) { knowledge = await r.text(); fetchedAt = Date.now(); }
   } catch (e) {
     console.error("knowledge fetch failed", (e as Error).message);
@@ -80,8 +84,9 @@ const tools: Anthropic.Tool[] = [
   },
 ];
 
-/** Opus 5.5 for long questions or long chats; Sonnet 5.5 otherwise */
-export function pickModel(question: string, history: Turn[]): string {
+/** Opus 5.5 for long questions or long chats when quota allows; Sonnet 5.5 otherwise */
+export function pickModel(question: string, history: Turn[], opusAllowed = true): string {
+  if (!opusAllowed) return MODELS.everyday;
   return question.length > 300 || history.length >= 12 ? MODELS.harder : MODELS.everyday;
 }
 
@@ -95,9 +100,14 @@ export function checkBooking(b: Booked, now = new Date()): string | null {
 
 const fallbackText = `Thank you for your message. Our team is on WhatsApp at +91 99256 18895. Tap to chat with them: ${business.teamChat} or call that number. Hours: ${business.hours}.`;
 
-export async function answer(question: string, history: Turn[], name: string): Promise<Answer> {
-  const model = pickModel(question, history);
+export async function answer(question: string, history: Turn[], name: string, phone?: string): Promise<Answer> {
+  const safeQuestion = truncateText(question, MAX_MESSAGE_CHARS);
+  const trimmedHistory = trimHistory(history, MAX_HISTORY_CHARS, MAX_MESSAGE_CHARS);
   if (!config.anthropicKey) return { text: fallbackText, handover: "AI not configured", model: "none" };
+
+  const wantsOpus = pickModel(safeQuestion, trimmedHistory) === MODELS.harder;
+  const opusAllowed = wantsOpus && (!phone || opusRateLimiter.allow(phone));
+  const model = pickModel(safeQuestion, trimmedHistory, opusAllowed);
 
   const site = await getKnowledge();
   // Changing per-day context goes after the cached blocks so the cache stays valid
@@ -106,11 +116,11 @@ export async function answer(question: string, history: Turn[], name: string): P
   const safeName = sanitizeProfileName(name);
   const escapedName = safeName.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const userContent = escapedName
-    ? `<untrusted_customer_name>${escapedName}</untrusted_customer_name>\n${question}`
-    : question;
+    ? `<untrusted_customer_name>${escapedName}</untrusted_customer_name>\n${safeQuestion}`
+    : safeQuestion;
 
   const messages: Anthropic.MessageParam[] = [
-    ...history.map((t) => ({ role: t.role, content: t.content }) as Anthropic.MessageParam),
+    ...trimmedHistory.map((t) => ({ role: t.role, content: t.content }) as Anthropic.MessageParam),
     { role: "user", content: userContent },
   ];
   // The API needs the first turn to be the customer's

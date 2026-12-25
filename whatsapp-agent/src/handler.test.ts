@@ -1,19 +1,30 @@
 // Whole conversations through handleInbound, with WhatsApp, Claude, the CRM and Postgres all faked.
 import { before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import type { Chat } from "./db.js";
+import { MAX_MESSAGE_CHARS } from "./limits.js";
 
 const TEAM = "910000000000", CUSTOMER = "919876543210";
 Object.assign(process.env, {
-  ANTHROPIC_API_KEY: "test-key", META_ACCESS_TOKEN: "test", META_PHONE_NUMBER_ID: "1", OWNER_PHONE: TEAM,
+  ANTHROPIC_API_KEY: "test-key", META_ACCESS_TOKEN: "test", META_PHONE_NUMBER_ID: "1", META_APP_SECRET: "test-secret", OWNER_PHONE: TEAM,
   MODUSYS_WEBHOOK_URL: "https://crm.invalid/hook", THEFURN_WEBHOOK_SECRET: "test", KNOWLEDGE_URL: "https://site.invalid/llms-full.txt",
 });
 
 type Sent = { to: string; text: string };
+type AnthropicCall = { model: string; messages: Array<{ role: string; content: string }> };
 const sent: Sent[] = [], bookings: unknown[][] = [], claude: { stop_reason: string; content: unknown[] }[] = [];
+const anthropicCalls: AnthropicCall[] = [];
+let anthropicInFlight = 0, maxAnthropicInFlight = 0, anthropicDelayMs = 0;
 let chat: Chat, crmCalls = 0, n = 0;
 let say: (m: { text?: string; replyId?: string }) => Promise<void>;
 let visit: Record<string, string>;
+let handleInboundFn: typeof import("./handler.js").handleInbound;
+let aiRateLimiterRef: typeof import("./handler.js").aiRateLimiter;
+let limitAlertsRef: typeof import("./handler.js").limitAlerts;
+let rateLimitText: string;
+let opusRateLimiterRef: typeof import("./ai.js").opusRateLimiter;
+let createAppFn: typeof import("./index.js").createApp;
 
 const json = (o: unknown) => new Response(JSON.stringify(o), { status: 200, headers: { "content-type": "application/json" } });
 globalThis.fetch = async (input, init) => {
@@ -25,15 +36,31 @@ globalThis.fetch = async (input, init) => {
   }
   if (url.includes("crm.invalid")) { crmCalls++; return json({}); }
   if (url.includes("site.invalid")) return new Response("The Furn, Surat.");
-  if (url.includes("/v1/messages")) return json({ id: "m", type: "message", role: "assistant", model: "test", stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 }, ...claude.shift() });
+  if (url.includes("/v1/messages")) {
+    anthropicInFlight++;
+    maxAnthropicInFlight = Math.max(maxAnthropicInFlight, anthropicInFlight);
+    anthropicCalls.push({ model: body.model, messages: body.messages ?? [] });
+    if (anthropicDelayMs > 0) await new Promise((r) => setTimeout(r, anthropicDelayMs));
+    anthropicInFlight--;
+    const next = claude.shift() ?? { stop_reason: "end_turn", content: [{ type: "text", text: "We design modular furniture in Surat." }] };
+    return json({ id: "m", type: "message", role: "assistant", model: body.model ?? "test", stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 }, ...next });
+  }
   throw new Error(`unexpected request: ${url}`);
 };
 
 before(async () => {
   const { pool } = await import("./db.js");
-  const { handleInbound } = await import("./handler.js");
+  const handlerMod = await import("./handler.js");
+  const aiMod = await import("./ai.js");
+  const indexMod = await import("./index.js");
   const { booking } = await import("./config.js");
   const { bookableDays } = await import("./slots.js");
+  handleInboundFn = handlerMod.handleInbound;
+  aiRateLimiterRef = handlerMod.aiRateLimiter;
+  limitAlertsRef = handlerMod.limitAlerts;
+  rateLimitText = handlerMod.RATE_LIMIT_TEXT;
+  opusRateLimiterRef = aiMod.opusRateLimiter;
+  createAppFn = indexMod.createApp;
   visit = { visitType: "site", service: booking.services[0].id, name: "Rupal", area: "Vesu", day: bookableDays()[0], slot: booking.slots[0].id };
   const query = async (sql: string, v: unknown[] = []) => {
     if (sql.includes("INTO handled")) return { rowCount: 1, rows: [] };
@@ -41,20 +68,24 @@ before(async () => {
     if (sql.includes("INTO bookings")) { bookings.push(v); return { rows: [{ id: bookings.length }] }; }
     if (sql.includes("window_start >")) return { rows: [{ open: true }] };
     if (sql.startsWith("UPDATE chats")) {
-      for (const [, k, i] of sql.matchAll(/(step|draft|history) = \$(\d+)/g)) {
-        const val = v[Number(i) - 1] as string;
-        Object.assign(chat, { [k]: k === "step" ? val : JSON.parse(val) });
+      for (const [, k, i] of sql.matchAll(/(step|draft|history|opted_out) = \$(\d+)/g)) {
+        const val = v[Number(i) - 1];
+        Object.assign(chat, { [k]: k === "step" || k === "opted_out" ? val : JSON.parse(String(val)) });
       }
       return { rows: [] };
     }
     throw new Error(`unexpected query: ${sql}`);
   };
   (pool as unknown as { query: typeof query }).query = query;
-  say = (m) => handleInbound({ id: `m${n++}`, from: CUSTOMER, name: "Rupal", ...m });
+  say = (m) => handleInboundFn({ id: `m${n++}`, from: CUSTOMER, name: "Rupal", ...m });
 });
 
 beforeEach(() => {
-  sent.length = bookings.length = claude.length = crmCalls = 0;
+  sent.length = bookings.length = claude.length = anthropicCalls.length = crmCalls = 0;
+  anthropicInFlight = maxAnthropicInFlight = anthropicDelayMs = 0;
+  aiRateLimiterRef.reset();
+  limitAlertsRef?.reset();
+  opusRateLimiterRef.reset();
   chat = { phone: CUSTOMER, name: "Rupal", step: "menu", draft: {}, history: [], paused_until: null, opted_out: false };
 });
 
@@ -94,4 +125,110 @@ test("repeating the same unconfirmed visit does not alert the team twice, a chan
   assert.equal(toTeam().length, 2);
   assert.match(toTeam()[1], /Adajan/);
   assert.equal(bookings.length, 0);
+});
+
+test("10 rapid 301-char messages from one phone process serially, enforce rate limit, and cap Opus calls", async () => {
+  anthropicDelayMs = 15;
+  let processed = 0;
+  let resolveAll!: () => void;
+  const allDone = new Promise<void>((r) => { resolveAll = r; });
+
+  const testApp = createAppFn(async (m) => {
+    await handleInboundFn(m);
+    processed++;
+    if (processed === 10) resolveAll();
+  });
+
+  const inertText = "x".repeat(301);
+  const sends: Promise<Response>[] = [];
+  for (let i = 1; i <= 10; i++) {
+    const payload = JSON.stringify({
+      object: "whatsapp_business_account",
+      entry: [{ changes: [{ value: {
+        contacts: [{ wa_id: CUSTOMER, profile: { name: "TestUser" } }],
+        messages: [{ id: `wamid.inert.test.${i}`, from: CUSTOMER, type: "text", text: { body: inertText } }],
+      } }] }],
+    });
+    const sig = "sha256=" + createHmac("sha256", "test-secret").update(payload).digest("hex");
+    sends.push(testApp.request("/webhook", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-hub-signature-256": sig },
+      body: payload,
+    }));
+  }
+
+  const responses = await Promise.all(sends);
+  for (const r of responses) assert.equal(r.status, 200);
+  await allDone;
+
+  assert.equal(maxAnthropicInFlight, 1, "per-phone messages must not invoke Claude concurrently");
+  assert.equal(anthropicCalls.length, 8, "per-phone AI rate limiter must cap burst calls below 10");
+
+  const opusCalls = anthropicCalls.filter((c) => c.model === "claude-opus-5-5").length;
+  assert.equal(opusCalls, 2, "per-phone daily Opus quota must cap Opus calls");
+
+  const rateLimitedReplies = sent.filter((s) => s.to === CUSTOMER && s.text === rateLimitText);
+  assert.equal(rateLimitedReplies.length, 2, "each rate-limited message should get the static handover text");
+  assert.match(rateLimitText, /wa\.me\/919925618895/);
+});
+
+test("oversized inbound text is truncated before storing in history and sending to Claude", async () => {
+  const huge = "q".repeat(MAX_MESSAGE_CHARS + 500);
+  await say({ text: huge });
+
+  assert.equal(anthropicCalls.length, 1);
+  const storedUserTurn = chat.history.find((t) => t.role === "user");
+  assert.ok(storedUserTurn);
+  assert.equal(storedUserTurn.content.length, MAX_MESSAGE_CHARS);
+
+  const sentToClaude = anthropicCalls[0].messages[anthropicCalls[0].messages.length - 1].content;
+  assert.ok(sentToClaude.endsWith("q".repeat(MAX_MESSAGE_CHARS)));
+  assert.ok(!sentToClaude.includes("q".repeat(MAX_MESSAGE_CHARS + 1)));
+});
+
+test("STOP opt-out and interactive button/list taps bypass the AI rate limiter", async () => {
+  // Exhaust the per-phone AI rate limit (8 calls a minute)
+  for (let i = 0; i < 8; i++) {
+    await say({ text: `Question ${i}` });
+  }
+  assert.equal(anthropicCalls.length, 8);
+
+  // The 9th AI question is rate-limited; the menu still follows, so a visit can be booked
+  await say({ text: "Question 9" });
+  assert.equal(anthropicCalls.length, 8);
+  const toCustomer = sent.filter((s) => s.to === CUSTOMER);
+  assert.equal(toCustomer.at(-2)?.text, rateLimitText);
+  assert.equal(toCustomer.at(-1)?.text, "How can we help?");
+
+  // Interactive button tap still works
+  await say({ replyId: "book_site" });
+  assert.equal(chat.step, "service");
+
+  // Interactive list tap still works
+  await say({ replyId: "svc_kitchen" });
+  assert.equal(chat.step, "budget");
+
+  // STOP opt-out still works
+  await say({ text: "STOP" });
+  assert.equal(chat.opted_out, true);
+  assert.equal(chat.step, "idle");
+});
+
+test("a customer typing one question every 2 minutes is not blocked", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  for (let i = 0; i < 25; i++) {
+    await say({ text: `Question ${i}` });
+    t.mock.timers.tick(120_000);
+  }
+  assert.equal(anthropicCalls.length, 25);
+});
+
+test("the team hears about a rate-limited customer once an hour, with their message", async () => {
+  for (let i = 0; i < 8; i++) await say({ text: `Question ${i}` });
+  assert.equal(toTeam().length, 0);
+  await say({ text: "I want to book a visit in Vesu" });
+  await say({ text: "Anyone there?" });
+  assert.equal(toTeam().length, 1);
+  assert.match(toTeam()[0], /I want to book a visit in Vesu/);
+  assert.ok(toTeam()[0].includes(CUSTOMER));
 });

@@ -1,33 +1,61 @@
 // Runs one incoming WhatsApp message: skips repeats, paused or opted-out chats, steps the menu,
 // then sends the replies, saves bookings and alerts the team.
-import { booking, config, TEAM_PAUSE_HOURS } from "./config.js";
+import { booking, business, config, TEAM_PAUSE_HOURS } from "./config.js";
 import { addBooking, firstTime, saveChat, touchChat, windowOpen, type Booked, type Draft, type Turn } from "./db.js";
 import { markRead, sendButtons, sendList, oneLine, sanitizeProfileName, sendTemplate, sendText, type Inbound } from "./meta.js";
 import { confirm, step, summary, type Reply } from "./menu.js";
 import { prettyDay } from "./slots.js";
 import { answer } from "./ai.js";
 import { sendBookingToCrm } from "./crm.js";
+import { MAX_MESSAGE_CHARS, SlidingWindowLimiter, truncateText } from "./limits.js";
 
 const HISTORY_TURNS = 20;
+
+export const aiRateLimiter = new SlidingWindowLimiter([
+  { windowMs: 60_000, max: 8 },
+  { windowMs: 3_600_000, max: 30 },
+  { windowMs: 86_400_000, max: 60 },
+]);
+/** Tell the team about a rate-limited customer at most once an hour */
+export const limitAlerts = new SlidingWindowLimiter([{ windowMs: 3_600_000, max: 1 }]);
+
+export const RATE_LIMIT_TEXT = `You've reached the message limit for our automated assistant. Please chat with our team directly on WhatsApp at ${business.phone}: ${business.teamChat}. Hours: ${business.hours}.`;
 
 export async function handleInbound(m: Inbound): Promise<void> {
   if (!(await firstTime(m.id))) return;
   const chat = await touchChat(m.from, m.name);
   void markRead(m.id);
 
+  const text = m.text !== undefined ? truncateText(m.text, MAX_MESSAGE_CHARS) : undefined;
+
   // A team member is handling this chat, so stay quiet (STOP still works)
   const paused = chat.paused_until && new Date(chat.paused_until) > new Date();
-  if (paused && !/^stop$/i.test(m.text?.trim() ?? "")) return;
+  if (paused && !/^stop$/i.test(text?.trim() ?? "")) return;
 
-  const result = step(chat.step, chat.draft ?? {}, { text: m.text, replyId: m.replyId, media: m.media });
+  const result = step(chat.step, chat.draft ?? {}, { text, replyId: m.replyId, media: m.media });
   const history: Turn[] = [...(chat.history ?? [])];
-  if (m.text) history.push({ role: "user", content: m.text });
+  let pushedUserTurn = false;
+  if (text) {
+    history.push({ role: "user", content: text });
+    pushedUserTurn = true;
+  }
 
   const safeName = sanitizeProfileName(chat.name || m.name);
   let nextStep = result.step;
   let nextDraft: Draft = result.draft;
 
   for (const r of result.replies) {
+    if (r.kind === "ai" && config.anthropicKey && !aiRateLimiter.allow(m.from)) {
+      if (pushedUserTurn) {
+        history.pop();
+        pushedUserTurn = false;
+      }
+      await sendText(m.from, RATE_LIMIT_TEXT);
+      if (limitAlerts.allow(m.from)) {
+        await alertTeam(`The Furn WhatsApp: please reply to +${m.from}${safeName ? ` (${safeName})` : ""}.\nReason: reached the AI message limit\nLast message: ${truncateText(r.question, 300)}`);
+      }
+      continue; // the menu still follows, so they can book a visit
+    }
     const pendingBooking = await run(m.from, safeName, r, history);
     if (pendingBooking) {
       nextStep = "confirm";
@@ -54,7 +82,7 @@ export async function handleInbound(m: Inbound): Promise<void> {
 async function run(to: string, name: string, r: Reply, history: Turn[]): Promise<Booked | undefined> {
   switch (r.kind) {
     case "text":
-      history.push({ role: "assistant", content: r.body });
+      history.push({ role: "assistant", content: truncateText(r.body, MAX_MESSAGE_CHARS) });
       await sendText(to, r.body);
       return;
     case "buttons":
@@ -64,8 +92,8 @@ async function run(to: string, name: string, r: Reply, history: Turn[]): Promise
       await sendList(to, r.body, r.button, r.rows);
       return;
     case "ai": {
-      const a = await answer(r.question, history.slice(0, -1), name);
-      history.push({ role: "assistant", content: a.text });
+      const a = await answer(r.question, history.slice(0, -1), name, to);
+      history.push({ role: "assistant", content: truncateText(a.text, MAX_MESSAGE_CHARS) });
       await sendText(to, a.text);
       if (a.handover) await alertTeam(`The Furn WhatsApp: please reply to +${to}${name ? ` (${name})` : ""}.\nReason: ${a.handover}`);
       return a.booking;
