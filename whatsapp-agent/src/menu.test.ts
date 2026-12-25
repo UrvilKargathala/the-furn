@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { booking } from "./config.js";
 import { step, parseNameArea } from "./menu.js";
 import { bookableDays } from "./slots.js";
 
@@ -82,4 +83,20 @@ test("team alert template parameter is one clean line", async () => {
 test("unknown budget ids are asked again", () => {
   const r = step("budget", { visitType: "site", service: "kitchen" }, { replyId: "bud_xyz" }, NOW);
   assert.equal(r.step, "budget");
+});
+
+test("typing yes at the confirm step books the visit, like tapping Confirm", () => {
+  const draft = { visitType: "site" as const, service: booking.services[0].id, name: "Rupal", area: "Vesu", day: bookableDays()[0], slot: booking.slots[0].id };
+  for (const text of ["yes", "Yes please", "YES!", "ok", "Okay.", "confirm", "haan", "haan ji", "ha", "हाँ", "हां जी", "ठीक है", "હા", "હા જી", "👍"]) {
+    const r = step("confirm", draft, { text });
+    assert.deepEqual(r.replies[0], { kind: "book", draft }, `"${text}" should confirm`);
+    assert.equal(r.step, "idle");
+  }
+  for (const text of ["yes but Monday instead", "no", "ok what about the price?", "not ok", "haan lekin kal nahi", "change"]) {
+    const r = step("confirm", draft, { text });
+    assert.equal(r.replies[0].kind, "ai", `"${text}" should not confirm`);
+    assert.equal(r.step, "confirm");
+  }
+  // Outside the confirm step a plain "yes" books nothing
+  assert.ok(!step("menu", {}, { text: "yes" }).replies.some((x) => x.kind === "book"));
 });

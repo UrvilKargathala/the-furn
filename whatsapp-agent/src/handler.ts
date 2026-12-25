@@ -3,7 +3,7 @@
 import { booking, config, TEAM_PAUSE_HOURS } from "./config.js";
 import { addBooking, firstTime, saveChat, touchChat, windowOpen, type Booked, type Draft, type Turn } from "./db.js";
 import { markRead, sendButtons, sendList, oneLine, sanitizeProfileName, sendTemplate, sendText, type Inbound } from "./meta.js";
-import { confirm, step, type Reply } from "./menu.js";
+import { confirm, step, summary, type Reply } from "./menu.js";
 import { prettyDay } from "./slots.js";
 import { answer } from "./ai.js";
 import { sendBookingToCrm } from "./crm.js";
@@ -32,6 +32,11 @@ export async function handleInbound(m: Inbound): Promise<void> {
     if (pendingBooking) {
       nextStep = "confirm";
       nextDraft = pendingBooking;
+      // Nothing is saved until the customer confirms, so tell the team now in case they never do (once per set of details)
+      const details = summary(pendingBooking);
+      if (chat.step !== "confirm" || summary(chat.draft) !== details) {
+        await alertTeam(`VISIT REQUEST, NOT CONFIRMED YET - The Furn\nPhone: +${m.from}\n${details}\n\nThe customer has been asked to confirm. Please follow up if no booking alert arrives.`);
+      }
       const confirmReply = confirm(pendingBooking);
       if (confirmReply.kind === "buttons") await sendButtons(m.from, confirmReply.body, confirmReply.buttons);
       break;

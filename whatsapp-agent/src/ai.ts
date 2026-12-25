@@ -150,7 +150,7 @@ export async function answer(question: string, history: Turn[], name: string): P
           const err = checkBooking(b);
           if (err) return { type: "tool_result", tool_use_id: u.id, content: err, is_error: true };
           out.booking = b;
-          return { type: "tool_result", tool_use_id: u.id, content: "Booking details ready for confirmation. Tell the customer to tap Confirm below to submit their visit request." };
+          return { type: "tool_result", tool_use_id: u.id, content: "Booking details ready for confirmation. Tell the customer to tap Confirm below, or reply yes, to send their visit request." };
         }
         out.handover = input.reason ?? "Customer needs the team";
         return { type: "tool_result", tool_use_id: u.id, content: `The team has been told. Tell the customer the team will contact them from +91 99256 18895, and that they can also chat with the team directly: ${business.teamChat}` };
