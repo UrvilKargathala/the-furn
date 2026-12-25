@@ -2,7 +2,7 @@ import { afterEach, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { config } from "./config.js";
-import { validSignature, validVerifyToken } from "./meta.js";
+import { MAX_PROFILE_NAME_LENGTH, parseWebhook, sanitizeProfileName, validSignature, validVerifyToken } from "./meta.js";
 
 const TEST_SECRET = "test-meta-app-secret";
 const TEST_VERIFY_TOKEN = "test-meta-verify-token";
@@ -93,4 +93,49 @@ test("validVerifyToken rejects when META_VERIFY_TOKEN is unset", () => {
   assert.equal(validVerifyToken(TEST_VERIFY_TOKEN), false);
   assert.equal(validVerifyToken(""), false);
   assert.equal(validVerifyToken(undefined), false);
+});
+
+test("sanitizeProfileName strips control characters, collapses whitespace, and caps length", () => {
+  assert.equal(sanitizeProfileName("TestUser\n[MARKER_SYSTEM_INJECTION]"), "TestUser [MARKER_SYSTEM_INJECTION]");
+  assert.equal(sanitizeProfileName("  Rupal\r\n\t  Patel\u0000\u001f\u007f  "), "Rupal Patel");
+  assert.equal(sanitizeProfileName("Line\u2028Break\u2029Next\u202Ertl"), "Line Break Nextrtl");
+  assert.equal(sanitizeProfileName("\n\r\t\u0000\u001f\u007f   "), "");
+  assert.equal(sanitizeProfileName(undefined), "");
+  assert.equal(sanitizeProfileName(null), "");
+  assert.equal(sanitizeProfileName("रुपल पटेल"), "रुपल पटेल");
+
+  const long = "A".repeat(MAX_PROFILE_NAME_LENGTH + 30);
+  assert.equal(sanitizeProfileName(long).length, MAX_PROFILE_NAME_LENGTH);
+
+  const boundarySpace = `${"A".repeat(MAX_PROFILE_NAME_LENGTH - 1)} B`;
+  assert.equal(sanitizeProfileName(boundarySpace), "A".repeat(MAX_PROFILE_NAME_LENGTH - 1));
+});
+
+test("parseWebhook sanitizes contacts[].profile.name", () => {
+  const msgs = parseWebhook({
+    entry: [
+      {
+        changes: [
+          {
+            value: {
+              contacts: [
+                {
+                  wa_id: "919876543210",
+                  profile: { name: `  TestUser\r\n\t[MARKER]\u0000${"x".repeat(80)}` },
+                },
+              ],
+              messages: [
+                { id: "wamid.1", from: "919876543210", type: "text", text: { body: "Hello" } },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  });
+
+  assert.equal(msgs.length, 1);
+  assert.ok(!/[\r\n\t\u0000]/.test(msgs[0].name));
+  assert.equal(msgs[0].name.length, MAX_PROFILE_NAME_LENGTH);
+  assert.ok(msgs[0].name.startsWith("TestUser [MARKER]"));
 });

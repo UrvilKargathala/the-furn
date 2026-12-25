@@ -18,6 +18,10 @@ export type Incoming = { text?: string; replyId?: string; media?: boolean };
 
 const RESTART = /^(hi|hii+|hello|hey|namaste|menu|start|book|kem cho|jai shree krishna)\b/i;
 
+// A whole message that just means "yes" (English, Hindi, Gujarati), typed instead of tapping Confirm
+const YES = /^(y|yes|yeah|yep|ok|okay|sure|confirm|confirmed|ha|haa|haan|ji|हाँ|हां|हा|जी|ठीक है|હા|હાં|જી|બરાબર|ઓકે)( (please|confirm|ji|जी|જી))?$/i;
+const isYes = (text: string) => /^👍\p{Emoji_Modifier}?$/u.test(text) || YES.test(text.normalize("NFC").replace(/[\p{P}\p{S}\s]+/gu, " ").trim());
+
 const mainMenu = (greet: boolean): Reply => ({
   kind: "buttons",
   body: greet
@@ -64,7 +68,7 @@ const askDetails = (d: Draft): Reply => ({
     : "Please type your name, for example: Rupal",
 });
 
-function summary(d: Draft): string {
+export function summary(d: Draft): string {
   const svc = booking.services.find((s) => s.id === d.service)?.label ?? d.service;
   const slot = booking.slots.find((s) => s.id === d.slot)?.label ?? d.slot;
   const where = d.visitType === "site" ? `Site visit, ${d.area}` : "Studio visit, Pal Gam";
@@ -72,7 +76,7 @@ function summary(d: Draft): string {
   return `${where}\n${svc}${bud ? `\nBudget: ${bud}` : ""}\n${prettyDay(d.day!)}, ${slot}\nName: ${d.name}`;
 }
 
-const confirm = (d: Draft): Reply => ({
+export const confirm = (d: Draft): Reply => ({
   kind: "buttons",
   body: `Please confirm:\n\n${summary(d)}`,
   buttons: [
@@ -142,7 +146,7 @@ export function step(current: string, draft: Draft, msg: Incoming, now?: Date): 
     const d = { ...draft, slot: id.slice(5) };
     return { replies: [confirm(d)], step: "confirm", draft: d };
   }
-  if (id === "confirm_yes" && current === "confirm") {
+  if (current === "confirm" && (id === "confirm_yes" || isYes(text))) {
     const d = draft as Booked;
     return {
       replies: [
