@@ -171,6 +171,30 @@ describe("POST /api/contact protection & delivery", () => {
     assert.equal(otherIpRes.status, 200);
   });
 
+  it("does not count rejected forms towards the enquiry limit", async () => {
+    const headers = { "x-forwarded-for": "203.0.113.52" };
+    for (let i = 0; i < 10; i++) {
+      const res = await POST(makeRequest({ ...VALID_CLIENT_BODY, phone: "123" }, headers));
+      assert.equal(res.status, 422, `Mistyped form ${i + 1} should show the form error`);
+    }
+    // The corrected form still goes through, and all 5 enquiries are still available
+    for (let i = 0; i < RATE_LIMIT_MAX; i++) {
+      assert.equal((await POST(makeRequest(VALID_CLIENT_BODY, headers))).status, 200);
+    }
+    assert.equal((await POST(makeRequest(VALID_CLIENT_BODY, headers))).status, 429);
+  });
+
+  it("still stops a flood of invalid requests", async () => {
+    const headers = { "x-forwarded-for": "203.0.113.53" };
+    for (let i = 0; i < 30; i++) {
+      assert.equal((await POST(makeRequest({ name: "" }, headers))).status, 422);
+    }
+    const res = await POST(makeRequest({ name: "" }, headers));
+    assert.equal(res.status, 429);
+    assert.ok(Number(res.headers.get("Retry-After")) > 0);
+    assert.equal(fetchCalls.length, 0);
+  });
+
   it("uses Upstash Redis REST API when configured and falls back gracefully on error", async () => {
     process.env.UPSTASH_REDIS_REST_URL = "https://redis.upstash.test";
     process.env.UPSTASH_REDIS_REST_TOKEN = "upstash-secret";

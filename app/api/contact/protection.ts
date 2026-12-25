@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { SITE_URL } from "../../content/site";
 
+// Valid enquiries per IP. Forms rejected for a mistake (e.g. a mistyped phone number) don't count.
 export const RATE_LIMIT_MAX = 5;
+// All requests per IP, valid or not: stops floods without blocking someone correcting the form
+export const REQUEST_LIMIT_MAX = 30;
 export const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const MAX_IN_MEMORY_KEYS = 10_000;
 

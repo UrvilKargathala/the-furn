@@ -1,21 +1,19 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { budgets, enquiryTypes, supplyTypes } from "../../content/site";
-import { checkRateLimit, getClientIp, isAllowedOrigin, verifyTurnstile } from "./protection";
+import { checkRateLimit, getClientIp, isAllowedOrigin, REQUEST_LIMIT_MAX, verifyTurnstile } from "./protection";
 
 type Body = Record<string, unknown>;
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
+const tooMany = (retryAfter: number) =>
+  Response.json({ error: "rate_limited", retryAfter }, { status: 429, headers: { "Retry-After": String(retryAfter) } });
+
 // Receives the contact form and delivers it two ways: the Modusys CRM (signed webhook) and email (Resend).
 export async function POST(req: Request) {
-  // Enforce per-IP rate limit before parsing JSON or dispatching any outbound calls
+  // Looser limit on every request, before parsing JSON
   const ip = getClientIp(req);
-  const rateLimit = await checkRateLimit(ip);
-  if (!rateLimit.allowed) {
-    return Response.json(
-      { error: "rate_limited", retryAfter: rateLimit.retryAfter },
-      { status: 429, headers: { "Retry-After": String(rateLimit.retryAfter) } },
-    );
-  }
+  const requests = await checkRateLimit(`all:${ip}`, { maxRequests: REQUEST_LIMIT_MAX });
+  if (!requests.allowed) return tooMany(requests.retryAfter);
 
   // Reject cross-site POST requests when Origin does not match the configured site origin
   if (!isAllowedOrigin(req)) {
@@ -62,6 +60,10 @@ export async function POST(req: Request) {
     if (gst && !/^[0-9A-Z]{15}$/.test(gst)) errors.gst = "GST number should be 15 letters and digits";
   } else if (type && !enquiryTypes.includes(type)) errors.type = "Please choose from the list";
   if (Object.keys(errors).length) return Response.json({ errors }, { status: 422 });
+
+  // Strict limit on valid enquiries only, before anything is sent to the CRM or email
+  const enquiries = await checkRateLimit(`valid:${ip}`);
+  if (!enquiries.allowed) return tooMany(enquiries.retryAfter);
 
   const pageUrl = str(b.pageUrl, 500) || req.headers.get("referer") || "";
   const inquiry: Inquiry = vendor
