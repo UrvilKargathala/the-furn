@@ -8,7 +8,7 @@ import { config } from "./config.js";
 import { migrate } from "./db.js";
 import { handleInbound } from "./handler.js";
 import { slackHello, startJobs } from "./jobs.js";
-import { ensureSubscribed, parseWebhook, validSignature } from "./meta.js";
+import { ensureSubscribed, parseWebhook, validSignature, validVerifyToken } from "./meta.js";
 
 const app = new Hono();
 
@@ -18,7 +18,7 @@ app.get("/webhook", (c) => {
   const mode = c.req.query("hub.mode");
   const token = c.req.query("hub.verify_token");
   const challenge = c.req.query("hub.challenge") ?? "";
-  if (mode === "subscribe" && config.meta.verifyToken && token === config.meta.verifyToken) return c.text(challenge);
+  if (mode === "subscribe" && validVerifyToken(token)) return c.text(challenge);
   return c.text("forbidden", 403);
 });
 

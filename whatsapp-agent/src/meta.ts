@@ -1,5 +1,5 @@
 // WhatsApp Cloud API: verify webhook signatures and send messages (text, buttons, lists).
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { config } from "./config.js";
 
 /** Meta signs every webhook body with the app secret (X-Hub-Signature-256: sha256=<hex>) */
@@ -10,6 +10,14 @@ export function validSignature(rawBody: string, header: string | undefined): boo
   const gotBuf = Buffer.from(got, "hex");
   const expectedBuf = createHmac("sha256", config.meta.appSecret).update(rawBody).digest();
   return gotBuf.length === expectedBuf.length && timingSafeEqual(gotBuf, expectedBuf);
+}
+
+/** Constant-time check for Meta's one-time GET /webhook hub.verify_token */
+export function validVerifyToken(token: string | undefined): boolean {
+  if (!token || !config.meta.verifyToken) return false;
+  const gotBuf = createHash("sha256").update(token, "utf8").digest();
+  const expectedBuf = createHash("sha256").update(config.meta.verifyToken, "utf8").digest();
+  return timingSafeEqual(gotBuf, expectedBuf);
 }
 
 type Button = { id: string; title: string };
