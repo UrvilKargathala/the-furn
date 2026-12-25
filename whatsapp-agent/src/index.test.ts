@@ -327,7 +327,7 @@ test("POST /webhook serializes concurrent requests from the same phone and caps 
     globalInFlight--;
     completed++;
     if (completed === totalExpected) resolveDone();
-  });
+  }, { maxGlobal: 4 });
 
   const sendMsg = (from: string, id: string, bodyText: string) => {
     const payload = JSON.stringify({

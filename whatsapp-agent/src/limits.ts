@@ -4,12 +4,14 @@ import type { Inbound } from "./meta.js";
 
 export const MAX_MESSAGE_CHARS = 1_000;
 export const MAX_HISTORY_CHARS = 4_000;
-export const MAX_CONCURRENT_INBOUND = 4;
+// Roomy enough that a few slow AI answers never hold up customers using the menu; queries queue in the pg pool
+export const MAX_CONCURRENT_INBOUND = 20;
 export const MAX_PENDING_PER_PHONE = 20;
 
 export function truncateText(text: string, maxChars = MAX_MESSAGE_CHARS): string {
   if (text.length <= maxChars) return text;
-  return text.slice(0, maxChars);
+  // Drop a half-cut emoji at the end: Postgres rejects it in jsonb and the chat would not save
+  return text.slice(0, maxChars).replace(/[\uD800-\uDBFF]$/, "");
 }
 
 /**
@@ -111,7 +113,7 @@ export class SlidingWindowLimiter {
 
 /**
  * Serializes inbound message handling per phone number while capping global concurrency
- * (to protect the Postgres pool) and bounding per-phone queue depth.
+ * and bounding per-phone queue depth.
  * Idle phone entries are immediately evicted once their queue drains.
  */
 export class InboundDispatcher {
@@ -134,7 +136,7 @@ export class InboundDispatcher {
       this.queues.set(phone, queue);
     }
     if (queue.length >= this.maxPerPhone) {
-      console.warn("dropping message: per-phone queue full", phone, m.id);
+      console.warn("dropping message: per-phone queue full", m.id);
       return false;
     }
     queue.push(m);

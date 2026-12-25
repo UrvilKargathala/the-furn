@@ -149,3 +149,16 @@ test("truncateText and trimHistory cap oversized messages and total history char
   assert.ok(trimmed[0].content.startsWith("6:"));
   assert.ok(trimmed[trimmed.length - 1].content.startsWith("9:"));
 });
+
+test("truncateText never leaves half an emoji (Postgres rejects it and the chat would not save)", () => {
+  assert.equal(truncateText("x".repeat(999) + "\u{1F600} more", 1000), "x".repeat(999));
+  assert.equal(truncateText("x".repeat(998) + "\u{1F600} more", 1000), "x".repeat(998) + "\u{1F600}");
+});
+
+test("a full queue is logged without the customer's phone number", (t) => {
+  const warn = t.mock.method(console, "warn", () => {});
+  const dispatcher = new InboundDispatcher(() => new Promise(() => {}), 1, 1);
+  for (let i = 0; i < 3; i++) dispatcher.enqueue(msg("919900000001", `m${i}`));
+  assert.equal(warn.mock.callCount(), 1);
+  assert.ok(!warn.mock.calls[0].arguments.join(" ").includes("919900000001"));
+});

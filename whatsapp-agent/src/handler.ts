@@ -12,10 +12,12 @@ import { MAX_MESSAGE_CHARS, SlidingWindowLimiter, truncateText } from "./limits.
 const HISTORY_TURNS = 20;
 
 export const aiRateLimiter = new SlidingWindowLimiter([
-  { windowMs: 60_000, max: 5 },
-  { windowMs: 3_600_000, max: 10 },
-  { windowMs: 86_400_000, max: 30 },
+  { windowMs: 60_000, max: 8 },
+  { windowMs: 3_600_000, max: 30 },
+  { windowMs: 86_400_000, max: 60 },
 ]);
+/** Tell the team about a rate-limited customer at most once an hour */
+export const limitAlerts = new SlidingWindowLimiter([{ windowMs: 3_600_000, max: 1 }]);
 
 export const RATE_LIMIT_TEXT = `You've reached the message limit for our automated assistant. Please chat with our team directly on WhatsApp at ${business.phone}: ${business.teamChat}. Hours: ${business.hours}.`;
 
@@ -43,13 +45,16 @@ export async function handleInbound(m: Inbound): Promise<void> {
   let nextDraft: Draft = result.draft;
 
   for (const r of result.replies) {
-    if (r.kind === "ai" && !aiRateLimiter.allow(m.from)) {
+    if (r.kind === "ai" && config.anthropicKey && !aiRateLimiter.allow(m.from)) {
       if (pushedUserTurn) {
         history.pop();
         pushedUserTurn = false;
       }
       await sendText(m.from, RATE_LIMIT_TEXT);
-      break;
+      if (limitAlerts.allow(m.from)) {
+        await alertTeam(`The Furn WhatsApp: please reply to +${m.from}${safeName ? ` (${safeName})` : ""}.\nReason: reached the AI message limit\nLast message: ${truncateText(r.question, 300)}`);
+      }
+      continue; // the menu still follows, so they can book a visit
     }
     const pendingBooking = await run(m.from, safeName, r, history);
     if (pendingBooking) {

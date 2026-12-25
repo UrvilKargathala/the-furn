@@ -21,6 +21,7 @@ let say: (m: { text?: string; replyId?: string }) => Promise<void>;
 let visit: Record<string, string>;
 let handleInboundFn: typeof import("./handler.js").handleInbound;
 let aiRateLimiterRef: typeof import("./handler.js").aiRateLimiter;
+let limitAlertsRef: typeof import("./handler.js").limitAlerts;
 let rateLimitText: string;
 let opusRateLimiterRef: typeof import("./ai.js").opusRateLimiter;
 let createAppFn: typeof import("./index.js").createApp;
@@ -56,6 +57,7 @@ before(async () => {
   const { bookableDays } = await import("./slots.js");
   handleInboundFn = handlerMod.handleInbound;
   aiRateLimiterRef = handlerMod.aiRateLimiter;
+  limitAlertsRef = handlerMod.limitAlerts;
   rateLimitText = handlerMod.RATE_LIMIT_TEXT;
   opusRateLimiterRef = aiMod.opusRateLimiter;
   createAppFn = indexMod.createApp;
@@ -82,6 +84,7 @@ beforeEach(() => {
   sent.length = bookings.length = claude.length = anthropicCalls.length = crmCalls = 0;
   anthropicInFlight = maxAnthropicInFlight = anthropicDelayMs = 0;
   aiRateLimiterRef.reset();
+  limitAlertsRef?.reset();
   opusRateLimiterRef.reset();
   chat = { phone: CUSTOMER, name: "Rupal", step: "menu", draft: {}, history: [], paused_until: null, opted_out: false };
 });
@@ -159,13 +162,13 @@ test("10 rapid 301-char messages from one phone process serially, enforce rate l
   await allDone;
 
   assert.equal(maxAnthropicInFlight, 1, "per-phone messages must not invoke Claude concurrently");
-  assert.equal(anthropicCalls.length, 5, "per-phone AI rate limiter must cap burst calls below 10");
+  assert.equal(anthropicCalls.length, 8, "per-phone AI rate limiter must cap burst calls below 10");
 
   const opusCalls = anthropicCalls.filter((c) => c.model === "claude-opus-5-5").length;
   assert.equal(opusCalls, 2, "per-phone daily Opus quota must cap Opus calls");
 
   const rateLimitedReplies = sent.filter((s) => s.to === CUSTOMER && s.text === rateLimitText);
-  assert.equal(rateLimitedReplies.length, 5, "each rate-limited message should get the static handover text");
+  assert.equal(rateLimitedReplies.length, 2, "each rate-limited message should get the static handover text");
   assert.match(rateLimitText, /wa\.me\/919925618895/);
 });
 
@@ -184,16 +187,18 @@ test("oversized inbound text is truncated before storing in history and sending 
 });
 
 test("STOP opt-out and interactive button/list taps bypass the AI rate limiter", async () => {
-  // Exhaust the per-phone AI rate limit (5 calls)
-  for (let i = 0; i < 5; i++) {
+  // Exhaust the per-phone AI rate limit (8 calls a minute)
+  for (let i = 0; i < 8; i++) {
     await say({ text: `Question ${i}` });
   }
-  assert.equal(anthropicCalls.length, 5);
+  assert.equal(anthropicCalls.length, 8);
 
-  // 6th AI question is rate-limited
-  await say({ text: "Question 6" });
-  assert.equal(anthropicCalls.length, 5);
-  assert.equal(sent[sent.length - 1].text, rateLimitText);
+  // The 9th AI question is rate-limited; the menu still follows, so a visit can be booked
+  await say({ text: "Question 9" });
+  assert.equal(anthropicCalls.length, 8);
+  const toCustomer = sent.filter((s) => s.to === CUSTOMER);
+  assert.equal(toCustomer.at(-2)?.text, rateLimitText);
+  assert.equal(toCustomer.at(-1)?.text, "How can we help?");
 
   // Interactive button tap still works
   await say({ replyId: "book_site" });
@@ -207,4 +212,23 @@ test("STOP opt-out and interactive button/list taps bypass the AI rate limiter",
   await say({ text: "STOP" });
   assert.equal(chat.opted_out, true);
   assert.equal(chat.step, "idle");
+});
+
+test("a customer typing one question every 2 minutes is not blocked", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  for (let i = 0; i < 25; i++) {
+    await say({ text: `Question ${i}` });
+    t.mock.timers.tick(120_000);
+  }
+  assert.equal(anthropicCalls.length, 25);
+});
+
+test("the team hears about a rate-limited customer once an hour, with their message", async () => {
+  for (let i = 0; i < 8; i++) await say({ text: `Question ${i}` });
+  assert.equal(toTeam().length, 0);
+  await say({ text: "I want to book a visit in Vesu" });
+  await say({ text: "Anyone there?" });
+  assert.equal(toTeam().length, 1);
+  assert.match(toTeam()[0], /I want to book a visit in Vesu/);
+  assert.ok(toTeam()[0].includes(CUSTOMER));
 });

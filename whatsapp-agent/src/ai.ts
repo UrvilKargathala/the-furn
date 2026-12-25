@@ -8,7 +8,8 @@ import { sanitizeProfileName } from "./meta.js";
 import { bookableDays, istToday, prettyDay } from "./slots.js";
 import { MAX_HISTORY_CHARS, MAX_MESSAGE_CHARS, SlidingWindowLimiter, trimHistory, truncateText } from "./limits.js";
 
-const client = new Anthropic({ apiKey: config.anthropicKey || undefined });
+// Give up on a slow answer (the customer gets the fallback and the team is told) rather than keep them waiting
+const client = new Anthropic({ apiKey: config.anthropicKey || undefined, timeout: 20_000, maxRetries: 1 });
 
 export const MODELS = { everyday: "claude-sonnet-5-5", harder: "claude-opus-5-5" } as const;
 
@@ -22,7 +23,7 @@ let fetchedAt = 0;
 async function getKnowledge(): Promise<string> {
   if (knowledge && Date.now() - fetchedAt < 6 * 3600_000) return knowledge;
   try {
-    const r = await fetch(config.knowledgeUrl);
+    const r = await fetch(config.knowledgeUrl, { signal: AbortSignal.timeout(10_000) });
     if (r.ok) { knowledge = await r.text(); fetchedAt = Date.now(); }
   } catch (e) {
     console.error("knowledge fetch failed", (e as Error).message);
