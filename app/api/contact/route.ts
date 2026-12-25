@@ -1,16 +1,47 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { budgets, enquiryTypes, supplyTypes } from "../../content/site";
+import { checkRateLimit, getClientIp, isAllowedOrigin, verifyTurnstile } from "./protection";
 
 type Body = Record<string, unknown>;
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 // Receives the contact form and delivers it two ways: the Modusys CRM (signed webhook) and email (Resend).
 export async function POST(req: Request) {
+  // Enforce per-IP rate limit before parsing JSON or dispatching any outbound calls
+  const ip = getClientIp(req);
+  const rateLimit = await checkRateLimit(ip);
+  if (!rateLimit.allowed) {
+    return Response.json(
+      { error: "rate_limited", retryAfter: rateLimit.retryAfter },
+      { status: 429, headers: { "Retry-After": String(rateLimit.retryAfter) } },
+    );
+  }
+
+  // Reject cross-site POST requests when Origin does not match the configured site origin
+  if (!isAllowedOrigin(req)) {
+    return Response.json({ error: "forbidden_origin" }, { status: 403 });
+  }
+
   let b: Body;
-  try { b = await req.json(); } catch { return Response.json({ error: "Invalid request" }, { status: 400 }); }
+  try {
+    const parsed: unknown = await req.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return Response.json({ error: "Invalid request" }, { status: 400 });
+    }
+    b = parsed as Body;
+  } catch {
+    return Response.json({ error: "Invalid request" }, { status: 400 });
+  }
 
   // Hidden field that real visitors never fill in: quietly accept and drop bot posts
   if (str(b.company, 100)) return Response.json({ ok: true });
+
+  // Verify bot challenge token (Cloudflare Turnstile) when configured on the server
+  const turnstileToken = str(b.turnstileToken, 4096) || str(b["cf-turnstile-response"], 4096);
+  const botCheck = await verifyTurnstile(turnstileToken, ip);
+  if (!botCheck.ok) {
+    return Response.json({ error: botCheck.error }, { status: botCheck.status });
+  }
 
   const name = str(b.name, 120), phone = str(b.phone, 30), email = str(b.email, 160), city = str(b.city, 120), state = str(b.state, 80);
   const type = str(b.type, 60), message = str(b.message, 3000), budgetKey = str(b.budget, 20);
