@@ -1,16 +1,45 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { budgets, enquiryTypes, supplyTypes } from "../../content/site";
+import { checkRateLimit, getClientIp, isAllowedOrigin, REQUEST_LIMIT_MAX, verifyTurnstile } from "./protection";
 
 type Body = Record<string, unknown>;
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
+const tooMany = (retryAfter: number) =>
+  Response.json({ error: "rate_limited", retryAfter }, { status: 429, headers: { "Retry-After": String(retryAfter) } });
+
 // Receives the contact form and delivers it two ways: the Modusys CRM (signed webhook) and email (Resend).
 export async function POST(req: Request) {
+  // Looser limit on every request, before parsing JSON
+  const ip = getClientIp(req);
+  const requests = await checkRateLimit(`all:${ip}`, { maxRequests: REQUEST_LIMIT_MAX });
+  if (!requests.allowed) return tooMany(requests.retryAfter);
+
+  // Reject cross-site POST requests when Origin does not match the configured site origin
+  if (!isAllowedOrigin(req)) {
+    return Response.json({ error: "forbidden_origin" }, { status: 403 });
+  }
+
   let b: Body;
-  try { b = await req.json(); } catch { return Response.json({ error: "Invalid request" }, { status: 400 }); }
+  try {
+    const parsed: unknown = await req.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return Response.json({ error: "Invalid request" }, { status: 400 });
+    }
+    b = parsed as Body;
+  } catch {
+    return Response.json({ error: "Invalid request" }, { status: 400 });
+  }
 
   // Hidden field that real visitors never fill in: quietly accept and drop bot posts
   if (str(b.company, 100)) return Response.json({ ok: true });
+
+  // Verify bot challenge token (Cloudflare Turnstile) when configured on the server
+  const turnstileToken = str(b.turnstileToken, 4096) || str(b["cf-turnstile-response"], 4096);
+  const botCheck = await verifyTurnstile(turnstileToken, ip);
+  if (!botCheck.ok) {
+    return Response.json({ error: botCheck.error }, { status: botCheck.status });
+  }
 
   const name = str(b.name, 120), phone = str(b.phone, 30), email = str(b.email, 160), city = str(b.city, 120), state = str(b.state, 80);
   const type = str(b.type, 60), message = str(b.message, 3000), budgetKey = str(b.budget, 20);
@@ -31,6 +60,10 @@ export async function POST(req: Request) {
     if (gst && !/^[0-9A-Z]{15}$/.test(gst)) errors.gst = "GST number should be 15 letters and digits";
   } else if (type && !enquiryTypes.includes(type)) errors.type = "Please choose from the list";
   if (Object.keys(errors).length) return Response.json({ errors }, { status: 422 });
+
+  // Strict limit on valid enquiries only, before anything is sent to the CRM or email
+  const enquiries = await checkRateLimit(`valid:${ip}`);
+  if (!enquiries.allowed) return tooMany(enquiries.retryAfter);
 
   const pageUrl = str(b.pageUrl, 500) || req.headers.get("referer") || "";
   const inquiry: Inquiry = vendor

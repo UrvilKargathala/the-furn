@@ -119,6 +119,36 @@ export function Field({ label, name, value, onChange, error, type = "text", requ
 }
 
 export const OTHER = "__other__";
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
+const TURNSTILE_SCRIPT_ID = "cf-turnstile-script";
+
+type TurnstileApi = {
+  render: (
+    container: HTMLElement,
+    options: {
+      sitekey: string;
+      theme?: "light" | "dark" | "auto";
+      callback?: (token: string) => void;
+      "expired-callback"?: () => void;
+      "error-callback"?: () => void;
+    },
+  ) => string;
+  reset: (widgetId?: string) => void;
+  remove: (widgetId: string) => void;
+};
+
+declare global {
+  interface Window {
+    turnstile?: TurnstileApi;
+  }
+}
+
+function formatRetryWait(seconds: number | null): string {
+  if (!seconds || seconds <= 0) return "a few minutes";
+  if (seconds < 60) return `${seconds} second${seconds === 1 ? "" : "s"}`;
+  const mins = Math.ceil(seconds / 60);
+  return `about ${mins} minute${mins === 1 ? "" : "s"}`;
+}
 
 // "firm" is the vendor's company name; "company" is the hidden spam trap, so it can't be reused
 export const empty = { kind: "client", name: "", phone: "", email: "", state: "", city: "", cityOther: "", type: "", budget: "", message: "", company: "", firm: "", supplies: "", gst: "", website: "" };
@@ -126,11 +156,83 @@ export const empty = { kind: "client", name: "", phone: "", email: "", state: ""
 export function Form() {
   const [f, setF] = useState(empty);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [state, setState] = useState<"idle" | "sending" | "done" | "fail">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "done" | "fail" | "rate_limited">("idle");
+  const [retryAfter, setRetryAfter] = useState<number | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileError, setTurnstileError] = useState("");
+  const turnstileContainerRef = useRef<HTMLDivElement>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
   const [states, setStates] = useState<Option[]>([]);
   const [cities, setCities] = useState<Option[]>([]);
   const [loadingCities, setLoadingCities] = useState(false);
   const vendor = f.kind === "vendor";
+
+  const resetTurnstile = useCallback(() => {
+    setTurnstileToken("");
+    if (turnstileWidgetIdRef.current && window.turnstile) {
+      try { window.turnstile.reset(turnstileWidgetIdRef.current); } catch { /* ignore */ }
+    }
+  }, []);
+
+  const isDone = state === "done";
+
+  // Load and render Cloudflare Turnstile when NEXT_PUBLIC_TURNSTILE_SITE_KEY is configured
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || isDone) return;
+    let cancelled = false;
+
+    const mountWidget = () => {
+      if (cancelled || !turnstileContainerRef.current || !window.turnstile || turnstileWidgetIdRef.current) return;
+      turnstileWidgetIdRef.current = window.turnstile.render(turnstileContainerRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: "light",
+        callback: (token: string) => {
+          setTurnstileToken(token);
+          setTurnstileError("");
+        },
+        "expired-callback": () => {
+          setTurnstileToken("");
+          setTurnstileError("Verification expired. Please complete the check again.");
+        },
+        "error-callback": () => {
+          setTurnstileToken("");
+          setTurnstileError("Verification couldn't load. Please refresh or contact us on WhatsApp.");
+        },
+      });
+    };
+
+    if (window.turnstile) {
+      mountWidget();
+    } else {
+      let script = document.getElementById(TURNSTILE_SCRIPT_ID) as HTMLScriptElement | null;
+      if (!script) {
+        script = document.createElement("script");
+        script.id = TURNSTILE_SCRIPT_ID;
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", mountWidget);
+      return () => {
+        cancelled = true;
+        script?.removeEventListener("load", mountWidget);
+        if (turnstileWidgetIdRef.current && window.turnstile) {
+          try { window.turnstile.remove(turnstileWidgetIdRef.current); } catch { /* ignore */ }
+          turnstileWidgetIdRef.current = null;
+        }
+      };
+    }
+
+    return () => {
+      cancelled = true;
+      if (turnstileWidgetIdRef.current && window.turnstile) {
+        try { window.turnstile.remove(turnstileWidgetIdRef.current); } catch { /* ignore */ }
+        turnstileWidgetIdRef.current = null;
+      }
+    };
+  }, [isDone]);
+
   // Only state setters inside, so it never changes (safe to list in the effect below)
   const pickState = useCallback((code: string, preset = "") => {
     setF((p) => ({ ...p, state: code, city: "", cityOther: "" }));
@@ -157,15 +259,48 @@ export function Form() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (state === "sending") return;
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setTurnstileError("Please complete the verification check before sending.");
+      return;
+    }
+    setTurnstileError("");
+    setRetryAfter(null);
     setState("sending");
     try {
-      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, state: states.find((s) => s.v === f.state)?.t ?? "", city: f.city === OTHER ? f.cityOther : f.city, pageUrl: window.location.href }) });
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...f,
+          state: states.find((s) => s.v === f.state)?.t ?? "",
+          city: f.city === OTHER ? f.cityOther : f.city,
+          pageUrl: window.location.href,
+          ...(turnstileToken ? { turnstileToken } : {}),
+        }),
+      });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && vendor) { setState("done"); track("vendor_enquiry", { form: "contact", supplies: f.supplies, page_path: window.location.pathname }); return; }
-      if (res.ok) { setState("done"); track("generate_lead", { method: "form", form: "contact", service: f.type, city: f.city === OTHER ? f.cityOther : f.city, page_path: window.location.pathname, page_location: window.location.href }); return; }
+      if (res.ok && vendor) { resetTurnstile(); setState("done"); track("vendor_enquiry", { form: "contact", supplies: f.supplies, page_path: window.location.pathname }); return; }
+      if (res.ok) { resetTurnstile(); setState("done"); track("generate_lead", { method: "form", form: "contact", service: f.type, city: f.city === OTHER ? f.cityOther : f.city, page_path: window.location.pathname, page_location: window.location.href }); return; }
+      resetTurnstile();
+      if (res.status === 429) {
+        const headerRetry = Number(res.headers.get("Retry-After"));
+        const bodyRetry = typeof data.retryAfter === "number" ? data.retryAfter : NaN;
+        const waitSeconds = Number.isFinite(headerRetry) && headerRetry > 0 ? headerRetry : Number.isFinite(bodyRetry) && bodyRetry > 0 ? bodyRetry : null;
+        setRetryAfter(waitSeconds);
+        setState("rate_limited");
+        return;
+      }
+      if ((res.status === 400 || res.status === 403) && (data.error === "bot_verification_required" || data.error === "bot_verification_failed")) {
+        setTurnstileError("Verification failed or expired. Please complete the check and try again.");
+        setState("idle");
+        return;
+      }
       if (res.status === 422 && data.errors) { setErrors(data.errors); setState("idle"); return; }
       setState("fail");
-    } catch { setState("fail"); }
+    } catch {
+      resetTurnstile();
+      setState("fail");
+    }
   }
 
   const tier = budgets.find((b) => b.v === f.budget)?.tier;
@@ -234,10 +369,26 @@ export function Form() {
       )}
       {/* Honeypot: hidden from people, bots fill it in */}
       <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden value={f.company} onChange={(e) => set("company")(e.target.value)} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
+      {TURNSTILE_SITE_KEY && (
+        <div>
+          <div ref={turnstileContainerRef} />
+          {turnstileError && <p role="alert" className="mt-2 text-sm text-red-700">{turnstileError}</p>}
+        </div>
+      )}
+      {!TURNSTILE_SITE_KEY && turnstileError && (
+        <p role="alert" className="text-sm text-red-700">{turnstileError}</p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-6">
         <p className="max-w-xs text-sm text-ink/65">{!vendor && tier ? <>Enquiry category: <strong className="font-semibold text-ink">{tier}</strong>. </> : null}</p>
         <Button type="submit" disabled={state === "sending"} arrow className="disabled:opacity-60">{state === "sending" ? "Sending..." : "Send enquiry"}</Button>
       </div>
+      {state === "rate_limited" && (
+        <div role="alert" className="bg-sand p-5 text-sm">
+          <p className="font-semibold text-ink">Too many enquiries sent in a short time.</p>
+          <p className="mt-1">Please wait {formatRetryWait(retryAfter)} before trying again, or reach us directly on WhatsApp or by <a href={mailto} className="font-semibold underline underline-offset-4">email</a>.</p>
+          <Button href={CONTACT.whatsapp} className="mt-4">Message us on WhatsApp</Button>
+        </div>
+      )}
       {state === "fail" && (
         <div role="alert" className="bg-sand p-5 text-sm">
           <p>We couldn&apos;t send that just now. Message us on WhatsApp, or <a href={mailto} className="font-semibold underline underline-offset-4">email us directly</a> and we&apos;ll reply the same day.</p>
