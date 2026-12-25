@@ -13,8 +13,9 @@ import { handleInbound } from "./handler.js";
 import { slackHello, startJobs } from "./jobs.js";
 import { ensureSubscribed, parseWebhook, validSignature, validVerifyToken, type Inbound } from "./meta.js";
 
-// Legitimate Meta WhatsApp Cloud API webhook notifications are small JSON payloads (typically a few KiB).
-export const WEBHOOK_MAX_BODY_BYTES = 256 * 1024;
+// Meta documents WhatsApp webhook payloads of up to 3 MB. Don't go lower: Meta retries a rejected delivery
+// for up to 7 days, but it would be refused every time and the customer's message lost.
+export const WEBHOOK_MAX_BODY_BYTES = 3 * 1024 * 1024;
 
 export function createApp(onInbound: (m: Inbound) => Promise<void> = handleInbound): Hono {
   const app = new Hono();

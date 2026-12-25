@@ -198,6 +198,23 @@ test("POST /webhook returns 200 and dispatches valid signed payloads", async () 
   assert.equal(received[0].text, "Hi");
 });
 
+test("POST /webhook accepts a genuine delivery as large as Meta may send (3 MB)", async () => {
+  const received: Inbound[] = [];
+  const testApp = createApp(async (m) => { received.push(m); });
+  const wrap = (body: string) =>
+    JSON.stringify({ entry: [{ changes: [{ value: { messages: [{ id: "wamid.big", from: "919876543210", type: "text", text: { body } }] } }] }] });
+  const payload = wrap("x".repeat(3_000_000 - wrap("").length));
+  assert.equal(Buffer.byteLength(payload), 3_000_000);
+
+  const res = await testApp.request("/webhook", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Content-Length": "3000000", "X-Hub-Signature-256": sign(payload) },
+    body: payload,
+  });
+  assert.equal(res.status, 200);
+  assert.equal(received.length, 1);
+});
+
 test("live HTTP server rejects 10 MiB streaming POST /webhook with 413 before second chunk is written", async () => {
   const { server, port } = await startTestServer();
   try {
