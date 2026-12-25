@@ -4,6 +4,26 @@ import { checkRateLimit, getClientIp, isAllowedOrigin, REQUEST_LIMIT_MAX, verify
 
 type Body = Record<string, unknown>;
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const HAS_SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
+const DISALLOWED_URL_CHARS = /[\u0000-\u001f\u007f\s]/;
+
+// Accepts only http: or https: URLs; optionally normalizes bare domains (e.g. "example.com") to https://
+function parseHttpUrl(raw: string, options?: { allowBareDomain?: boolean; maxLength?: number }): string | null {
+  if (!raw || DISALLOWED_URL_CHARS.test(raw)) return null;
+  const allowBare = options?.allowBareDomain ?? false;
+  const hasScheme = HAS_SCHEME.test(raw);
+  if (!hasScheme && (!allowBare || raw.startsWith("/"))) return null;
+  const candidate = hasScheme ? raw : `https://${raw}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    if (!parsed.hostname) return null;
+    if (!hasScheme && !parsed.hostname.includes(".")) return null;
+    return options?.maxLength ? parsed.href.slice(0, options.maxLength) : parsed.href;
+  } catch {
+    return null;
+  }
+}
 
 const tooMany = (retryAfter: number) =>
   Response.json({ error: "rate_limited", retryAfter }, { status: 429, headers: { "Retry-After": String(retryAfter) } });
@@ -46,7 +66,9 @@ export async function POST(req: Request) {
   const budget = budgets.find((x) => x.v === budgetKey);
   // Vendors / suppliers fill a different second half of the form (company and what they supply, no budget)
   const vendor = b.kind === "vendor";
-  const firm = str(b.firm, 160), supplies = str(b.supplies, 60), gst = str(b.gst, 20).toUpperCase(), website = str(b.website, 300);
+  const firm = str(b.firm, 160), supplies = str(b.supplies, 60), gst = str(b.gst, 20).toUpperCase();
+  const rawWebsite = str(b.website, 300);
+  const website = rawWebsite ? parseHttpUrl(rawWebsite, { allowBareDomain: true, maxLength: 300 }) : "";
 
   const errors: Record<string, string> = {};
   if (name.length < 2) errors.name = "Please enter your name";
@@ -58,6 +80,7 @@ export async function POST(req: Request) {
     if (firm.length < 2) errors.firm = "Please enter your company name";
     if (!supplyTypes.includes(supplies)) errors.supplies = "Please choose what you supply";
     if (gst && !/^[0-9A-Z]{15}$/.test(gst)) errors.gst = "GST number should be 15 letters and digits";
+    if (rawWebsite && !website) errors.website = "Please enter a valid website URL";
   } else if (type && !enquiryTypes.includes(type)) errors.type = "Please choose from the list";
   if (Object.keys(errors).length) return Response.json({ errors }, { status: 422 });
 
@@ -65,7 +88,10 @@ export async function POST(req: Request) {
   const enquiries = await checkRateLimit(`valid:${ip}`);
   if (!enquiries.allowed) return tooMany(enquiries.retryAfter);
 
-  const pageUrl = str(b.pageUrl, 500) || req.headers.get("referer") || "";
+  const pageUrl =
+    parseHttpUrl(str(b.pageUrl, 500), { maxLength: 500 }) ??
+    parseHttpUrl(str(req.headers.get("referer"), 500), { maxLength: 500 }) ??
+    "";
   const inquiry: Inquiry = vendor
     // Vendors reach Modusys through the same webhook fields, clearly labelled: type "Vendor – …", tier "Vendor",
     // and company / GST / website written at the top of the message

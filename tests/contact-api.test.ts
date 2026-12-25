@@ -285,4 +285,103 @@ describe("POST /api/contact protection & delivery", () => {
     assert.equal(fetchCalls.filter((c) => c.url === "https://crm.example.test/webhook").length, 1);
     assert.equal(fetchCalls.filter((c) => c.url === "https://api.resend.com/emails").length, 1);
   });
+
+  it("rejects null, array, primitive, and malformed JSON bodies with HTTP 400", async () => {
+    const payloads = ["null", "[]", '"hello"', "42", "true", "{not-json"];
+    for (let i = 0; i < payloads.length; i++) {
+      const res = await POST(
+        makeRequest(payloads[i], { "x-forwarded-for": `203.0.113.${90 + i}` }),
+      );
+      assert.equal(res.status, 400, `Payload ${payloads[i]} should return 400`);
+      assert.deepEqual(await res.json(), { error: "Invalid request" });
+    }
+    assert.equal(fetchCalls.length, 0);
+  });
+
+  it("truncates fallback Referer header to 500 characters in signed webhook", async () => {
+    const longReferer = "https://example.invalid/" + "a".repeat(776);
+    assert.equal(longReferer.length, 800);
+
+    const res = await POST(
+      makeRequest(VALID_CLIENT_BODY, {
+        "x-forwarded-for": "203.0.113.100",
+        referer: longReferer,
+      }),
+    );
+    assert.equal(res.status, 200);
+    const crmCall = fetchCalls.find((c) => c.url === "https://crm.example.test/webhook");
+    assert.ok(crmCall, "Expected Modusys webhook call");
+    const payload = JSON.parse(String(crmCall.init?.body ?? "{}")) as { pageUrl?: string };
+    assert.ok(typeof payload.pageUrl === "string");
+    assert.ok(payload.pageUrl.length <= 500, `Expected pageUrl length <= 500, got ${payload.pageUrl.length}`);
+    assert.ok(payload.pageUrl.startsWith("https://example.invalid/"));
+  });
+
+  it("drops non-HTTP schemes in pageUrl and Referer before forwarding to Modusys", async () => {
+    const res = await POST(
+      makeRequest(
+        { ...VALID_CLIENT_BODY, pageUrl: "custom-scheme:inert-test-marker" },
+        {
+          "x-forwarded-for": "203.0.113.101",
+          referer: "javascript:alert(1)",
+        },
+      ),
+    );
+    assert.equal(res.status, 200);
+    const crmCall = fetchCalls.find((c) => c.url === "https://crm.example.test/webhook");
+    assert.ok(crmCall, "Expected Modusys webhook call");
+    const payload = JSON.parse(String(crmCall.init?.body ?? "{}")) as { pageUrl?: string };
+    assert.equal(payload.pageUrl, undefined);
+  });
+
+  it("rejects non-HTTP schemes and invalid vendor website URLs with HTTP 422", async () => {
+    const invalidWebsites = [
+      "custom-scheme:inert-test-marker",
+      "javascript:alert(1)",
+      "data:text/html,hi",
+      "ftp://files.example.com",
+      "//evil.example.com",
+      "not a url",
+      "justaword",
+    ];
+    for (let i = 0; i < invalidWebsites.length; i++) {
+      const res = await POST(
+        makeRequest(
+          {
+            ...VALID_VENDOR_BODY,
+            pageUrl: "custom-scheme:inert-test-marker",
+            website: invalidWebsites[i],
+          },
+          { "x-forwarded-for": `203.0.113.${110 + i}` },
+        ),
+      );
+      assert.equal(res.status, 422, `Website ${invalidWebsites[i]} should return 422`);
+      const body = (await res.json()) as { errors?: Record<string, string> };
+      assert.ok(body.errors?.website, `Expected errors.website for ${invalidWebsites[i]}`);
+    }
+    assert.equal(fetchCalls.length, 0);
+  });
+
+  it("accepts valid http/https and bare-domain vendor website URLs", async () => {
+    const cases: Array<[string, string]> = [
+      ["https://shahtimber.com/catalog", "https://shahtimber.com/catalog"],
+      ["http://shahtimber.com", "http://shahtimber.com/"],
+      ["www.shahtimber.com", "https://www.shahtimber.com/"],
+    ];
+    for (let i = 0; i < cases.length; i++) {
+      const [input, expected] = cases[i];
+      fetchCalls = [];
+      const res = await POST(
+        makeRequest(
+          { ...VALID_VENDOR_BODY, website: input },
+          { "x-forwarded-for": `203.0.113.${130 + i}` },
+        ),
+      );
+      assert.equal(res.status, 200, `Website ${input} should succeed`);
+      const crmCall = fetchCalls.find((c) => c.url === "https://crm.example.test/webhook");
+      assert.ok(crmCall);
+      const payload = JSON.parse(String(crmCall.init?.body ?? "{}")) as { message?: string };
+      assert.ok(payload.message?.includes(`Website: ${expected}`), `Expected message to contain Website: ${expected}`);
+    }
+  });
 });
