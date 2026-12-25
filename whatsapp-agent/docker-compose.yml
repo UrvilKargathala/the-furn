@@ -5,6 +5,7 @@ services:
   agent:
     build: .
     restart: unless-stopped
+    mem_limit: 512m
     environment:
       PORT: 8080
       DATABASE_URL: postgres://furn:${SERVICE_PASSWORD_DB}@db:5432/furn_whatsapp
