@@ -1,9 +1,9 @@
 // Runs one incoming WhatsApp message: skips repeats, paused or opted-out chats, steps the menu,
 // then sends the replies, saves bookings and alerts the team.
 import { booking, config, TEAM_PAUSE_HOURS } from "./config.js";
-import { addBooking, firstTime, saveChat, touchChat, windowOpen, type Booked, type Turn } from "./db.js";
-import { markRead, sendButtons, sendList, oneLine, sendTemplate, sendText, type Inbound } from "./meta.js";
-import { step, type Reply } from "./menu.js";
+import { addBooking, firstTime, saveChat, touchChat, windowOpen, type Booked, type Draft, type Turn } from "./db.js";
+import { markRead, sendButtons, sendList, oneLine, sanitizeProfileName, sendTemplate, sendText, type Inbound } from "./meta.js";
+import { confirm, step, type Reply } from "./menu.js";
 import { prettyDay } from "./slots.js";
 import { answer } from "./ai.js";
 import { sendBookingToCrm } from "./crm.js";
@@ -23,37 +23,54 @@ export async function handleInbound(m: Inbound): Promise<void> {
   const history: Turn[] = [...(chat.history ?? [])];
   if (m.text) history.push({ role: "user", content: m.text });
 
-  for (const r of result.replies) await run(m.from, chat.name || m.name, r, history);
+  const safeName = sanitizeProfileName(chat.name || m.name);
+  let nextStep = result.step;
+  let nextDraft: Draft = result.draft;
+
+  for (const r of result.replies) {
+    const pendingBooking = await run(m.from, safeName, r, history);
+    if (pendingBooking) {
+      nextStep = "confirm";
+      nextDraft = pendingBooking;
+      const confirmReply = confirm(pendingBooking);
+      if (confirmReply.kind === "buttons") await sendButtons(m.from, confirmReply.body, confirmReply.buttons);
+      break;
+    }
+  }
 
   await saveChat(m.from, {
-    step: result.step,
-    draft: result.draft,
+    step: nextStep,
+    draft: nextDraft,
     history: history.slice(-HISTORY_TURNS),
     ...(result.optOut ? { opted_out: true } : {}),
   });
 }
 
-async function run(to: string, name: string, r: Reply, history: Turn[]): Promise<void> {
+async function run(to: string, name: string, r: Reply, history: Turn[]): Promise<Booked | undefined> {
   switch (r.kind) {
     case "text":
       history.push({ role: "assistant", content: r.body });
-      return sendText(to, r.body);
+      await sendText(to, r.body);
+      return;
     case "buttons":
-      return sendButtons(to, r.body, r.buttons);
+      await sendButtons(to, r.body, r.buttons);
+      return;
     case "list":
-      return sendList(to, r.body, r.button, r.rows);
+      await sendList(to, r.body, r.button, r.rows);
+      return;
     case "ai": {
       const a = await answer(r.question, history.slice(0, -1), name);
       history.push({ role: "assistant", content: a.text });
-      if (a.booking) await saveBooking(to, a.booking, "Booked by typed chat");
       await sendText(to, a.text);
       if (a.handover) await alertTeam(`The Furn WhatsApp: please reply to +${to}${name ? ` (${name})` : ""}.\nReason: ${a.handover}`);
-      return;
+      return a.booking;
     }
     case "book":
-      return saveBooking(to, r.draft);
+      await saveBooking(to, r.draft);
+      return;
     case "handover":
-      return alertTeam(`The Furn WhatsApp: please reply to +${to}${name ? ` (${name})` : ""}.\nReason: ${r.reason}`);
+      await alertTeam(`The Furn WhatsApp: please reply to +${to}${name ? ` (${name})` : ""}.\nReason: ${r.reason}`);
+      return;
   }
 }
 

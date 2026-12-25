@@ -93,6 +93,19 @@ export async function ensureSubscribed(): Promise<void> {
   }
 }
 
+export const MAX_PROFILE_NAME_LENGTH = 64;
+
+/** Strip ASCII/Unicode control and bidi override characters, collapse whitespace, trim, and bound length. */
+export function sanitizeProfileName(name: unknown): string {
+  if (typeof name !== "string") return "";
+  const cleaned = name
+    .replace(/[\r\n\t\v\f\u0085\p{Zl}\p{Zp}]+/gu, " ")
+    .replace(/[\p{Cc}\u202A-\u202E\u2066-\u2069]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return Array.from(cleaned).slice(0, MAX_PROFILE_NAME_LENGTH).join("").trim();
+}
+
 export type Inbound = { id: string; from: string; name: string; text?: string; replyId?: string; media?: boolean };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -102,7 +115,7 @@ export function parseWebhook(body: any): Inbound[] {
     for (const change of entry?.changes ?? []) {
       const v = change?.value;
       const names: Record<string, string> = {};
-      for (const c of v?.contacts ?? []) names[c.wa_id] = c?.profile?.name ?? "";
+      for (const c of v?.contacts ?? []) names[c.wa_id] = sanitizeProfileName(c?.profile?.name);
       for (const m of v?.messages ?? []) {
         const msg: Inbound = { id: m.id, from: m.from, name: names[m.from] ?? "" };
         if (m.type === "text") msg.text = m.text?.body ?? "";

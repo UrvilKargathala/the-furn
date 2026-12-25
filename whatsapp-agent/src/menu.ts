@@ -72,7 +72,7 @@ function summary(d: Draft): string {
   return `${where}\n${svc}${bud ? `\nBudget: ${bud}` : ""}\n${prettyDay(d.day!)}, ${slot}\nName: ${d.name}`;
 }
 
-const confirm = (d: Draft): Reply => ({
+export const confirm = (d: Draft): Reply => ({
   kind: "buttons",
   body: `Please confirm:\n\n${summary(d)}`,
   buttons: [
