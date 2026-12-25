@@ -5,9 +5,11 @@ import { config } from "./config.js";
 /** Meta signs every webhook body with the app secret (X-Hub-Signature-256: sha256=<hex>) */
 export function validSignature(rawBody: string, header: string | undefined): boolean {
   if (!header?.startsWith("sha256=") || !config.meta.appSecret) return false;
-  const expected = createHmac("sha256", config.meta.appSecret).update(rawBody).digest("hex");
   const got = header.slice(7);
-  return got.length === expected.length && timingSafeEqual(Buffer.from(got), Buffer.from(expected));
+  if (!/^[0-9a-f]{64}$/i.test(got)) return false;
+  const gotBuf = Buffer.from(got, "hex");
+  const expectedBuf = createHmac("sha256", config.meta.appSecret).update(rawBody).digest();
+  return gotBuf.length === expectedBuf.length && timingSafeEqual(gotBuf, expectedBuf);
 }
 
 type Button = { id: string; title: string };
