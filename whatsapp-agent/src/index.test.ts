@@ -299,3 +299,72 @@ test("GET /health and GET /webhook keep existing behavior", async () => {
   assert.equal(badVerify.status, 403);
   assert.equal(await badVerify.text(), "forbidden");
 });
+
+test("POST /webhook serializes concurrent requests from the same phone and caps global concurrency", async () => {
+  let samePhoneInFlight = 0;
+  let maxSamePhoneInFlight = 0;
+  let globalInFlight = 0;
+  let maxGlobalInFlight = 0;
+  const samePhoneOrder: string[] = [];
+
+  let completed = 0;
+  const totalExpected = 10 + 6;
+  let resolveDone!: () => void;
+  const allDone = new Promise<void>((r) => { resolveDone = r; });
+
+  const testApp = createApp(async (m) => {
+    globalInFlight++;
+    maxGlobalInFlight = Math.max(maxGlobalInFlight, globalInFlight);
+    if (m.from === "919900000001") {
+      samePhoneInFlight++;
+      maxSamePhoneInFlight = Math.max(maxSamePhoneInFlight, samePhoneInFlight);
+    }
+    await new Promise((r) => setTimeout(r, 15));
+    if (m.from === "919900000001") {
+      samePhoneOrder.push(m.id);
+      samePhoneInFlight--;
+    }
+    globalInFlight--;
+    completed++;
+    if (completed === totalExpected) resolveDone();
+  });
+
+  const sendMsg = (from: string, id: string, bodyText: string) => {
+    const payload = JSON.stringify({
+      object: "whatsapp_business_account",
+      entry: [{ changes: [{ value: {
+        contacts: [{ wa_id: from, profile: { name: "TestUser" } }],
+        messages: [{ id, from, type: "text", text: { body: bodyText } }],
+      } }] }],
+    });
+    return testApp.request("/webhook", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Content-Length": String(Buffer.byteLength(payload)),
+        "X-Hub-Signature-256": sign(payload),
+      },
+      body: payload,
+    });
+  };
+
+  const requests: Promise<Response>[] = [];
+  for (let i = 1; i <= 10; i++) {
+    requests.push(sendMsg("919900000001", `wamid.same.${i}`, "x".repeat(301)));
+  }
+  for (let i = 2; i <= 7; i++) {
+    requests.push(sendMsg(`91990000000${i}`, `wamid.other.${i}`, "hello"));
+  }
+
+  const responses = await Promise.all(requests);
+  for (const res of responses) assert.equal(res.status, 200);
+
+  await allDone;
+
+  assert.equal(maxSamePhoneInFlight, 1, "same-phone messages must execute serially");
+  assert.ok(maxGlobalInFlight <= 4, `expected global concurrency <= 4, got ${maxGlobalInFlight}`);
+  assert.deepEqual(
+    samePhoneOrder,
+    Array.from({ length: 10 }, (_, idx) => `wamid.same.${idx + 1}`),
+  );
+});

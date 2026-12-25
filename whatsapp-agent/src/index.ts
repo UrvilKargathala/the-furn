@@ -11,14 +11,23 @@ import { config } from "./config.js";
 import { migrate } from "./db.js";
 import { handleInbound } from "./handler.js";
 import { slackHello, startJobs } from "./jobs.js";
+import { InboundDispatcher, MAX_CONCURRENT_INBOUND, MAX_PENDING_PER_PHONE } from "./limits.js";
 import { ensureSubscribed, parseWebhook, validSignature, validVerifyToken, type Inbound } from "./meta.js";
 
 // Meta documents WhatsApp webhook payloads of up to 3 MB. Don't go lower: Meta retries a rejected delivery
 // for up to 7 days, but it would be refused every time and the customer's message lost.
 export const WEBHOOK_MAX_BODY_BYTES = 3 * 1024 * 1024;
 
-export function createApp(onInbound: (m: Inbound) => Promise<void> = handleInbound): Hono {
+export function createApp(
+  onInbound: (m: Inbound) => Promise<void> = handleInbound,
+  options?: { maxGlobal?: number; maxPerPhone?: number },
+): Hono {
   const app = new Hono();
+  const dispatcher = new InboundDispatcher(
+    onInbound,
+    options?.maxGlobal ?? MAX_CONCURRENT_INBOUND,
+    options?.maxPerPhone ?? MAX_PENDING_PER_PHONE,
+  );
 
   app.get("/health", (c) => c.text("ok"));
 
@@ -45,9 +54,9 @@ export function createApp(onInbound: (m: Inbound) => Promise<void> = handleInbou
       if (!validSignature(raw, sig)) return c.text("bad signature", 401);
       let body: unknown;
       try { body = JSON.parse(raw); } catch { return c.text("bad json", 400); }
-      // Reply to Meta at once; process in the background (Meta retries slow or failed deliveries)
+      // Reply to Meta at once; process in the background, serialized per phone with a global concurrency cap
       for (const m of parseWebhook(body)) {
-        onInbound(m).catch((e) => console.error("handle failed", m.id, (e as Error).message));
+        dispatcher.enqueue(m);
       }
       return c.text("ok");
     },

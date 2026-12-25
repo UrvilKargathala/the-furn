@@ -6,6 +6,7 @@ import type { AddressInfo } from "node:net";
 type CapturedRequest = {
   path: string;
   body: {
+    model?: string;
     system?: Array<string | { type: string; text?: string }>;
     messages?: Array<{ role: string; content: unknown }>;
   };
@@ -17,6 +18,7 @@ const captured: { requests: CapturedRequest[] } = { requests: [] };
 let parseWebhook: typeof import("./meta.js").parseWebhook;
 let step: typeof import("./menu.js").step;
 let answerFn: typeof import("./ai.js").answer;
+let opusRateLimiterRef: typeof import("./ai.js").opusRateLimiter;
 
 before(async () => {
   server = http.createServer((req, res) => {
@@ -56,11 +58,12 @@ before(async () => {
 
   ({ parseWebhook } = await import("./meta.js"));
   ({ step } = await import("./menu.js"));
-  ({ answer: answerFn } = await import("./ai.js"));
+  ({ answer: answerFn, opusRateLimiter: opusRateLimiterRef } = await import("./ai.js"));
 });
 
 beforeEach(() => {
   captured.requests.length = 0;
+  opusRateLimiterRef.reset();
 });
 
 after(async () => {
@@ -140,4 +143,43 @@ test("answer omits untrusted_customer_name tag for empty or control-character-on
   const userMsg = captured.requests[0].body.messages?.[0];
   assert.equal(userMsg?.role, "user");
   assert.equal(userMsg?.content, "Where is your studio?");
+});
+
+test("answer truncates oversized question and caps total history characters sent to Claude", async () => {
+  const longHistory = Array.from({ length: 12 }, (_, i) => ({
+    role: (i % 2 === 0 ? "user" : "assistant") as "user" | "assistant",
+    content: `turn-${i}-` + "h".repeat(1200),
+  }));
+  const longQuestion = "q".repeat(2500);
+
+  await answerFn(longQuestion, longHistory, "", "919900000010");
+  assert.equal(captured.requests.length, 1);
+
+  const msgs = captured.requests[0].body.messages ?? [];
+  const last = msgs[msgs.length - 1];
+  assert.equal(last.role, "user");
+  assert.equal((last.content as string).length, 1000);
+
+  const priorMsgs = msgs.slice(0, -1);
+  const priorChars = priorMsgs.reduce((sum, m) => sum + String(m.content).length, 0);
+  assert.ok(priorChars <= 4000, `expected prior history chars <= 4000, got ${priorChars}`);
+  assert.equal(msgs[0].role, "user");
+});
+
+test("answer enforces per-phone daily Opus quota and downgrades excess calls to Sonnet", async () => {
+  const longQuestion = "x".repeat(301);
+
+  const r1 = await answerFn(longQuestion, [], "", "919900000020");
+  const r2 = await answerFn(longQuestion, [], "", "919900000020");
+  const r3 = await answerFn(longQuestion, [], "", "919900000020");
+  const rOther = await answerFn(longQuestion, [], "", "919900000021");
+
+  assert.equal(r1.model, "claude-opus-5-5");
+  assert.equal(r2.model, "claude-opus-5-5");
+  assert.equal(r3.model, "claude-sonnet-5-5");
+  assert.equal(rOther.model, "claude-opus-5-5");
+  assert.deepEqual(
+    captured.requests.map((r) => r.body.model),
+    ["claude-opus-5-5", "claude-opus-5-5", "claude-sonnet-5-5", "claude-opus-5-5"],
+  );
 });
