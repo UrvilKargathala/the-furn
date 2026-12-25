@@ -9,10 +9,24 @@ const known = {
   services: new Set(services.map((s) => s.slug)),
 };
 
+function safeDecodeSlug(slug: string): string | null {
+  try {
+    return decodeURIComponent(slug);
+  } catch (err) {
+    if (err instanceof URIError) {
+      return null;
+    }
+    throw err;
+  }
+}
+
 export function proxy(req: NextRequest) {
   const [, section, slug] = req.nextUrl.pathname.split("/") as [string, keyof typeof known, string];
-  if (slug && !known[section]?.has(decodeURIComponent(slug))) {
-    return NextResponse.rewrite(new URL("/__not-found", req.url), { status: 404 });
+  if (slug) {
+    const decoded = safeDecodeSlug(slug);
+    if (decoded === null || !known[section]?.has(decoded)) {
+      return NextResponse.rewrite(new URL("/__not-found", req.url), { status: 404 });
+    }
   }
   return NextResponse.next();
 }
