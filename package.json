@@ -6,7 +6,8 @@
     "dev": "next dev -p 3800",
     "build": "next build",
     "start": "next start -p 3800",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --import ./tests/ts-loader.mjs --test tests/contact-api.test.ts"
   },
   "dependencies": {
     "country-state-city": "^3.2.1",
