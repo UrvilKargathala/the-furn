@@ -44,7 +44,7 @@ export function Options({ s }: { s: Service }) {
       <div className="hidden md:block">
         <div className="sticky top-28 h-[70vh] overflow-hidden bg-ink">
           <Pic src={img(own ? s.options[active].i : s.i, 1600)} alt={own ? `${s.options[active].t}, ${s.t.toLowerCase()}` : s.t} sizes="(min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-ink/60 via-transparent to-transparent" />
           <AnimatePresence mode="wait">
             <motion.span key={active} initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -30, opacity: 0 }} transition={{ duration: 0.4, ease }}
               className="absolute right-6 bottom-4 text-8xl leading-none font-bold tracking-tighter text-ivory">0{active + 1}</motion.span>

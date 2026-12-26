@@ -38,7 +38,7 @@ export function Footer() {
     <footer ref={ref}>
       <motion.div style={{ clipPath }} className="relative overflow-hidden bg-ink px-5 pt-16 pb-6 text-ivory md:px-12 md:pt-20">
         <Pic src="/works/globcon/11.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-ink via-ink/85 to-ink/35" />
+        <div aria-hidden className="absolute inset-0 bg-linear-to-b from-ink via-ink/85 to-ink/35" />
         <div className="relative">
           <div className="grid gap-12 lg:grid-cols-[1.1fr_2fr] lg:gap-14">
             <Reveal>
@@ -72,7 +72,7 @@ export function Footer() {
                   {contact.map(([k, v, href]) => (
                     <li key={k}>
                       <p className="text-sm text-ivory/65">{k}</p>
-                      <a href={href} target={href?.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="mt-0.5 flex min-h-11 items-center text-base leading-snug break-words text-ivory/90 hover:text-ivory md:text-lg">{v}</a>
+                      <a href={href} target={href?.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="mt-0.5 flex min-h-11 items-center text-base leading-snug wrap-break-word text-ivory/90 hover:text-ivory md:text-lg">{v}</a>
                     </li>
                   ))}
                 </ul>
@@ -90,7 +90,7 @@ export function Footer() {
             className="mt-8 flex justify-center overflow-hidden text-center text-[17vw] leading-[0.82] font-bold tracking-[-0.05em] whitespace-nowrap select-none">
             {"THE FURN".split("").map((l, i) => (
               <motion.span key={i} variants={{ hidden: { y: "105%" }, show: { y: 0, transition: { duration: 1.1, ease, delay: i * 0.05 } } }}
-                className="inline-block bg-gradient-to-b from-ivory via-ivory/70 to-transparent bg-clip-text text-transparent">{l === " " ? "\u00a0" : l}</motion.span>
+                className="inline-block bg-linear-to-b from-ivory via-ivory/70 to-transparent bg-clip-text text-transparent">{l === " " ? "\u00a0" : l}</motion.span>
             ))}
           </motion.p>
         </div>

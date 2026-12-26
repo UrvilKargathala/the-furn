@@ -142,7 +142,7 @@ export function WorkDetailView({ p }: { p: Project }) {
       {/* Next project */}
       <Link href={`/works/${next.slug}`} data-cursor="Next" className="group relative flex h-[80svh] flex-col justify-end overflow-hidden bg-ink px-5 py-10 text-ivory md:px-12 md:py-12">
         <Pic src={next.i} alt={next.n} className="absolute inset-0 h-full w-full object-cover opacity-60 transition-all duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105 group-hover:opacity-80" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/80 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-ink/80 to-transparent" />
         <div className="relative flex items-end justify-between gap-6">
           <div>
             <p className="text-sm font-semibold tracking-[0.2em] text-ivory/70 uppercase">Next project</p>

@@ -163,7 +163,7 @@ export function Riser({ r, k, p }: { r: (typeof risers)[number]; k: number; p: M
   const rotate = useTransform(p, [start, start + 0.55], [0, r.r]);
   return (
     <div style={{ "--xs": r.xs, "--x": r.x } as React.CSSProperties}
-      className="absolute top-1/2 z-0 left-[var(--xs)] w-28 lg:left-[var(--x)] lg:w-56">
+      className="absolute top-1/2 z-0 left-(--xs) w-28 lg:left-(--x) lg:w-56">
       <motion.div style={{ y, rotate }} className="aspect-[4/5] w-full overflow-hidden shadow-2xl">
         <Pic src={img(r.i, 600)} alt="" sizes="20vw" className="h-full w-full object-cover" />
       </motion.div>

@@ -136,7 +136,7 @@ function ServiceCard({ x, k, on }: { x: (typeof services)[number]; k: number; on
         className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.22,1,.36,1)] ${on ? "scale-100" : "scale-110"}`} />
       <div className={`absolute inset-0 bg-[#9c7a52] mix-blend-color transition-opacity duration-700 ${on ? "opacity-0" : "opacity-60"}`} />
       <div className={`absolute inset-0 bg-ink transition-opacity duration-700 ${on ? "opacity-0" : "opacity-30"}`} />
-      <div className="absolute inset-0 bg-gradient-to-b from-ink/55 via-transparent via-40% to-ink/85" />
+      <div className="absolute inset-0 bg-linear-to-b from-ink/55 via-transparent via-40% to-ink/85" />
       <div className="relative flex items-start justify-between gap-6">
         <h3 className="text-3xl leading-[1.02] font-semibold tracking-tight md:text-4xl lg:text-5xl">{x.t}</h3>
         <span className="pt-2 text-sm font-semibold text-ivory/70">0{k + 1}</span>
@@ -171,8 +171,8 @@ export function StackCard({ p, i, progress }: { p: (typeof projects)[number]; i:
       <motion.a href={`/works/${p.slug}`} data-cursor="View" style={{ scale }} className="group relative block h-full w-full origin-top overflow-hidden bg-ink text-ivory">
         <Pic src={p.i} alt={p.n} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105" />
         {/* Dark scrims behind the text (left column and bottom stats) so it stays readable on any photo */}
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/20 to-ink/80" />
-        <div className="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-ink/80 via-ink/45 to-transparent md:w-3/4" />
+        <div className="absolute inset-0 bg-linear-to-b from-ink/75 via-ink/20 to-ink/80" />
+        <div className="absolute inset-y-0 left-0 w-full bg-linear-to-r from-ink/80 via-ink/45 to-transparent md:w-3/4" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(27,25,21,0.75),transparent_55%)]" />
         <motion.div style={{ opacity: dim }} className="absolute inset-0 bg-ink" />
         <div className="relative flex h-full flex-col justify-between px-5 pt-20 pb-8 md:px-12 md:pt-32 md:pb-12">
@@ -219,7 +219,7 @@ export function Process() {
                 className="h-full w-full object-cover" />
             </motion.div>
           ))}
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-ink/70 to-transparent p-8 text-ivory">
+          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-linear-to-t from-ink/70 to-transparent p-8 text-ivory">
             <AnimatePresence mode="wait">
               <motion.span key={active} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -40, opacity: 0 }} transition={{ duration: 0.5, ease }}
                 className="text-8xl leading-none font-bold tracking-tighter">0{active + 1}</motion.span>
@@ -293,7 +293,7 @@ export function Hero({ ready }: { ready: boolean }) {
             <video ref={video} src={HERO_REMIX} poster={heroReel[0].p.i} muted loop playsInline preload="auto" onTimeUpdate={onTime}
               className="absolute inset-0 h-full w-full object-cover" />
           </motion.div>
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-ink/30" />
+          <div className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/20 to-ink/30" />
         </motion.div>
         <motion.div style={{ y }} className="relative z-10 flex h-full flex-col justify-end gap-8 p-6 md:flex-row md:items-end md:justify-between md:p-12">
           <div>
