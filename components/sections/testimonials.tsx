@@ -61,13 +61,13 @@ export function Testimonials() {
           <div className="relative">
             <span aria-hidden className="absolute -top-10 -left-1 text-[9rem] leading-none text-brass/30 select-none md:-top-16 md:text-[14rem]">“</span>
             <AnimatePresence mode="wait">
-              <motion.div key={i} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30, filter: "blur(6px)" }} transition={{ duration: 0.7, ease }} className="relative min-h-[16rem] md:min-h-[14rem] lg:min-h-[19rem]">
+              <motion.figure key={i} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30, filter: "blur(6px)" }} transition={{ duration: 0.7, ease }} className="relative min-h-[16rem] md:min-h-[14rem] lg:min-h-[19rem]">
                 <blockquote className="pt-10 text-2xl leading-[1.25] font-medium tracking-tight md:pt-14 md:text-3xl lg:pt-16 lg:text-[2.1rem]">{t.quote}</blockquote>
                 <figcaption className="mt-8 flex items-center gap-4">
                   <span className="h-px w-10 bg-brass" />
                   <span><span className="block font-semibold">{t.name}</span><span className="block text-sm text-ink/65">{t.role} · {t.place}{p ? <> · <Link href={`/works/${p.slug}`} className="group inline-flex min-h-11 items-center underline-offset-4 hover:underline"><RollText>{p.n}</RollText></Link></> : null}</span></span>
                 </figcaption>
-              </motion.div>
+              </motion.figure>
             </AnimatePresence>
           </div>
 
@@ -93,7 +93,7 @@ export function Testimonials() {
             </AnimatePresence>
             <div className="absolute inset-0 bg-linear-to-t from-ink/60 via-transparent to-transparent" />
             {!p && <span className="absolute right-5 bottom-5 left-5 text-sm font-semibold tracking-[0.15em] text-ivory uppercase">{t.place}</span>}
-            {p && <Link href={`/works/${p.slug}`} className="group absolute right-5 bottom-5 left-5 flex items-center justify-between text-ivory"><span className="text-sm font-semibold tracking-[0.15em] uppercase">{p.n}</span><span className="grid h-10 w-10 place-items-center rounded-full border border-ivory/40 transition-all duration-500 group-hover:rotate-45 group-hover:bg-ivory group-hover:text-ink">↗</span></Link>}
+            {p && <Link href={`/works/${p.slug}`} className="group absolute right-5 bottom-5 left-5 flex items-center justify-between text-ivory"><span className="text-sm font-semibold tracking-[0.15em] uppercase">{p.n}</span><span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-full border border-ivory/40 transition-all duration-500 group-hover:rotate-45 group-hover:bg-ivory group-hover:text-ink">↗</span></Link>}
           </div>
         </Reveal>
       </div>

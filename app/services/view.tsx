@@ -1,5 +1,5 @@
 import { SmoothScroll, Reveal, SplitText, ScrollWords, RollText, WideningImage, BlurIn } from "@/components/motion";
-import { Button, Label, Heading, Arrow, ArrowIcon, Pic } from "@/components/ui";
+import { Button, Label, Heading, Arrow, ArrowIcon, Pic, Breadcrumb } from "@/components/ui";
 import { Nav, Cta, Footer, PageHero, StatsRow, Faqs } from "@/components/sections";
 import Link from "next/link";
 import { CONTACT } from "../content/site";
@@ -11,11 +11,11 @@ import type { Service } from "../content/types";
 import { WhyUs, Options } from "./parts";
 
 // Card: photo zooms on hover and a scrolling "Explore" strip slides across it (primedecor + lunarch)
-function ServiceCard({ s, i }: { s: Service; i: number }) {
+function ServiceCard({ s, i, as: Tag = "h2" }: { s: Service; i: number; as?: "h2" | "h3" }) {
   return (
     <Link href={`/services/${s.slug}`} className="group block">
       <div className="relative aspect-[4/3] overflow-hidden bg-ink">
-        <Pic src={img(s.i, 1400)} alt={s.t} sizes="(min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
+        <Pic src={img(s.i, 1400)} alt="" sizes="(min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
         <div aria-hidden className="absolute inset-x-0 top-1/2 -translate-y-1/2 scale-y-0 overflow-hidden bg-ivory py-3 text-ink transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-y-100">
           <div className="flex w-max animate-marquee gap-8 text-sm font-semibold tracking-[0.15em] whitespace-nowrap uppercase">
             {Array.from({ length: 12 }, (_, k) => <span key={k}>Explore {s.t} <span className="text-brass">↗</span></span>)}
@@ -26,7 +26,7 @@ function ServiceCard({ s, i }: { s: Service; i: number }) {
         </span>
       </div>
       <div className="mt-5 flex items-baseline justify-between gap-4">
-        <h3 className="text-2xl font-semibold tracking-tight md:text-4xl">{s.t}</h3>
+        <Tag className="text-2xl font-semibold tracking-tight md:text-4xl">{s.t}</Tag>
         <span className="text-sm font-semibold text-ink/65">({String(i + 1).padStart(2, "0")})</span>
       </div>
       <p className="mt-2 max-w-md text-lg text-ink/70">{s.short}</p>
@@ -65,7 +65,7 @@ export function ServicesView() {
         <div className="grid gap-x-8 gap-y-16 md:grid-cols-2">
           {services.map((s, i) => (
             <Reveal key={s.slug} delay={(i % 2) * 0.15} className={i % 2 ? "md:mt-28" : ""}>
-              <ServiceCard s={s} i={i} />
+              <ServiceCard s={s} i={i} as="h2" />
             </Reveal>
           ))}
         </div>
@@ -90,9 +90,7 @@ export function ServiceDetailView({ s }: { s: Service }) {
       {/* Hero: breadcrumb, title, actions (lunarch) */}
       <section className="px-5 pt-36 pb-16 md:px-12 md:pt-44">
         <BlurIn>
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-ink/65">
-            <Link href="/services" className="inline-flex min-h-11 items-center hover:text-ink">Services</Link><span>/</span><span className="text-ink">{s.t}</span>
-          </nav>
+          <Breadcrumb items={[{ label: "Services", href: "/services" }, { label: s.t }]} />
         </BlurIn>
         <h1 className="mt-6 text-[14vw] leading-[0.9] font-bold tracking-[-0.04em] md:text-[9vw]"><SplitText text={s.t} /><span className="mt-3 block text-[0.4em] leading-none tracking-[-0.02em] text-ink/55">in Surat</span></h1>
         <div className="mt-10 flex flex-wrap items-end justify-between gap-8">
@@ -188,7 +186,7 @@ export function ServiceDetailView({ s }: { s: Service }) {
         <div className="mt-14 grid gap-8 md:grid-cols-3">
           {others.map((o) => (
             <Reveal key={o.slug} delay={0.1}>
-              <ServiceCard s={o} i={services.indexOf(o)} />
+              <ServiceCard s={o} i={services.indexOf(o)} as="h3" />
             </Reveal>
           ))}
         </div>
