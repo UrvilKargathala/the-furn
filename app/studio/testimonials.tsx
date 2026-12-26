@@ -77,7 +77,7 @@ export function StudioTestimonials() {
               className={`relative flex min-h-[15rem] basis-auto flex-col md:basis-0 justify-between overflow-hidden p-6 text-left transition-colors duration-700 md:min-h-[19rem] md:p-8 ${on ? "bg-ink text-ivory" : "bg-sand text-ink hover:bg-stone/40"}`}>
               <div className="flex items-start justify-between gap-6">
                 <span className={`text-6xl leading-none ${on ? "text-brass" : "text-brass/50"}`} aria-hidden>“</span>
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border text-lg transition-transform duration-700 ${on ? "rotate-45 border-ivory/40" : "border-ink/25"}`} aria-hidden>+</span>
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border text-lg transition-transform duration-700 ${on ? "rotate-45 border-border-control-dark" : "border-border-control"}`} aria-hidden>+</span>
               </div>
               <motion.blockquote layout="position" className={`mt-4 font-medium tracking-tight transition-[font-size] duration-700 ${on ? "text-lg leading-snug md:text-xl lg:text-2xl" : "text-base leading-relaxed md:line-clamp-4"}`}>
                 {q.quote}

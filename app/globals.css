@@ -9,6 +9,10 @@
   /* Brass for small text on light backgrounds: plain brass is only 2.7:1 on ivory; this passes 4.5:1 on ivory and sand */
   --color-brass-deep: #865322;
   --color-ink: #1b1915;
+  /* Semantic contrast tokens: muted ink passes 4.5:1 on ivory (5.19:1) and sand (4.89:1); control borders pass 3:1 */
+  --color-ink-muted: rgb(27 25 21 / 0.65);
+  --color-border-control: rgb(27 25 21 / 0.5);
+  --color-border-control-dark: rgb(243 241 237 / 0.45);
   --font-sans: var(--font-body);
 }
 
@@ -39,7 +43,7 @@ html.lenis { height: auto; }
 .lenis.lenis-stopped { overflow: clip; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 body { background: var(--color-ivory); color: var(--color-ink); }
-::selection { background: var(--color-brass); color: var(--color-ivory); }
+::selection { background: var(--color-brass); color: var(--color-ink); }
 
 @keyframes marquee { to { transform: translateX(-50%); } }
 .animate-marquee { animation: marquee 12s linear infinite; }

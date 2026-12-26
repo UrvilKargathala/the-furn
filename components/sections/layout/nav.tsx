@@ -94,7 +94,7 @@ export function Nav({ show = true, light = false }: { show?: boolean; light?: bo
               </li>
             ))}
           </ul>
-          <a href={CONTACT.phone.href} aria-label={`Call us on ${CONTACT.phone.label}`} className="focus-ring ml-auto hidden h-11 w-11 place-items-center rounded-full border border-ivory/25 md:grid lg:hidden">{phoneIcon}</a>
+          <a href={CONTACT.phone.href} aria-label={`Call us on ${CONTACT.phone.label}`} className="focus-ring ml-auto hidden h-11 w-11 place-items-center rounded-full border border-border-control-dark md:grid lg:hidden">{phoneIcon}</a>
           <DrawerTrigger asChild>
             <button type="button" aria-label="Menu" className="focus-ring ml-auto grid h-11 w-11 place-items-center rounded-full md:ml-0 lg:hidden">
               <span className="relative block h-3 w-6" aria-hidden="true">
