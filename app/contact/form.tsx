@@ -317,7 +317,7 @@ export function Form() {
         <h2 className="mt-8 text-4xl font-semibold tracking-tight md:text-5xl">Thank you, {f.name.split(" ")[0]}.</h2>
         {vendor
           ? <p className="mt-4 max-w-md text-ivory/75">Our purchase team will review your details and get back to you if there&apos;s a fit for our projects.</p>
-          : <p className="mt-4 max-w-md text-ivory/75">Thank you. We will call you shortly. You are always welcome to visit our studio: Monday to Saturday, 10 am to 7 pm. +91 99256 18895.</p>}
+          : <p className="mt-4 max-w-md text-ivory/75">{`Thank you. We will call you shortly. You are always welcome to visit our studio: ${CONTACT.hours}. ${CONTACT.phone.label}.`}</p>}
         {!vendor && <Button href={CONTACT.whatsapp} variant="brass" className="mt-8">Prefer WhatsApp? Message us now</Button>}
         <br />
         <button onClick={() => { setF({ ...empty, kind: f.kind }); setState("idle"); const gj = states.find((s) => s.t === "Gujarat"); if (gj) pickState(gj.v, "Surat"); }} className="group mt-8 text-sm font-semibold underline underline-offset-4"><RollText>Send another enquiry</RollText></button>
