@@ -6,31 +6,45 @@ import { Reveal, SplitText, RollText, motion, ease } from "@/components/motion";
 import { getProject, testimonials, testimonialPhoto } from "@/app/content/projects";
 import { Pic, Label } from "@/components/ui";
 
-const SLIDE_MS = 8000;
+export const SLIDE_MS = 8000;
 // Sample quotes are hidden on the live site (they still show in development). Add real quotes in content/projects.ts
 // without `sample` and the section appears on its own.
 const SHOW_SAMPLES = false;
 export const list = SHOW_SAMPLES || process.env.NODE_ENV === "development" ? testimonials : testimonials.filter((t) => !t.sample);
 
-export function Testimonials() {
+export function useTestimonialCarousel(active = true) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const n = list.length;
+
   // Auto-advance; the key on the progress bar restarts it for every story
   useEffect(() => {
-    if (paused || n < 2) return;
-    const t = setTimeout(() => setI((x) => (x + 1) % n), SLIDE_MS);
-    return () => clearTimeout(t);
-  }, [i, paused, n]);
-  if (n === 0) return null;
+    if (paused || !active || n < 2) return;
+    const timer = setTimeout(() => setI((x) => (x + 1) % n), SLIDE_MS);
+    return () => clearTimeout(timer);
+  }, [i, paused, active, n]);
 
-  const t = list[i];
-  const p = t.slug ? getProject(t.slug) : undefined;
-  const photo = testimonialPhoto(t, list.indexOf(t));
-  const go = (d: number) => setI((x) => (x + d + n) % n);
+  const t = n > 0 ? list[i] : undefined;
+  const p = t?.slug ? getProject(t.slug) : undefined;
+  const photo = t ? testimonialPhoto(t, i) : "";
+  const go = (d: number) => {
+    if (n === 0) return;
+    setI((x) => (x + d + n) % n);
+  };
+  const hoverHandlers = {
+    onMouseEnter: () => setPaused(true),
+    onMouseLeave: () => setPaused(false),
+  };
+
+  return { i, setI, n, paused, go, t, p, photo, hoverHandlers };
+}
+
+export function Testimonials() {
+  const { i, n, paused, go, t, p, photo, hoverHandlers } = useTestimonialCarousel();
+  if (!t) return null;
 
   return (
-    <section id="testimonials" className="px-5 pt-24 pb-10 md:px-12 md:pt-32 md:pb-12" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <section id="testimonials" className="px-5 pt-24 pb-10 md:px-12 md:pt-32 md:pb-12" {...hoverHandlers}>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           

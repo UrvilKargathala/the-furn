@@ -1,40 +1,26 @@
 "use client";
 import { motion, useTransform, useSmoothScroll, Reveal, RollText, ease, phoneSkip } from "@/components/motion";
 import { Label, Heading, Pic } from "@/components/ui";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import { AnimatePresence, useInView } from "motion/react";
-import { getProject, testimonialPhoto } from "../content/projects";
-import { list } from "@/components/sections/testimonials";
-
-const SLIDE_MS = 8000;
+import { getProject } from "../content/projects";
+import { list, SLIDE_MS, useTestimonialCarousel } from "@/components/sections/testimonials";
 
 // Studio client stories: a full-width photo of the active client's home with a frosted card naming
 // whose home it is, and a row of quote cards below where the active one widens. Uses the same
 // quotes as the home page, so it hides itself on the live site until real (non-sample) quotes exist.
 export function StudioTestimonials() {
-  const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const n = list.length;
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useSmoothScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
   // Only cycle stories while the section is on screen, so visitors start at the first one
   const seen = useInView(ref, { margin: "-20% 0px" });
-
-  useEffect(() => {
-    if (paused || !seen || n < 2) return;
-    const t = setTimeout(() => setI((x) => (x + 1) % n), SLIDE_MS);
-    return () => clearTimeout(t);
-  }, [i, paused, seen, n]);
-  if (n === 0) return null;
-
-  const t = list[i];
-  const p = t.slug ? getProject(t.slug) : undefined;
-  const photo = testimonialPhoto(t, i);
+  const { i, setI, n, paused, t, p, photo, hoverHandlers } = useTestimonialCarousel(seen);
+  if (!t) return null;
 
   return (
-    <section className="px-5 py-24 md:px-12 md:py-32" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <section className="px-5 py-24 md:px-12 md:py-32" {...hoverHandlers}>
       <div className="flex flex-wrap items-end justify-between gap-8">
         <div>
           <Label>Client stories</Label>
