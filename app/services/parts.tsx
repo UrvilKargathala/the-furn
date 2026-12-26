@@ -3,14 +3,14 @@ import { motion, ease, Reveal } from "@/components/motion";
 import { Label, Heading, Pic } from "@/components/ui";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, useInView } from "motion/react";
-import { img } from "../content/site";
+import { img, STATS } from "../content/site";
 import type { Service } from "../content/types";
 
 export const reasons = [
   { t: "Made to measure", d: "Every module is sized to your wall, your ceiling and your appliances, never a catalogue size.", c: "bg-ink text-ivory", r: -5 },
   { t: "German machinery", d: "Cut, edge-banded and assembled in our contracted factories in Pune and Mumbai, on German machinery, for precision you can see in every joint.", c: "bg-brass text-ivory", r: 4 },
   { t: "45-day delivery", d: "A fixed timeline from design sign-off to handover, with weekly site updates.", c: "bg-sand text-ink", r: -3 },
-  { t: "15-year warranty", d: "Branded hardware and BWP carcasses backed by a 15-year warranty.", c: "bg-walnut text-ivory", r: 2 },
+  { t: `${STATS.warrantyYears}-year warranty`, d: `Branded hardware and BWP carcasses backed by a ${STATS.warrantyYears}-year warranty.`, c: "bg-walnut text-ivory", r: 2 },
 ];
 
 // Four reasons, side by side, each fully readable (no pinned scrolling)

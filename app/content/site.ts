@@ -8,6 +8,13 @@ export const img = (id: string, w = 1600) => id.startsWith("/") ? id : `https://
 
 export const SITE_URL = "https://www.thefurn.co";
 
+const SOCIAL_LINKS = {
+  instagram: "https://www.instagram.com/thefurn.co/",
+  pinterest: "https://in.pinterest.com/thefurnprojects/",
+  linkedin: "https://www.linkedin.com/company/the-furn-projects/",
+  googleProfile: "https://maps.app.goo.gl/4Uj64GrYCCQEvjfF9",
+} as const;
+
 // Business facts used by page metadata, structured data (schema.org) and llms.txt
 export const BUSINESS = {
   name: "THE FURN",
@@ -26,8 +33,8 @@ export const BUSINESS = {
   // Exact studio pin, from the Google Business Profile
   geo: { lat: 21.1870885, lng: 72.7858475 },
   // Public link to the Google Business Profile (Maps listing with reviews)
-  googleProfile: "https://maps.app.goo.gl/4Uj64GrYCCQEvjfF9",
-  social: ["https://www.instagram.com/thefurn.co/", "https://in.pinterest.com/thefurnprojects/", "https://www.linkedin.com/company/the-furn-projects/", "https://maps.app.goo.gl/4Uj64GrYCCQEvjfF9"],
+  googleProfile: SOCIAL_LINKS.googleProfile,
+  social: [SOCIAL_LINKS.instagram, SOCIAL_LINKS.pinterest, SOCIAL_LINKS.linkedin, SOCIAL_LINKS.googleProfile],
 };
 
 const ADDRESS = `${BUSINESS.street}, ${BUSINESS.city}, ${BUSINESS.region} ${BUSINESS.postalCode}`;
@@ -42,7 +49,9 @@ export const CONTACT = {
   address: ADDRESS,
   // "Open in Google Maps" opens the business listing itself (address, hours, reviews)
   maps: BUSINESS.googleProfile,
-  instagram: { label: "@thefurn.co", href: "https://www.instagram.com/thefurn.co/" },
+  instagram: { label: "@thefurn.co", href: SOCIAL_LINKS.instagram },
+  pinterest: SOCIAL_LINKS.pinterest,
+  linkedin: SOCIAL_LINKS.linkedin,
   hours: "Monday to Saturday, 10 am to 7 pm",
   closed: "Closed on Sundays",
   walkIns: "Walk-ins welcome",

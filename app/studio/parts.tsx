@@ -3,14 +3,14 @@ import { Reveal, SplitText, motion, useTransform, MotionPic, useSmoothScroll } f
 import { Button, Label, Pic } from "@/components/ui";
 import { useRef, useState } from "react";
 import type { MotionValue } from "motion/react";
-import { img, STATS } from "../content/site";
+import { BUSINESS, img, STATS } from "../content/site";
 import { Globe } from "./globe";
 
 // ponytail: placeholder studio content, replace with real team, awards and history
 
 const journey = [
-  { y: "2004", t: "Experience since 2004", d: `Our founder started this journey in 2004, with ${STATS.years}+ years of designing and executing kitchens, wardrobes and interiors.` },
-  { y: "2021", t: "THE FURN PROJECTS is established", d: "Our modular furniture studio opens in Surat. Modules are made in our contracted factories in Pune and Mumbai, on German machinery." },
+  { y: BUSINESS.experienceSince, t: `Experience since ${BUSINESS.experienceSince}`, d: `Our founder started this journey in ${BUSINESS.experienceSince}, with ${STATS.years}+ years of designing and executing kitchens, wardrobes and interiors.` },
+  { y: BUSINESS.founded, t: "THE FURN PROJECTS is established", d: "Our modular furniture studio opens in Surat. Modules are made in our contracted factories in Pune and Mumbai, on German machinery." },
   { y: "Today", t: "Across India", d: `We work in ${STATS.cities.slice(0, -1).join(", ")} and ${STATS.cities.at(-1)}.` },
 ];
 
@@ -42,7 +42,7 @@ export function HomesStat() {
 export function CraftStats() {
   const items = [
     { n: `${STATS.years}+`, k: "Years of experience", d: `${STATS.years}+ years of designing, executing and refining, and learning something from every home.` },
-    { n: `${STATS.warrantyYears} yr`, k: "Hardware warranty", d: "Hardware carries a 15-year warranty, and we come back if anything needs attention." },
+    { n: `${STATS.warrantyYears} yr`, k: "Hardware warranty", d: `Hardware carries a ${STATS.warrantyYears}-year warranty, and we come back if anything needs attention.` },
   ];
   return (
     <section className="grid border-b border-ink/10 md:grid-cols-2">

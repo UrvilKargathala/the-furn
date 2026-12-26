@@ -16,7 +16,7 @@ const info: [string, string, string?][] = [
 
 // Reassurance right above the form: three quick facts as a stat strip (big figure, label, one line)
 const trust: { n: string; u: string; t: string; d: string }[] = [
-  { n: String(STATS.warrantyYears), u: " yr", t: "Hardware warranty", d: "15 yr hardware warranty, with care guidance at handover." },
+  { n: String(STATS.warrantyYears), u: " yr", t: "Hardware warranty", d: `${STATS.warrantyYears} yr hardware warranty, with care guidance at handover.` },
   { n: String(STATS.cities.length), u: " cities", t: "Where we work", d: `${STATS.cities.slice(0, -1).join(", ")} and ${STATS.cities.at(-1)}.` },
 ];
 
@@ -54,7 +54,7 @@ export function ContactView() {
           
           <BlurIn delay={0.9}><PageHero label="Contact us" lines={["Visit our studio", "in Surat."]} dark delay={1} /></BlurIn>
           <JumpTo target="enquiry" className="mt-6 inline-flex items-center gap-2 self-start rounded-full bg-brass px-5 py-2.5 text-sm font-semibold text-ink md:hidden">Fill the form <span aria-hidden>↓</span></JumpTo>
-          <BlurIn delay={1.3}><p className="mt-5 max-w-md text-lg text-ivory/80">Walk-ins welcome, Monday to Saturday, 10 am to 7 pm. Closed Sundays.</p></BlurIn>
+          <BlurIn delay={1.3}><p className="mt-5 max-w-md text-lg text-ivory/80">{`${CONTACT.walkIns}, ${CONTACT.hours}. Closed Sundays.`}</p></BlurIn>
         </div>
       </section>
 

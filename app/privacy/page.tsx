@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { pageMeta, webPageLd, JsonLd } from "../seo";
 import { Nav, Footer } from "@/components/sections";
-import { CONTACT } from "../content/site";
+import { BUSINESS, CONTACT } from "../content/site";
 
 const page = {
   title: "Privacy Policy",
-  description: "How THE FURN PROJECTS LLP collects, uses and protects the details you share through our website, contact form and WhatsApp.",
+  description: `How ${BUSINESS.legalName} collects, uses and protects the details you share through our website, contact form and WhatsApp.`,
   path: "/privacy",
 };
 export const metadata: Metadata = pageMeta(page);
@@ -16,7 +16,7 @@ const UPDATED = "12 December 2026";
 const sections: { h: string; p: (string | string[])[] }[] = [
   {
     h: "Who we are",
-    p: [`This website and our WhatsApp number (${CONTACT.phone.label}) are run by THE FURN PROJECTS LLP, Surat, Gujarat, India ("The Furn", "we"). This policy explains what we collect, why, and the choices you have.`],
+    p: [`This website and our WhatsApp number (${CONTACT.phone.label}) are run by ${BUSINESS.legalName}, Surat, Gujarat, India ("The Furn", "we"). This policy explains what we collect, why, and the choices you have.`],
   },
   {
     h: "What we collect",

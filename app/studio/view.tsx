@@ -4,7 +4,7 @@ import { Button, Label, Heading, Pic } from "@/components/ui";
 import Link from "next/link";
 import { StudioVisit } from "./visit";
 import { studioFaqs } from "../content/facts";
-import { img, MEDIA } from "../content/site";
+import { BUSINESS, img, MEDIA, STATS } from "../content/site";
 import { HomesStat, CraftStats, CitiesMap, Journey, FinalCta } from "./parts";
 import { StudioTestimonials } from "./testimonials";
 
@@ -12,7 +12,7 @@ const principles = [
   { t: "Made to measure", d: "No catalogue sizes. Every module is drawn for your wall, your ceiling and your appliances." },
   { t: "Honest pricing", d: "An itemised quote you sign off before production, with no surprise add-ons at handover." },
   { t: "Made in our contracted factories", d: "Every module is cut, edge-banded and assembled in our contracted factories in Pune and Mumbai, on German machinery, for a precise, lasting finish." },
-  { t: "Here after handover", d: "A 15-year hardware warranty and a team that picks up the phone when you call." },
+  { t: "Here after handover", d: `A ${STATS.warrantyYears}-year hardware warranty and a team that picks up the phone when you call.` },
 ];
 
 const brands = [
@@ -48,7 +48,7 @@ export function StudioView() {
           </h1>
           <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
             <BlurIn delay={1.45}>
-              <p className="max-w-2xl text-base text-ivory/80 md:text-lg">THE FURN is a modular furniture provider in Pal Gam, Surat. We design modular kitchens, wardrobes and furniture for the whole home, and manage execution from design to handover. Modules are made in our contracted factories in Pune and Mumbai, on German machinery, and installed by our own team. Experience since 2004. THE FURN PROJECTS LLP established 2021.</p>
+              <p className="max-w-2xl text-base text-ivory/80 md:text-lg">{`${BUSINESS.name} is a modular furniture provider in Pal Gam, Surat. We design modular kitchens, wardrobes and furniture for the whole home, and manage execution from design to handover. Modules are made in our contracted factories in Pune and Mumbai, on German machinery, and installed by our own team. Experience since ${BUSINESS.experienceSince}. ${BUSINESS.legalName} established ${BUSINESS.founded}.`}</p>
             </BlurIn>
             <BlurIn delay={1.6}>
               <Button href="/works" variant="ivory" arrow>View our work</Button>
@@ -64,11 +64,11 @@ export function StudioView() {
             
             <Label>Who we are</Label>
             <Reveal><p className="text-ink/65">Based in</p><p className="font-semibold">Surat, India</p></Reveal>
-            <Reveal delay={0.1}><p className="text-ink/65">Experience since</p><p className="font-semibold">2004 · THE FURN PROJECTS LLP established 2021</p></Reveal>
+            <Reveal delay={0.1}><p className="text-ink/65">Experience since</p><p className="font-semibold">{`${BUSINESS.experienceSince} · ${BUSINESS.legalName} established ${BUSINESS.founded}`}</p></Reveal>
           </div>
           <div>
             <ScrollWords className="text-3xl leading-tight font-semibold tracking-tight md:text-5xl"
-              text="We believe a home should be felt, not just seen. With over 20 years of experience, we've helped families create kitchens they love cooking in, wardrobes that hold everything, and rooms that balance beauty with real life. Every module is drawn for your walls, your ceiling and your routine." />
+              text={`We believe a home should be felt, not just seen. With over ${STATS.years} years of experience, we've helped families create kitchens they love cooking in, wardrobes that hold everything, and rooms that balance beauty with real life. Every module is drawn for your walls, your ceiling and your routine.`} />
             <Reveal><Link href="/works" className="group mt-8 inline-flex min-h-11 items-center gap-2 font-semibold"><RollText>See all projects</RollText><span className="transition-transform duration-500 group-hover:translate-x-1">→</span></Link></Reveal>
           </div>
         </div>

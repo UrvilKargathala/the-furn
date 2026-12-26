@@ -2,11 +2,13 @@ import { HoverCursor } from "@/components/motion";
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import "./globals.css";
-import { BUSINESS, SITE_URL } from "./content/site";
+import { BUSINESS, CONTACT, SITE_URL } from "./content/site";
 import { JsonLd, businessLd, organizationLd, websiteLd } from "./seo";
 import { Analytics } from "./analytics";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-body" });
+
+const DESCRIPTION = `Modular kitchens, wardrobes and furniture in Surat. Design and execution, experience since ${BUSINESS.experienceSince}. Visit our studio to see more. ${CONTACT.phone.label}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
     default: "THE FURN | Modular Kitchens, Wardrobes & Furniture in Surat",
     template: "%s | THE FURN",
   },
-  description: "Modular kitchens, wardrobes and furniture in Surat. Design and execution, experience since 2004. Visit our studio to see more. +91 99256 18895",
+  description: DESCRIPTION,
   applicationName: BUSINESS.name,
   keywords: ["modular kitchen Surat", "wardrobe Surat", "modular furniture Surat", "TV unit design", "custom furniture Gujarat", "home interiors Surat"],
   authors: [{ name: BUSINESS.name, url: SITE_URL }],
@@ -28,7 +30,7 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: "/",
     title: "THE FURN | Modular Kitchens, Wardrobes & Furniture in Surat",
-    description: "Modular kitchens, wardrobes and furniture in Surat. Design and execution, experience since 2004. Visit our studio to see more. +91 99256 18895",
+    description: DESCRIPTION,
   },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-video-preview": -1, "max-snippet": -1 } },
