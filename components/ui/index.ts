@@ -8,3 +8,4 @@ export { Heading } from "./heading";
 export { Pic } from "./pic";
 export { PageLoading } from "./page-loading";
 export { phoneIcon } from "./icons";
+export { useModalFocus } from "./use-modal-focus";

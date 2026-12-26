@@ -23,6 +23,23 @@ export function lockSmoothScroll() {
   };
 }
 
+// Programmatically scroll to a vertical document offset, coordinating with Lenis when active
+// and respecting prefers-reduced-motion with instant scrolling.
+export function scrollToY(top: number) {
+  if (typeof window === "undefined") return;
+  const target = Math.max(0, Math.round(top));
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (activeLenis) {
+    activeLenis.scrollTo(target, {
+      immediate: reducedMotion,
+      duration: reducedMotion ? 0 : 0.35,
+      force: true,
+    });
+    return;
+  }
+  window.scrollTo({ top: target, behavior: reducedMotion ? "instant" : "smooth" });
+}
+
 export function SmoothScroll() {
   useEffect(() => {
     if (!backForward && !location.hash) window.scrollTo(0, 0);

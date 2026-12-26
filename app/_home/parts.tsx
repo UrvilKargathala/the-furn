@@ -1,9 +1,9 @@
 "use client";
-import { SplitText, motion, useTransform, ease, MotionPic, useSmoothScroll, phoneSkip } from "@/components/motion";
+import { SplitText, motion, useTransform, ease, MotionPic, useSmoothScroll, scrollToY, phoneSkip } from "@/components/motion";
 import { Loader } from "./loader";
 import { Nav } from "@/components/sections";
 import { Button, ArrowIcon, Pic } from "@/components/ui";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react";
 import { preload } from "react-dom";
 import { AnimatePresence, useInView, useMotionValueEvent, type MotionValue } from "motion/react";
 import Link from "next/link";
@@ -86,9 +86,23 @@ function ServicesPinned() {
   const rowX = useTransform(p, [...ROW], ["0vw", `-${(n - 1) * (CARD_VW + GAP_VW)}vw`]);
   const bar = useTransform(p, [...ROW], [1 / n, 1]);
 
+  // Keyboard focus only: scrolling on a mouse press would slide the card away before the click lands
+  const focusCard = useCallback((k: number, target: Element) => {
+    const el = ref.current;
+    if (!el || !target.matches(":focus-visible")) return;
+    const progress = n > 1 ? ROW[0] + (k / (n - 1)) * (ROW[1] - ROW[0]) : ROW[0];
+    const sectionTop = el.getBoundingClientRect().top + window.scrollY;
+    const scrollable = Math.max(0, el.offsetHeight - window.innerHeight);
+    const targetY = sectionTop + progress * scrollable;
+    setActive(k);
+    if (Math.abs(window.scrollY - targetY) > 1) {
+      scrollToY(targetY);
+    }
+  }, [n]);
+
   return (
     <div ref={ref} className="relative hidden md:block" style={{ height: `${120 + n * 50}svh` }}>
-      <div className="sticky top-0 h-svh overflow-hidden">
+      <div className="sticky top-0 h-svh overflow-clip">
         {/* Headline: centred at first, then glides up to make room for the cards */}
         <motion.div style={{ y: headY, scale: headScale }} className="absolute inset-x-0 top-1/2 -translate-y-1/2 px-12">
           <ServicesHeadline />
@@ -98,7 +112,9 @@ function ServicesPinned() {
         <motion.div style={{ y: rowY }} className="absolute inset-x-0 bottom-[9svh]">
           <motion.div style={{ x: rowX, paddingLeft: `${(100 - CARD_VW) / 2}vw`, gap: `${GAP_VW}vw` }} className="flex h-[52svh]">
             {services.map((s, k) => (
-              <div key={s.slug} className="h-full shrink-0" style={{ width: `${CARD_VW}vw` }}><ServiceCard x={s} k={k} on={k === active} /></div>
+              <div key={s.slug} className="h-full shrink-0" style={{ width: `${CARD_VW}vw` }}>
+                <ServiceCard x={s} k={k} on={k === active} onFocus={(e) => focusCard(k, e.currentTarget)} />
+              </div>
             ))}
           </motion.div>
           <div className="mx-auto mt-5 flex w-[min(24rem,60vw)] items-center gap-4 text-sm font-semibold">
@@ -127,9 +143,9 @@ function ServicesPhone() {
 }
 
 // A single service card. `on` = in focus: full height and real colours; otherwise tinted and slightly shorter.
-function ServiceCard({ x, k, on }: { x: (typeof services)[number]; k: number; on: boolean }) {
+function ServiceCard({ x, k, on, onFocus }: { x: (typeof services)[number]; k: number; on: boolean; onFocus?: (e: FocusEvent<HTMLAnchorElement>) => void }) {
   return (
-    <Link href={`/services/${x.slug}`} tabIndex={on ? 0 : -1}
+    <Link href={`/services/${x.slug}`} onFocus={onFocus}
       style={{ clipPath: on ? "inset(0% 0 0% 0)" : "inset(7% 0 7% 0)" }}
       className="group relative flex h-full w-full flex-col justify-between overflow-hidden bg-ink p-6 text-ivory transition-[clip-path] duration-700 ease-[cubic-bezier(.22,1,.36,1)] md:p-9">
       <Pic src={img(x.i, 1400)} alt={x.t} sizes="(min-width: 768px) 38vw, 80vw"
@@ -155,20 +171,35 @@ function ServiceCard({ x, k, on }: { x: (typeof services)[number]; k: number; on
 export function FeaturedProjects() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useSmoothScroll({ target: ref, offset: ["start start", "end end"] });
+  // Keyboard focus only, as in ServicesPinned
+  const focusCard = useCallback((i: number, target: Element) => {
+    const container = ref.current;
+    if (!container || !target.matches(":focus-visible")) return;
+    let offset = 0;
+    for (let j = 0; j < i && j < container.children.length; j++) {
+      offset += (container.children[j] as HTMLElement).offsetHeight;
+    }
+    const containerTop = container.getBoundingClientRect().top + window.scrollY;
+    const headerClearance = 96; // matches the 6rem scroll-margin-top on links
+    const targetY = Math.max(0, containerTop + offset - headerClearance);
+    if (Math.abs(window.scrollY - targetY) > 2) {
+      scrollToY(targetY);
+    }
+  }, []);
   return (
     <div ref={ref} className="mt-16">
-      {projects.map((p, i) => <StackCard key={p.n} p={p} i={i} progress={scrollYProgress} />)}
+      {projects.map((p, i) => <StackCard key={p.n} p={p} i={i} progress={scrollYProgress} onFocus={(e) => focusCard(i, e.currentTarget)} />)}
     </div>
   );
 }
 
-export function StackCard({ p, i, progress }: { p: (typeof projects)[number]; i: number; progress: MotionValue<number> }) {
+export function StackCard({ p, i, progress, onFocus }: { p: (typeof projects)[number]; i: number; progress: MotionValue<number>; onFocus?: (e: FocusEvent<HTMLAnchorElement>) => void }) {
   const n = projects.length;
   const scale = useTransform(progress, [i / n, 1], [1, 1 - (n - 1 - i) * 0.05]);
   const dim = useTransform(progress, [i / n, 1], [0, (n - 1 - i) * 0.15]);
   return (
     <div className="sticky top-0 flex h-[85svh] items-center md:h-svh">
-      <motion.a href={`/works/${p.slug}`} data-cursor="View" style={{ scale }} className="group relative block h-full w-full origin-top overflow-hidden bg-ink text-ivory">
+      <motion.a href={`/works/${p.slug}`} data-cursor="View" onFocus={onFocus} style={{ scale }} className="group relative block h-full w-full origin-top overflow-hidden bg-ink text-ivory">
         <Pic src={p.i} alt={p.n} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105" />
         {/* Dark scrims behind the text (left column and bottom stats) so it stays readable on any photo */}
         <div className="absolute inset-0 bg-linear-to-b from-ink/75 via-ink/20 to-ink/80" />
