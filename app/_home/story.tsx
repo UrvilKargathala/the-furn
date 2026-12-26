@@ -16,9 +16,9 @@ export function OurStory() {
   return (
     <section id="about" className="pt-24 md:pt-32">
       <div className="px-5 md:px-12">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 md:flex-nowrap md:gap-x-0">
           <div className="shrink-0 whitespace-nowrap"><Label>Our story</Label></div>
-          <span className="text-right font-mono text-xs tracking-[0.2em] text-ink/65 uppercase">Experience since 2004 · THE FURN PROJECTS est. 2021</span>
+          <span className="font-mono text-xs md:text-right tracking-[0.2em] text-ink/65 uppercase">Experience since 2004 · THE FURN PROJECTS est. 2021</span>
         </div>
         <div className="mt-8"><PageHero as="h2" large lines={["Furniture that", "fits your life."]} /></div>
         <div className="mt-16 md:mt-24 md:ml-[30%]">
