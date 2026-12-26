@@ -4,7 +4,7 @@ import { Button, Label, Heading, Pic } from "@/components/ui";
 import Link from "next/link";
 import { StudioVisit } from "./visit";
 import { studioFaqs } from "../content/facts";
-import { BUSINESS, img, MEDIA, STATS } from "../content/site";
+import { BUSINESS, img, MEDIA, STATS, formatCredentials, formatWarranty } from "../content/site";
 import { HomesStat, CraftStats, CitiesMap, Journey, FinalCta } from "./parts";
 import { StudioTestimonials } from "./testimonials";
 
@@ -12,7 +12,7 @@ const principles = [
   { t: "Made to measure", d: "No catalogue sizes. Every module is drawn for your wall, your ceiling and your appliances." },
   { t: "Honest pricing", d: "An itemised quote you sign off before production, with no surprise add-ons at handover." },
   { t: "Made in our contracted factories", d: "Every module is cut, edge-banded and assembled in our contracted factories in Pune and Mumbai, on German machinery, for a precise, lasting finish." },
-  { t: "Here after handover", d: `A ${STATS.warrantyYears}-year hardware warranty and a team that picks up the phone when you call.` },
+  { t: "Here after handover", d: `A ${formatWarranty()} hardware warranty and a team that picks up the phone when you call.` },
 ];
 
 const brands = [
@@ -48,7 +48,7 @@ export function StudioView() {
           </h1>
           <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
             <BlurIn delay={1.45}>
-              <p className="max-w-2xl text-base text-ivory/80 md:text-lg">{`${BUSINESS.name} is a modular furniture provider in Pal Gam, Surat. We design modular kitchens, wardrobes and furniture for the whole home, and manage execution from design to handover. Modules are made in our contracted factories in Pune and Mumbai, on German machinery, and installed by our own team. Experience since ${BUSINESS.experienceSince}. ${BUSINESS.legalName} established ${BUSINESS.founded}.`}</p>
+              <p className="max-w-2xl text-base text-ivory/80 md:text-lg">{`${BUSINESS.name} is a modular furniture provider in Pal Gam, Surat. We design modular kitchens, wardrobes and furniture for the whole home, and manage execution from design to handover. Modules are made in our contracted factories in Pune and Mumbai, on German machinery, and installed by our own team. ${formatCredentials()}`}</p>
             </BlurIn>
             <BlurIn delay={1.6}>
               <Button href="/works" variant="ivory" arrow>View our work</Button>
@@ -64,7 +64,7 @@ export function StudioView() {
             
             <Label>Who we are</Label>
             <Reveal><p className="text-ink/65">Based in</p><p className="font-semibold">Surat, India</p></Reveal>
-            <Reveal delay={0.1}><p className="text-ink/65">Experience since</p><p className="font-semibold">{`${BUSINESS.experienceSince} · ${BUSINESS.legalName} established ${BUSINESS.founded}`}</p></Reveal>
+            <Reveal delay={0.1}><p className="text-ink/65">Experience since</p><p className="font-semibold">{formatCredentials("compact")}</p></Reveal>
           </div>
           <div>
             <ScrollWords className="text-3xl leading-tight font-semibold tracking-tight md:text-5xl"

@@ -8,7 +8,7 @@ export const img = (id: string, w = 1600) => id.startsWith("/") ? id : `https://
 
 export const SITE_URL = "https://www.thefurn.co";
 
-const SOCIAL_LINKS = {
+export const SOCIAL_LINKS = {
   instagram: "https://www.instagram.com/thefurn.co/",
   pinterest: "https://in.pinterest.com/thefurnprojects/",
   linkedin: "https://www.linkedin.com/company/the-furn-projects/",
@@ -64,6 +64,72 @@ export const STATS = {
   cities: ["Surat", "Mumbai", "Navi Mumbai", "Ahmedabad", "Hyderabad", "Pune"],
   warrantyYears: 15,
 };
+
+export interface FormatCityListOptions {
+  exclude?: string;
+  conjunction?: string | null;
+}
+
+export function formatCityList(options: FormatCityListOptions = {}): string {
+  const { exclude, conjunction = "and" } = options;
+  const list = exclude ? STATS.cities.filter((c) => c !== exclude) : [...STATS.cities];
+  if (list.length <= 1 || !conjunction) return list.join(", ");
+  return `${list.slice(0, -1).join(", ")} ${conjunction} ${list.at(-1)}`;
+}
+
+export type WarrantyFormat = "long" | "short";
+
+export function formatWarranty(style: WarrantyFormat = "long"): string {
+  return style === "short" ? `${STATS.warrantyYears} yr` : `${STATS.warrantyYears}-year`;
+}
+
+export interface FormatStudioHoursOptions {
+  walkIns?: "prefix" | "suffix" | "sentence" | false;
+  closed?: "full" | "compact" | "sentence" | false;
+}
+
+export function formatStudioHours(options: FormatStudioHoursOptions = {}): string {
+  const { walkIns = false, closed = "full" } = options;
+  const parts: string[] = [];
+
+  if (walkIns === "prefix") {
+    parts.push(`${CONTACT.walkIns}, ${CONTACT.hours}.`);
+  } else if (walkIns === "sentence") {
+    parts.push(`Walk-ins are welcome ${CONTACT.hours}.`);
+  } else {
+    parts.push(`${CONTACT.hours}.`);
+  }
+
+  if (closed === "full") {
+    parts.push(`${CONTACT.closed}.`);
+  } else if (closed === "compact") {
+    parts.push(`${CONTACT.closed.replace(/\bon\s+/i, "")}.`);
+  } else if (closed === "sentence") {
+    parts.push(`The studio is ${CONTACT.closed.charAt(0).toLowerCase()}${CONTACT.closed.slice(1)}.`);
+  }
+
+  if (walkIns === "suffix") {
+    parts.push(`${CONTACT.walkIns}.`);
+  }
+
+  return parts.join(" ");
+}
+
+export type CredentialsFormat = "sentence" | "compact" | "clause" | "short";
+
+export function formatCredentials(style: CredentialsFormat = "sentence"): string {
+  switch (style) {
+    case "compact":
+      return `${BUSINESS.experienceSince} · ${BUSINESS.legalName} established ${BUSINESS.founded}`;
+    case "clause":
+      return `Experience since ${BUSINESS.experienceSince}; ${BUSINESS.legalName} was established in ${BUSINESS.founded}.`;
+    case "short":
+      return `Since ${BUSINESS.experienceSince}. ${BUSINESS.legalName} established ${BUSINESS.founded}.`;
+    case "sentence":
+    default:
+      return `Experience since ${BUSINESS.experienceSince}. ${BUSINESS.legalName} established ${BUSINESS.founded}.`;
+  }
+}
 
 export const links = [["Home", "/"], ["Services", "/services"], ["Works", "/works"], ["Studio", "/studio"], ["Process", "/process"], ["Blog", "/blog"], ["Contact us", "/contact"]];
 

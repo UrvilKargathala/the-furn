@@ -1,7 +1,7 @@
 import { SmoothScroll, Reveal, HeroGrow, BlurIn } from "@/components/motion";
 import { Nav, Footer, PageHero } from "@/components/sections";
 import { Pic } from "@/components/ui";
-import { BUSINESS, CONTACT, STATS } from "../content/site";
+import { BUSINESS, CONTACT, STATS, formatCityList, formatStudioHours, formatWarranty } from "../content/site";
 import { Form, JumpTo } from "./form";
 
 
@@ -11,13 +11,13 @@ const info: [string, string, string?][] = [
   ["Email", CONTACT.email, `mailto:${CONTACT.email}`],
   ["Studio", CONTACT.address, CONTACT.maps],
   ["Instagram", CONTACT.instagram.label, CONTACT.instagram.href],
-  ["Hours", `${CONTACT.hours}. ${CONTACT.closed}. ${CONTACT.walkIns}.`],
+  ["Hours", formatStudioHours({ walkIns: "suffix" })],
 ];
 
 // Reassurance right above the form: three quick facts as a stat strip (big figure, label, one line)
 const trust: { n: string; u: string; t: string; d: string }[] = [
-  { n: String(STATS.warrantyYears), u: " yr", t: "Hardware warranty", d: `${STATS.warrantyYears} yr hardware warranty, with care guidance at handover.` },
-  { n: String(STATS.cities.length), u: " cities", t: "Where we work", d: `${STATS.cities.slice(0, -1).join(", ")} and ${STATS.cities.at(-1)}.` },
+  { n: String(STATS.warrantyYears), u: " yr", t: "Hardware warranty", d: `${formatWarranty("short")} hardware warranty, with care guidance at handover.` },
+  { n: String(STATS.cities.length), u: " cities", t: "Where we work", d: `${formatCityList()}.` },
 ];
 
 function Trust() {
@@ -54,7 +54,7 @@ export function ContactView() {
           
           <BlurIn delay={0.9}><PageHero label="Contact us" lines={["Visit our studio", "in Surat."]} dark delay={1} /></BlurIn>
           <JumpTo target="enquiry" className="mt-6 inline-flex items-center gap-2 self-start rounded-full bg-brass px-5 py-2.5 text-sm font-semibold text-ink md:hidden">Fill the form <span aria-hidden>↓</span></JumpTo>
-          <BlurIn delay={1.3}><p className="mt-5 max-w-md text-lg text-ivory/80">{`${CONTACT.walkIns}, ${CONTACT.hours}. Closed Sundays.`}</p></BlurIn>
+          <BlurIn delay={1.3}><p className="mt-5 max-w-md text-lg text-ivory/80">{formatStudioHours({ walkIns: "prefix", closed: "compact" })}</p></BlurIn>
         </div>
       </section>
 
