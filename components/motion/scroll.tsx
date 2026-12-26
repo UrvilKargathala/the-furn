@@ -10,6 +10,9 @@ if (typeof window !== "undefined") window.addEventListener("popstate", () => { b
 export function SmoothScroll() {
   useEffect(() => {
     if (!backForward && !location.hash) window.scrollTo(0, 0);
+    // Pages with a slug arrive hidden behind their loading state, so the browser can look for the #section
+    // before it is visible and give up. Finish the jump, unless the visitor has already scrolled.
+    else if (!backForward && window.scrollY === 0) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     backForward = false;
     // Respect "reduce motion": keep the browser's native scrolling
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
