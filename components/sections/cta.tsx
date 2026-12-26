@@ -5,7 +5,7 @@ import { CONTACT } from "@/app/content/site";
 export function Cta() {
   return (
     <section id="contact">
-      <div data-surface="ink" className="relative overflow-hidden bg-ink px-6 py-24 text-center text-ivory md:py-36">
+      <div className="relative overflow-hidden bg-ink px-6 py-24 text-center text-ivory md:py-36">
         <ParallaxImg src="/works/casa-rivera/05.jpg" alt="" className="absolute inset-0 opacity-40" />
         <div className="relative">
           

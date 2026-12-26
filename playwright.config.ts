@@ -17,33 +17,32 @@ function resolveChromiumExecutable(): string | undefined {
 }
 
 const executablePath = resolveChromiumExecutable();
+const launchOptions = executablePath ? { executablePath } : undefined;
+// Its own port, so the check never runs against a dev server that is already open on 3800
+const URL = "http://127.0.0.1:3810";
 
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: 1,
+  workers: 2,
   timeout: 60_000,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: {
-    baseURL: "http://127.0.0.1:3800",
-    viewport: { width: 1440, height: 900 },
+    baseURL: URL,
+    browserName: "chromium",
+    launchOptions,
     reducedMotion: "reduce",
   },
   projects: [
-    {
-      name: "chromium",
-      use: {
-        browserName: "chromium",
-        launchOptions: executablePath ? { executablePath } : undefined,
-      },
-    },
+    { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
+    { name: "phone", use: { viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true } },
   ],
   webServer: {
-    command: "pnpm start",
-    url: "http://127.0.0.1:3800",
-    reuseExistingServer: !process.env.CI,
+    command: "pnpm exec next start -p 3810",
+    url: URL,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });

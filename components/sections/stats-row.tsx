@@ -13,7 +13,7 @@ export function StatsRow({ stats }: { stats: Stat[] }) {
           className={`border-ink/15 ${i > 1 ? "border-t md:border-t-0" : ""} ${i % 2 ? "border-l" : i ? "md:border-l" : ""}`}>
           <Link href={href} className="group relative block px-3 py-8 text-center transition-colors duration-500 hover:bg-sand/60 md:py-12">
             <p className="text-5xl font-semibold tracking-tight transition-transform duration-500 group-hover:-translate-y-1 md:text-7xl">
-              <Counter to={n} /><span className="text-[var(--fg-accent)]">{s}</span>
+              <Counter to={n} /><span className="text-brass-deep">{s}</span>
             </p>
             <p className="mx-auto mt-3 max-w-[18ch] text-sm text-ink/70 md:text-base">{t}</p>
             <span aria-hidden className="absolute top-4 right-4 text-ink opacity-0 transition-all duration-500 group-hover:rotate-45 group-hover:opacity-100"><ArrowIcon /></span>

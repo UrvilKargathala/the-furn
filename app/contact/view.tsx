@@ -27,7 +27,7 @@ function Trust() {
         {trust.map((x, k) => (
           <li key={x.t} className={`group py-5 sm:py-7 ${k ? "border-l border-ink/15 pl-4 sm:pl-7" : "pr-4 sm:pr-7"} ${k === 1 ? "pr-4 sm:pr-7" : ""}`}>
             <p className="text-[2rem] leading-none font-semibold tracking-tight sm:text-5xl">
-              {x.n}<span className="text-[0.6em] text-[var(--fg-accent)] sm:text-[1em]">{x.u}</span>
+              {x.n}<span className="text-[0.6em] text-brass-deep sm:text-[1em]">{x.u}</span>
             </p>
             <p className="mt-3 text-[10px] font-semibold tracking-[0.2em] text-ink/65 uppercase sm:text-xs">{x.t}</p>
             <p className="mt-2 hidden max-w-[16rem] text-sm leading-relaxed text-ink/65 sm:block">{x.d}</p>
@@ -45,7 +45,7 @@ export function ContactView() {
       <Nav light />
 
       {/* Photo first: one of our own projects behind the heading */}
-      <section data-surface="ink" className="relative h-[56svh] overflow-hidden bg-ink text-ivory md:h-[80svh]">
+      <section className="relative h-[56svh] overflow-hidden bg-ink text-ivory md:h-[80svh]">
         <HeroGrow>
           <Pic preload src="/works/avadh-ayuska/02.jpg" alt="Living room by THE FURN, Avadh Ayuska, Surat" className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/25 to-ink/45" />
@@ -67,7 +67,7 @@ export function ContactView() {
               {info.map(([k, v, href]) => (
                 <div key={k} className="flex items-center justify-between gap-6 border-t border-ink/15 py-3">
                   <dt className="text-ink/65">{k}</dt>
-                  <dd className="max-w-[16rem] text-right font-semibold md:max-w-md lg:max-w-[16rem]">{href ? <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="link-inline inline-flex min-h-11 items-center justify-end">{v}</a> : v}</dd>
+                  <dd className="max-w-[16rem] text-right font-semibold md:max-w-md lg:max-w-[16rem]">{href ? <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="inline-flex min-h-11 items-center justify-end underline decoration-ink/50 underline-offset-4 hover:decoration-ink">{v}</a> : v}</dd>
                 </div>
               ))}
             </dl>

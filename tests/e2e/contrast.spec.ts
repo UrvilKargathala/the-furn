@@ -32,7 +32,8 @@ async function settlePage(page: Page) {
     }
     window.scrollTo(0, 0);
   });
-  await page.waitForTimeout(400);
+  // Longer than the 500ms colour transitions on steps and option cards
+  await page.waitForTimeout(800);
 }
 
 /**
@@ -155,67 +156,11 @@ async function measureBorderContrast(
   );
 }
 
-test.describe("Surface-scoped contrast and WCAG 2.2 AA compliance", () => {
-  test("surface custom properties resolve to verified WCAG 2.2 AA contrast ratios", async ({ page }) => {
-    await page.goto("/");
-    const results = await page.evaluate(() => {
-      const surfaces: Record<string, [number, number, number]> = {
-        ivory: [243, 241, 237],
-        sand: [231, 225, 216],
-        ink: [27, 25, 21],
-        brass: [199, 132, 63],
-      };
-
-      function parseRgb(color: string): [number, number, number, number] {
-        const m = color.match(
-          /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)/i,
-        );
-        if (!m) throw new Error(`Unable to parse color: ${color}`);
-        return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] !== undefined ? Number(m[4]) : 1];
-      }
-
-      function ratio(fgStr: string, bg: [number, number, number]): number {
-        const [r, g, b, a] = parseRgb(fgStr);
-        const blended: [number, number, number] = [
-          r * a + bg[0] * (1 - a),
-          g * a + bg[1] * (1 - a),
-          b * a + bg[2] * (1 - a),
-        ];
-        const lum = (rgb: [number, number, number]) => {
-          const lin = (c: number) => {
-            const s = c / 255;
-            return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-          };
-          return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
-        };
-        const l1 = lum(blended);
-        const l2 = lum(bg);
-        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-      }
-
-      const out: Record<string, Record<string, number>> = {};
-      for (const [name, bg] of Object.entries(surfaces)) {
-        const probe = document.createElement("div");
-        probe.setAttribute("data-surface", name);
-        document.body.appendChild(probe);
-        const tokens = ["--fg-primary", "--fg-muted", "--fg-accent", "--border-control"] as const;
-        out[name] = {};
-        for (const token of tokens) {
-          probe.style.color = `var(${token})`;
-          const resolved = getComputedStyle(probe).color;
-          out[name][token] = Number(ratio(resolved, bg).toFixed(2));
-        }
-        probe.remove();
-      }
-      return out;
-    });
-
-    for (const [surface, tokens] of Object.entries(results)) {
-      expect(tokens["--fg-primary"], `${surface} --fg-primary`).toBeGreaterThanOrEqual(4.5);
-      expect(tokens["--fg-muted"], `${surface} --fg-muted`).toBeGreaterThanOrEqual(4.5);
-      expect(tokens["--fg-accent"], `${surface} --fg-accent`).toBeGreaterThanOrEqual(4.5);
-      expect(tokens["--border-control"], `${surface} --border-control`).toBeGreaterThanOrEqual(3.0);
-    }
+test.describe("Readable text and visible controls (WCAG 2.2 AA)", () => {
+  // Nothing outside this computer: no Analytics visits, no videos or map, and no enquiry can ever be sent
+  test.beforeEach(async ({ page }) => {
+    await page.route((url) => url.hostname !== "127.0.0.1", (route) => route.abort());
+    await page.route("**/api/contact", (route) => route.abort());
   });
 
   for (const route of CORE_ROUTES) {
@@ -296,7 +241,8 @@ test.describe("Surface-scoped contrast and WCAG 2.2 AA compliance", () => {
     await page.goto("/services/modular-kitchens");
     await settlePage(page);
 
-    const dimmedOptions = await page.locator("[data-surface='sand'] [class*='opacity-30'], [data-surface='sand'] [class*='opacity-40']").count();
+    expect(await page.locator("[class*='min-h-[42vh]']").count(), "Expected option cards").toBeGreaterThan(0);
+    const dimmedOptions = await page.locator("[class*='min-h-[42vh]'][class*='opacity-']").count();
     expect(dimmedOptions).toBe(0);
   });
 
@@ -314,14 +260,12 @@ test.describe("Surface-scoped contrast and WCAG 2.2 AA compliance", () => {
           return {
             text: (el.textContent ?? "").trim(),
             textDecorationLine: style.textDecorationLine,
-            hasLinkInline: el.classList.contains("link-inline"),
           };
         });
       }, selector);
 
       expect(links.length, `Expected <dl> links on ${route}`).toBeGreaterThan(0);
       for (const link of links) {
-        expect(link.hasLinkInline, `${route} link "${link.text}" should have .link-inline`).toBe(true);
         expect(
           link.textDecorationLine,
           `${route} link "${link.text}" should render underline by default`,

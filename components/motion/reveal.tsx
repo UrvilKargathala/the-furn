@@ -4,10 +4,10 @@ import { ease } from "./ease";
 import { phoneSkip } from "./phone";
 
 // Fade + rise when scrolled into view
-export function Reveal({ children, delay = 0, className = "", "data-surface": surface }: { children: React.ReactNode; delay?: number; className?: string; "data-surface"?: "ivory" | "sand" | "ink" | "brass" }) {
+export function Reveal({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
   const reduced = useReducedMotion();
   return (
-    <motion.div data-surface={surface} className={className} initial={reduced ? false : { opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }}
+    <motion.div className={className} initial={reduced ? false : { opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-10% 0px" }} transition={reduced ? { duration: 0 } : { duration: 1, ease, delay }}>
       {children}
     </motion.div>

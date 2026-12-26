@@ -73,8 +73,8 @@ export function Testimonials() {
 
           <div className="flex items-center gap-6">
             <div className="flex gap-3">
-              <button onClick={() => go(-1)} aria-label="Previous story" className="grid h-14 w-14 place-items-center rounded-full border border-[var(--border-control)] text-xl transition-colors hover:bg-ink hover:text-ivory">←</button>
-              <button onClick={() => go(1)} aria-label="Next story" className="grid h-14 w-14 place-items-center rounded-full border border-[var(--border-control)] text-xl transition-colors hover:bg-ink hover:text-ivory">→</button>
+              <button onClick={() => go(-1)} aria-label="Previous story" className="grid h-14 w-14 place-items-center rounded-full border border-border-control text-xl transition-colors hover:bg-ink hover:text-ivory">←</button>
+              <button onClick={() => go(1)} aria-label="Next story" className="grid h-14 w-14 place-items-center rounded-full border border-border-control text-xl transition-colors hover:bg-ink hover:text-ivory">→</button>
             </div>
             <span className="font-mono text-sm tracking-[0.2em] text-ink/65">{String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
             <div className="h-px flex-1 bg-ink/15">

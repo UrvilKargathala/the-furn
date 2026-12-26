@@ -55,7 +55,7 @@ function ServicesHeadline({ compact = false }: { compact?: boolean }) {
       <p className="text-[11px] font-semibold tracking-[0.25em] text-ink/65 uppercase">Our services</p>
       <h2 className={`mt-6 leading-[1.08] font-medium tracking-tight ${compact ? "text-[8.2vw]" : "text-[4.4vw]"}`}>
         <span className="block">We design every piece</span>
-        <span className="block text-[var(--fg-accent)]">to fit your home.</span>
+        <span className="block text-brass-deep">to fit your home.</span>
       </h2>
       <p className="mx-auto mt-4 max-w-md text-ink/70">Six ways we work, each one designed and executed to your exact measurements.</p>
     </div>
@@ -120,7 +120,7 @@ function ServicesPinned() {
           <div className="mx-auto mt-5 flex w-[min(24rem,60vw)] items-center gap-4 text-sm font-semibold">
             <span className="w-6 text-ink">0{active + 1}</span>
             <span className="h-px flex-1 bg-ink/15"><motion.span style={{ scaleX: bar }} className="block h-full origin-left bg-brass" /></span>
-            <span className="w-6 text-right text-[var(--fg-muted)]">0{n}</span>
+            <span className="w-6 text-right text-ink-muted">0{n}</span>
           </div>
         </motion.div>
       </div>
@@ -271,9 +271,9 @@ export function Step({ st, i, active, onActive }: { st: (typeof steps)[number]; 
   useEffect(() => { if (inView) onActive(); }, [inView, onActive]);
   return (
     <div ref={ref} className="border-t border-ink/15 py-10 md:flex md:min-h-[60vh] md:flex-col md:justify-center">
-      <p className="flex items-center gap-3 text-sm font-semibold text-[var(--fg-muted)]">Step <span className="h-px w-6 bg-brass" /> 0{i + 1}/0{steps.length}</p>
-      <h3 className={`mt-4 text-4xl font-semibold tracking-tight transition-colors duration-500 md:text-6xl ${active ? "text-[var(--fg-primary)]" : "md:text-[var(--fg-muted)]"}`}>{st.t}</h3>
-      <p className={`mt-4 max-w-md text-lg transition-colors duration-500 ${active ? "text-ink/75" : "text-[var(--fg-muted)]"}`}>{st.d}</p>
+      <p className="flex items-center gap-3 text-sm font-semibold text-ink-muted">Step <span className="h-px w-6 bg-brass" /> 0{i + 1}/0{steps.length}</p>
+      <h3 className={`mt-4 text-4xl font-semibold tracking-tight transition-colors duration-500 md:text-6xl ${active ? "text-ink" : "md:text-ink-muted"}`}>{st.t}</h3>
+      <p className={`mt-4 max-w-md text-lg transition-colors duration-500 ${active ? "text-ink/75" : "text-ink-muted"}`}>{st.d}</p>
       <div className="mt-6 flex flex-wrap gap-2">
         {st.tags.map((t) => <span key={t} className="rounded-full bg-sand px-4 py-2 text-sm font-medium">{t}</span>)}
       </div>
@@ -316,7 +316,7 @@ export function Hero({ ready }: { ready: boolean }) {
 
   return (
     <section ref={ref} className="h-svh">
-      <div data-surface="ink" className="relative h-full overflow-hidden bg-ink text-ivory">
+      <div className="relative h-full overflow-hidden bg-ink text-ivory">
         {/* The film opens out from a small frame in the centre, then settles from a slight zoom */}
         <motion.div className="absolute inset-0" initial={{ clipPath: "inset(34% 30% 34% 30% round 20px)" }}
           animate={ready ? { clipPath: "inset(0% 0% 0% 0% round 0px)" } : {}} transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1], delay: 0.1, ...phoneSkip }}>

@@ -33,7 +33,7 @@ export function StudioView() {
       <Nav />
 
       {/* Full-screen hero: a film of our own studio behind the same heading and copy */}
-      <section data-surface="ink" className="relative h-svh overflow-hidden bg-ink text-ivory">
+      <section className="relative h-svh overflow-hidden bg-ink text-ivory">
         <HeroGrow>
           <video src={`${MEDIA}/hero/studio.mp4`} poster="/works/studio-furn/cover.webp" autoPlay muted loop playsInline preload="auto"
             className="absolute inset-0 h-full w-full object-cover" />
@@ -89,7 +89,7 @@ export function StudioView() {
             { h: "Our vision", p: "To make furniture designed around each home the normal way to furnish one.", i: "/works/island-axis/cover.webp", alt: "Island kitchen in grey stone with a breakfast counter and built-in ovens by THE FURN, Island Axis, Surat" },
           ].map((c, k) => (
             <Reveal key={c.h} delay={k * 0.15} className="h-full">
-              <article data-surface="sand" className="group flex h-full flex-col overflow-hidden bg-sand">
+              <article className="group flex h-full flex-col overflow-hidden bg-sand">
                 <div className="aspect-[16/10] overflow-hidden">
                   <Pic src={img(c.i, 1400)} alt={c.alt} sizes="(min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105" />
                 </div>
@@ -104,14 +104,14 @@ export function StudioView() {
       </section>
 
       {/* Principles (prismae) */}
-      <section data-surface="ink" className="bg-ink px-5 py-24 text-ivory md:px-12 md:py-32">
+      <section className="bg-ink px-5 py-24 text-ivory md:px-12 md:py-32">
         
         <Label dark>Principles</Label>
         <Heading text="The ideas that shape" accent="every space" dark />
         <div className="mt-16 grid gap-px overflow-hidden bg-ivory/10 sm:grid-cols-2 lg:grid-cols-4">
           {principles.map((p, i) => (
             <Reveal key={p.t} delay={i * 0.1} className="group bg-ink p-8 transition-colors duration-500 hover:bg-walnut md:p-10">
-              <span className="text-sm font-semibold text-[var(--fg-accent)]">0{i + 1}</span>
+              <span className="text-sm font-semibold text-brass">0{i + 1}</span>
               <h3 className="mt-12 text-2xl font-semibold tracking-tight">{p.t}</h3>
               <p className="mt-3 text-ivory/70">{p.d}</p>
             </Reveal>

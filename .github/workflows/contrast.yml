@@ -1,12 +1,15 @@
-name: Contrast & Accessibility CI
+name: Site checks
 
 on:
   pull_request:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  contrast:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,5 +28,5 @@ jobs:
         run: pnpm build
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
-      - name: Run Playwright contrast & axe-core suite
+      - name: Readability check (desktop and phone)
         run: pnpm test:contrast

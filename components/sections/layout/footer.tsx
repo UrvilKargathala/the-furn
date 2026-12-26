@@ -36,7 +36,7 @@ export function Footer() {
   const clipPath = useMotionTemplate`inset(0 ${side}% 0 ${side}% round ${dome}vw ${dome}vw 0 0)`;
   return (
     <footer ref={ref}>
-      <motion.div data-surface="ink" style={{ clipPath }} className="relative overflow-hidden bg-ink px-5 pt-16 pb-6 text-ivory md:px-12 md:pt-20">
+      <motion.div style={{ clipPath }} className="relative overflow-hidden bg-ink px-5 pt-16 pb-6 text-ivory md:px-12 md:pt-20">
         <Pic src="/works/globcon/11.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />
         <div aria-hidden className="absolute inset-0 bg-linear-to-b from-ink via-ink/85 to-ink/35" />
         <div className="relative">
