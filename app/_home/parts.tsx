@@ -270,7 +270,7 @@ export function Step({ st, i, active, onActive }: { st: (typeof steps)[number]; 
   const inView = useInView(ref, { margin: "-45% 0px -45% 0px" });
   useEffect(() => { if (inView) onActive(); }, [inView, onActive]);
   return (
-    <div ref={ref} className={`border-t border-ink/15 py-10 transition-colors duration-500 md:flex md:min-h-[60vh] md:flex-col md:justify-center md:border-l-2 md:pl-6 ${active ? "md:border-l-brass-deep" : "md:border-l-transparent"}`}>
+    <div ref={ref} className="border-t border-ink/15 py-10 md:flex md:min-h-[60vh] md:flex-col md:justify-center">
       <p className="flex items-center gap-3 text-sm font-semibold text-ink-muted">Step <span className="h-px w-6 bg-brass" /> 0{i + 1}/0{steps.length}</p>
       <h3 className={`mt-4 text-4xl font-semibold tracking-tight transition-colors duration-500 md:text-6xl ${active ? "text-ink" : "md:text-ink-muted"}`}>{st.t}</h3>
       <p className={`mt-4 max-w-md text-lg transition-colors duration-500 ${active ? "text-ink/75" : "text-ink-muted"}`}>{st.d}</p>

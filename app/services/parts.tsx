@@ -64,9 +64,9 @@ export function OptionCard({ o, i, active, onActive }: { o: Service["options"][n
   const inView = useInView(ref, { margin: "-45% 0px -45% 0px" });
   useEffect(() => { if (inView) onActive(i); }, [inView, onActive, i]);
   return (
-    <div ref={ref} className={`border-l-2 p-8 transition-all duration-500 md:flex md:min-h-[42vh] md:flex-col md:justify-center md:p-10 ${active ? "border-brass-deep bg-ivory shadow-xl" : "border-transparent"}`}>
+    <div ref={ref} className={`p-8 transition-all duration-500 md:flex md:min-h-[42vh] md:flex-col md:justify-center md:p-10 ${active ? "bg-ivory shadow-xl" : ""}`}>
       <span className="text-sm font-semibold text-brass-deep">0{i + 1}</span>
-      <h3 className="mt-3 text-3xl font-semibold tracking-tight md:text-5xl">{o.t}</h3>
+      <h3 className={`mt-3 text-3xl font-semibold tracking-tight transition-colors duration-500 md:text-5xl ${active ? "text-ink" : "md:text-ink-muted"}`}>{o.t}</h3>
       <p className={`mt-4 max-w-md text-lg transition-colors duration-500 ${active ? "text-ink/75" : "text-ink-muted"}`}>{o.d}</p>
     </div>
   );
