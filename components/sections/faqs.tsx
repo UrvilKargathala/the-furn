@@ -13,7 +13,7 @@ export function Faqs({ name, faqs, links = [], accent }: { name: string; faqs: {
   return (
     <section id="faq" className="px-5 pb-24 md:px-12 md:pb-32">
       <div className="grid gap-12 md:grid-cols-[1fr_1.6fr] md:gap-20">
-        <div className="md:sticky md:top-32 md:self-start">
+        <div className="min-w-0 md:sticky md:top-32 md:self-start">
           <Label>FAQ</Label>
           <Heading text="Questions about" accent={accent ?? name.toLowerCase()} />
           <Reveal><p className="mt-6 max-w-sm text-lg text-ink/70">Still unsure? Message us on WhatsApp, or visit our studio to see more. Walk-ins are welcome.</p></Reveal>
@@ -26,7 +26,7 @@ export function Faqs({ name, faqs, links = [], accent }: { name: string; faqs: {
             </Reveal>
           )}
         </div>
-        <div className="border-t border-ink/15">
+        <div className="min-w-0 border-t border-ink/15">
           {faqs.map((f, i) => (
             <Reveal key={f.q} delay={Math.min(i, 4) * 0.05}>
               <details open={open === i} onMouseEnter={() => setOpen(i)} className="group border-b border-ink/15">

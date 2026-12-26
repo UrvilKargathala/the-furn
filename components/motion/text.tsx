@@ -16,8 +16,8 @@ export function SplitText({ text, className = "", delay = 0, play }: { text: str
     <motion.span className={className} initial={reduced ? false : "hidden"} {...trigger}>
       <span className="sr-only">{text}</span>
       {text.split(" ").map((w, i) => (
-        <span key={i} aria-hidden className="-mb-[0.18em] inline-block overflow-hidden pb-[0.3em] align-bottom">
-          <motion.span className="inline-block" variants={word} custom={i}>{w}&nbsp;</motion.span>
+        <span key={i} aria-hidden className="-mb-[0.18em] inline-block max-w-full overflow-hidden pb-[0.3em] align-bottom [overflow-wrap:anywhere]">
+          <motion.span className="inline-block max-w-full [overflow-wrap:anywhere]" variants={word} custom={i}>{w}&nbsp;</motion.span>
         </span>
       ))}
     </motion.span>

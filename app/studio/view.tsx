@@ -155,7 +155,7 @@ export function StudioView() {
       {/* Journey timeline (lunarch) */}
       <section className="px-5 py-24 md:px-12 md:py-32">
         <div className="grid gap-12 md:grid-cols-[1fr_2fr]">
-          <div className="md:sticky md:top-32 md:self-start">
+          <div className="min-w-0 md:sticky md:top-32 md:self-start">
             
             <Label>Our journey</Label>
             <Heading text="Moments that" accent="shaped us" />
