@@ -1,6 +1,6 @@
 "use client";
 import { Reveal, SplitText, motion, useTransform, ease, MotionPic, useSmoothScroll } from "@/components/motion";
-import { Label, ArrowIcon, Pic } from "@/components/ui";
+import { Label, ArrowIcon, Pic, useModalFocus } from "@/components/ui";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, useInView } from "motion/react";
@@ -99,12 +99,18 @@ export function Film({ src, poster }: { src: string; poster?: string }) {
 // Full-screen photo viewer: arrows or keys to move, Esc or a click outside to close
 export function Lightbox({ images, name, index, onIndex }: { images: string[]; name: string; index: number | null; onIndex: (i: number | null) => void }) {
   const n = images.length;
+  const open = index !== null;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useModalFocus({ open, containerRef: dialogRef, initialFocusRef: closeBtnRef });
+
   useEffect(() => {
     if (index === null) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onIndex(null);
-      if (e.key === "ArrowRight") onIndex((index + 1) % n);
-      if (e.key === "ArrowLeft") onIndex((index - 1 + n) % n);
+      if (e.key === "Escape") { e.preventDefault(); onIndex(null); }
+      if (e.key === "ArrowRight" && n > 1) { e.preventDefault(); onIndex((index + 1) % n); }
+      if (e.key === "ArrowLeft" && n > 1) { e.preventDefault(); onIndex((index - 1 + n) % n); }
     };
     document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", key);
@@ -114,12 +120,15 @@ export function Lightbox({ images, name, index, onIndex }: { images: string[]; n
   return (
     <AnimatePresence>
       {index !== null && (
-        <motion.div role="dialog" aria-modal aria-label={`${name} photo ${index + 1} of ${n}`} data-lenis-prevent data-cursor=""
+        <motion.div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`${name} photo ${index + 1} of ${n}`} data-lenis-prevent data-cursor=""
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease }}
-          onClick={() => onIndex(null)} className="fixed inset-0 z-[90] flex flex-col bg-ink/95 text-ivory backdrop-blur">
+          onClick={() => onIndex(null)} className="fixed inset-0 z-[90] flex flex-col bg-ink/95 text-ivory backdrop-blur outline-none">
+          <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+            {`${name}, photo ${index + 1} of ${n}`}
+          </div>
           <div className="flex items-center justify-between px-5 py-5 text-sm md:px-12">
             <span className="tracking-[0.2em] uppercase">{name} · {String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
-            <button type="button" aria-label="Close" onClick={() => onIndex(null)} className={btn}>✕</button>
+            <button ref={closeBtnRef} type="button" aria-label="Close" onClick={(e) => { e.stopPropagation(); onIndex(null); }} className={btn}>✕</button>
           </div>
           <div className="relative flex min-h-0 flex-1 items-center justify-center px-5 pb-8 md:px-24">
             <AnimatePresence mode="wait">
@@ -149,8 +158,16 @@ export function PhoneGallery({ p, onOpen }: { p: Project; onOpen: (i: number) =>
           const wide = odd && i === 0;
           return (
             <Reveal key={g + i} delay={(i % 2) * 0.06} className={wide ? "col-span-2" : ""}>
-              <Pic src={g} alt={`${p.c} by THE FURN, ${p.n}${p.l ? `, ${p.l}` : ""}, photo ${i + 1}`} width={800} height={1000} sizes={wide ? "100vw" : "50vw"} data-cursor="Expand" onClick={() => onOpen(i)}
-                className={`w-full cursor-zoom-in bg-sand object-cover ${wide ? "aspect-[4/3]" : "aspect-[4/5]"}`} />
+              <button
+                type="button"
+                aria-label={`View ${p.n} photo ${i + 1} of ${p.gallery.length}`}
+                data-cursor="Expand"
+                onClick={() => onOpen(i)}
+                className="block w-full cursor-zoom-in text-left"
+              >
+                <Pic src={g} alt={`${p.c} by THE FURN, ${p.n}${p.l ? `, ${p.l}` : ""}, photo ${i + 1}`} width={800} height={1000} sizes={wide ? "100vw" : "50vw"}
+                  className={`w-full bg-sand object-cover ${wide ? "aspect-[4/3]" : "aspect-[4/5]"}`} />
+              </button>
             </Reveal>
           );
         })}
@@ -174,8 +191,16 @@ export function GalleryGrid({ p, onOpen }: { p: Project; onOpen: (i: number) => 
           const shape = four || (tail && rest === 2) ? "col-span-3 aspect-square" : tail && rest === 1 ? "col-span-6 aspect-[2/1]" : "col-span-2 aspect-[2/3]";
           return (
             <Reveal key={g + i} delay={(i % 3) * 0.08} className={shape}>
-              <Pic src={g} alt={`${p.c} by THE FURN, ${p.n}${p.l ? `, ${p.l}` : ""}, photo ${i + 1}`} width={1200} height={1200} sizes={shape.includes("col-span-2") ? "33vw" : shape.includes("col-span-3") ? "50vw" : "100vw"}
-                data-cursor="Expand" onClick={() => onOpen(i)} className="h-full w-full cursor-zoom-in bg-sand object-cover" />
+              <button
+                type="button"
+                aria-label={`View ${p.n} photo ${i + 1} of ${n}`}
+                data-cursor="Expand"
+                onClick={() => onOpen(i)}
+                className="block h-full w-full cursor-zoom-in text-left"
+              >
+                <Pic src={g} alt={`${p.c} by THE FURN, ${p.n}${p.l ? `, ${p.l}` : ""}, photo ${i + 1}`} width={1200} height={1200} sizes={shape.includes("col-span-2") ? "33vw" : shape.includes("col-span-3") ? "50vw" : "100vw"}
+                  className="h-full w-full bg-sand object-cover" />
+              </button>
             </Reveal>
           );
         })}
