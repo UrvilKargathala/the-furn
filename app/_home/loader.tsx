@@ -15,7 +15,7 @@ export function Loader({ onReveal, onDone }: { onReveal: () => void; onDone: () 
     return () => clearTimeout(t);
   }, [onReveal]);
   return (
-    <motion.div className="pointer-events-none fixed inset-0 z-[100] grid place-items-center bg-ink text-ivory"
+    <motion.div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[100] grid place-items-center bg-ink text-ivory"
       initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.45, ease: "easeOut", delay: LOADER_HOLD }}
       onAnimationComplete={onDone}>
       <div className="flex items-center gap-4">
