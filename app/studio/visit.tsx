@@ -15,7 +15,7 @@ export function StudioVisit() {
             {studioFacts.map(([k, v, href]) => (
               <div key={k} className="grid gap-1 border-t border-ink/15 py-4 sm:grid-cols-[11rem_1fr] sm:gap-6">
                 <dt className="text-sm font-semibold tracking-[0.12em] text-ink/65 uppercase">{k}</dt>
-                <dd className="text-lg">{href ? <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="underline-offset-4 hover:underline">{v}</a> : v}</dd>
+                <dd className="text-lg">{href ? <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="underline decoration-ink/50 underline-offset-4 hover:decoration-ink">{v}</a> : v}</dd>
               </div>
             ))}
           </dl>

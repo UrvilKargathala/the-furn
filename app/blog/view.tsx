@@ -93,7 +93,7 @@ export function GuideView({ g }: { g: Guide }) {
           <article className="max-w-3xl">
             {/* The direct answer comes first: it's what readers and AI assistants want */}
             <Reveal className="bg-sand p-7 md:p-10">
-              <p className="text-xs font-semibold tracking-[0.25em] text-brass uppercase">The short answer</p>
+              <p className="text-xs font-semibold tracking-[0.25em] text-brass-deep uppercase">The short answer</p>
               <p className="mt-4 text-xl leading-relaxed font-medium tracking-tight md:text-2xl">{g.answer}</p>
             </Reveal>
             {g.sections.map((s) => (
@@ -113,7 +113,7 @@ export function GuideView({ g }: { g: Guide }) {
               <Reveal className="mt-16 flex flex-wrap items-center gap-3 border-t border-ink/15 pt-10">
                 <span className="mr-2 text-sm font-semibold tracking-[0.15em] text-ink/65 uppercase">Related services</span>
                 {serviceLinks.map((s) => (
-                  <Link key={s.slug} href={`/services/${s.slug}`} className="btn-fill btn-fill-ink group flex items-center gap-2 rounded-full border border-ink/20 px-5 py-2.5 font-semibold hover:text-ivory"><RollText>{s.t}</RollText><span aria-hidden className="text-brass">↗</span></Link>
+                  <Link key={s.slug} href={`/services/${s.slug}`} className="btn-fill btn-fill-ink group flex items-center gap-2 rounded-full border border-border-control px-5 py-2.5 font-semibold hover:text-ivory"><RollText>{s.t}</RollText><span aria-hidden className="text-brass">↗</span></Link>
                 ))}
               </Reveal>
             )}

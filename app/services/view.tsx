@@ -140,7 +140,7 @@ export function ServiceDetailView({ s }: { s: Service }) {
             {s.deliverables.map((d, i) => (
               <li key={d} className="border-b border-ivory/15">
                 <Reveal delay={i * 0.06} className="flex items-start gap-4 py-5">
-                  <span aria-hidden className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brass text-xs">✓</span>
+                  <span aria-hidden className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brass text-xs text-ink">✓</span>
                   <span className="text-lg">{d}</span>
                 </Reveal>
               </li>
@@ -165,12 +165,12 @@ export function ServiceDetailView({ s }: { s: Service }) {
         <div className="mt-16 grid gap-px overflow-hidden bg-ink/10 sm:grid-cols-2 lg:grid-cols-3">
           {s.process.map((p, i) => (
             <Reveal key={p.t} delay={(i % 3) * 0.1} className="bg-ivory p-8 md:p-10">
-              <span className="grid h-12 w-12 place-items-center rounded-full border border-brass text-sm font-semibold text-brass">0{i + 1}</span>
+              <span className="grid h-12 w-12 place-items-center rounded-full border border-brass-deep text-sm font-semibold text-brass-deep">0{i + 1}</span>
               <h3 className="mt-8 text-2xl font-semibold tracking-tight">{p.t}</h3>
               <p className="mt-3 text-lg text-ink/70">{p.d}</p>
             </Reveal>
           ))}
-          <Reveal delay={0.2} className="flex flex-col justify-between bg-brass p-8 text-ivory md:p-10">
+          <Reveal delay={0.2} className="flex flex-col justify-between bg-brass p-8 text-ink md:p-10">
             <p className="text-2xl font-semibold tracking-tight">Ready to start?</p>
             <a href="#contact" className="group mt-8 inline-flex items-center gap-3 font-semibold"><RollText>Visit our studio to see more</RollText><Arrow /></a>
           </Reveal>

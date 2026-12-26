@@ -116,7 +116,7 @@ export function Lightbox({ images, name, index, onIndex }: { images: string[]; n
     window.addEventListener("keydown", key);
     return () => { document.documentElement.style.overflow = ""; window.removeEventListener("keydown", key); };
   }, [index, n, onIndex]);
-  const btn = "grid h-12 w-12 place-items-center rounded-full border border-ivory/30 text-ivory transition-colors hover:bg-ivory hover:text-ink";
+  const btn = "grid h-12 w-12 place-items-center rounded-full border border-border-control-dark text-ivory transition-colors hover:bg-ivory hover:text-ink";
   return (
     <AnimatePresence>
       {index !== null && (
@@ -219,7 +219,7 @@ export function WorksFilter() {
             <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0" role="tablist" aria-label="Filter projects" data-lenis-prevent>
               {workCats.map(({ c, n }) => (
                 <button key={c} role="tab" aria-selected={cat === c} onClick={() => setCat(c)}
-                  className={`relative shrink-0 rounded-full border px-5 py-2 text-sm font-medium transition-colors ${cat === c ? "border-ink text-ivory" : "border-ink/15 hover:border-ink/40"}`}>
+                  className={`relative shrink-0 rounded-full border px-5 py-2 text-sm font-medium transition-colors ${cat === c ? "border-ink text-ivory" : "border-border-control hover:border-ink"}`}>
                   {cat === c && <motion.span layoutId="work-tab" className="absolute inset-0 rounded-full bg-ink" transition={{ duration: 0.5, ease }} />}
                   <span className="relative">{c} <span className={cat === c ? "text-ivory/70" : "text-ink/65"}>{n}</span></span>
                 </button>
