@@ -36,7 +36,7 @@ export function buttonClass({ variant = "dark", size = "md", arrow = false, fill
   const pad = arrow
     ? size === "sm" ? "py-1.5 pr-1.5 pl-5" : "py-2 pr-2 pl-6"
     : size === "sm" ? "px-5 py-2.5" : "px-6 py-3";
-  return `btn-fill btn-fill-${fill ?? v.fill} group inline-flex min-h-11 items-center gap-3 rounded-full font-semibold ${size === "sm" ? "text-sm" : ""} ${pad} ${v.cls} ${className}`;
+  return `focus-ring btn-fill btn-fill-${fill ?? v.fill} group inline-flex min-h-11 items-center gap-3 rounded-full font-semibold ${size === "sm" ? "text-sm" : ""} ${pad} ${v.cls} ${className}`;
 }
 
 export function Button(props: LinkProps | ButtonProps) {
