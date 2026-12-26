@@ -58,8 +58,9 @@ export function ContactView() {
         </div>
       </section>
 
-      <section id="enquiry" className="scroll-mt-20 px-5 py-14 md:px-12 md:py-28">
+      <section id="enquiry" tabIndex={-1} className="scroll-mt-20 px-5 py-14 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass md:px-12 md:py-28">
         <div className="grid gap-16 lg:grid-cols-[1fr_1.7fr] lg:gap-20">
+          {/* Phones and tablets show the form first; the contact details follow it */}
           <Reveal className="order-2 lg:order-0">
             <p className="max-w-sm text-lg text-ink/70">Tell us about your home and your budget. We&apos;ll call you and welcome you to the studio. Walk-ins are welcome. After you finalise the quote and pay an advance, we visit the site and study it.</p>
             <dl className="mt-12">
@@ -70,11 +71,13 @@ export function ContactView() {
                 </div>
               ))}
             </dl>
-            <a href={CONTACT.maps} target="_blank" rel="noreferrer" aria-label="Open our studio in Google Maps" className="group relative mt-8 block aspect-[4/3] overflow-hidden bg-sand">
+            <div className="group relative mt-8 aspect-[4/3] bg-sand">
               <iframe title="Map showing THE FURN studio in Pal Gam, Surat" loading="lazy" referrerPolicy="no-referrer-when-downgrade" tabIndex={-1}
                 src={`https://www.google.com/maps?q=${BUSINESS.geo.lat},${BUSINESS.geo.lng}&z=16&output=embed`} className="pointer-events-none h-full w-full border-0 grayscale-[35%]" />
-              <span className="absolute right-4 bottom-4 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-ivory transition-colors group-hover:bg-brass group-hover:text-ink">Open in Google Maps ↗</span>
-            </a>
+              <a href={CONTACT.maps} target="_blank" rel="noreferrer" aria-label="Open our studio in Google Maps" className="absolute inset-0 block">
+                <span className="absolute right-4 bottom-4 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-ivory transition-colors group-hover:bg-brass group-hover:text-ink group-focus-within:bg-brass group-focus-within:text-ink">Open in Google Maps ↗</span>
+              </a>
+            </div>
           </Reveal>
           <Reveal delay={0.15} className="order-1 lg:order-0"><Trust /><Form /></Reveal>
         </div>
