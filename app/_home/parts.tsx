@@ -86,19 +86,25 @@ function ServicesPinned() {
   const rowX = useTransform(p, [...ROW], ["0vw", `-${(n - 1) * (CARD_VW + GAP_VW)}vw`]);
   const bar = useTransform(p, [...ROW], [1 / n, 1]);
 
-  // Keyboard focus only: scrolling on a mouse press would slide the card away before the click lands
-  const focusCard = useCallback((k: number, target: Element) => {
+  const scrollToCard = useCallback((k: number) => {
     const el = ref.current;
-    if (!el || !target.matches(":focus-visible")) return;
-    const progress = n > 1 ? ROW[0] + (k / (n - 1)) * (ROW[1] - ROW[0]) : ROW[0];
+    if (!el) return;
+    const clamped = Math.min(n - 1, Math.max(0, k));
+    const progress = n > 1 ? ROW[0] + (clamped / (n - 1)) * (ROW[1] - ROW[0]) : ROW[0];
     const sectionTop = el.getBoundingClientRect().top + window.scrollY;
     const scrollable = Math.max(0, el.offsetHeight - window.innerHeight);
     const targetY = sectionTop + progress * scrollable;
-    setActive(k);
+    setActive(clamped);
     if (Math.abs(window.scrollY - targetY) > 1) {
       scrollToY(targetY);
     }
   }, [n]);
+
+  // Keyboard focus only: scrolling on a mouse press would slide the card away before the click lands
+  const focusCard = useCallback((k: number, target: Element) => {
+    if (!target.matches(":focus-visible")) return;
+    scrollToCard(k);
+  }, [scrollToCard]);
 
   return (
     <div ref={ref} className="relative hidden md:block" style={{ height: `${120 + n * 50}svh` }}>
@@ -117,10 +123,31 @@ function ServicesPinned() {
               </div>
             ))}
           </motion.div>
-          <div className="mx-auto mt-5 flex w-[min(24rem,60vw)] items-center gap-4 text-sm font-semibold">
+          <div className="mx-auto mt-5 flex w-[min(30rem,70vw)] items-center gap-4 text-sm font-semibold">
+            <button
+              type="button"
+              aria-label="Previous service"
+              disabled={active === 0}
+              onClick={() => scrollToCard(active - 1)}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/20 text-ink transition-colors hover:border-ink hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-ink/20 disabled:hover:bg-transparent disabled:hover:text-ink"
+            >
+              <span aria-hidden="true">←</span>
+            </button>
             <span className="w-6 text-ink">0{active + 1}</span>
             <span className="h-px flex-1 bg-ink/15"><motion.span style={{ scaleX: bar }} className="block h-full origin-left bg-brass" /></span>
             <span className="w-6 text-right text-ink/45">0{n}</span>
+            <button
+              type="button"
+              aria-label="Next service"
+              disabled={active === n - 1}
+              onClick={() => scrollToCard(active + 1)}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/20 text-ink transition-colors hover:border-ink hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-ink/20 disabled:hover:bg-transparent disabled:hover:text-ink"
+            >
+              <span aria-hidden="true">→</span>
+            </button>
+            <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+              {`Service ${active + 1} of ${n}: ${services[active].t}`}
+            </span>
           </div>
         </motion.div>
       </div>
@@ -198,7 +225,7 @@ export function StackCard({ p, i, progress, onFocus }: { p: (typeof projects)[nu
   const scale = useTransform(progress, [i / n, 1], [1, 1 - (n - 1 - i) * 0.05]);
   const dim = useTransform(progress, [i / n, 1], [0, (n - 1 - i) * 0.15]);
   return (
-    <div className="sticky top-0 flex h-[85svh] items-center md:h-svh">
+    <div className="sticky top-0 flex h-[85svh] items-center focus-within:z-20 md:h-svh">
       <motion.a href={`/works/${p.slug}`} data-cursor="View" onFocus={onFocus} style={{ scale }} className="group relative block h-full w-full origin-top overflow-hidden bg-ink text-ivory">
         <Pic src={p.i} alt={p.n} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105" />
         {/* Dark scrims behind the text (left column and bottom stats) so it stays readable on any photo */}

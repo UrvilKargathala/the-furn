@@ -13,9 +13,8 @@
 }
 
 @layer base {
-  /* Keeps a focused control clear of the fixed header. Set on the controls, not as scroll-padding on html,
-     which would add to the scroll-mt-* already on in-page link targets */
-  :where(a, button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])) { scroll-margin-top: 6rem; }
+  /* Keeps focused controls and in-page targets clear of the fixed header (WCAG 2.2 SC 2.4.11, Technique C43) */
+  html { scroll-padding-top: 6rem; }
   /* Two-color focus indicator (ink + ivory) ensures high contrast on both dark and light surfaces */
   :where(a, button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])):not(.outline-none):focus-visible {
     outline: 2px solid var(--color-ink);
@@ -96,3 +95,52 @@ body { background: var(--color-ivory); color: var(--color-ink); }
 /* Studio brands: moving rows pause while hovered */
 .brand-row:hover > div { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .brand-row > div { animation: none !important; } }
+
+/* Native <dialog> lightbox: reset browser chrome, match dark bg-ink/95 overlay, and animate via @starting-style */
+dialog.lightbox-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ivory);
+  opacity: 0;
+  transition:
+    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 0.3s cubic-bezier(0.22, 1, 0.36, 1) allow-discrete,
+    display 0.3s cubic-bezier(0.22, 1, 0.36, 1) allow-discrete;
+}
+dialog.lightbox-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+}
+dialog.lightbox-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-ink) 95%, transparent);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition:
+    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 0.3s cubic-bezier(0.22, 1, 0.36, 1) allow-discrete,
+    display 0.3s cubic-bezier(0.22, 1, 0.36, 1) allow-discrete;
+}
+dialog.lightbox-dialog[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  dialog.lightbox-dialog[open],
+  dialog.lightbox-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.lightbox-dialog,
+  dialog.lightbox-dialog::backdrop {
+    transition: none;
+  }
+}

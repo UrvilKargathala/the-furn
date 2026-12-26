@@ -1,7 +1,7 @@
 "use client";
-import { Reveal, SplitText, motion, useTransform, ease, MotionPic, useSmoothScroll } from "@/components/motion";
-import { Label, ArrowIcon, Pic, useModalFocus } from "@/components/ui";
-import { useEffect, useRef, useState } from "react";
+import { Reveal, SplitText, motion, useTransform, ease, MotionPic, useSmoothScroll, lockSmoothScroll } from "@/components/motion";
+import { Label, ArrowIcon, Pic } from "@/components/ui";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, useInView } from "motion/react";
 import { projects, workCats } from "../content/projects";
@@ -96,54 +96,122 @@ export function Film({ src, poster }: { src: string; poster?: string }) {
   );
 }
 
-// Full-screen photo viewer: arrows or keys to move, Esc or a click outside to close
+// Full-screen photo viewer: native <dialog> top-layer modal, arrows or keys to move, Esc or backdrop click to close
 export function Lightbox({ images, name, index, onIndex }: { images: string[]; name: string; index: number | null; onIndex: (i: number | null) => void }) {
   const n = images.length;
   const open = index !== null;
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
-  useModalFocus({ open, containerRef: dialogRef, initialFocusRef: closeBtnRef });
+  // Retain the last displayed slide index so CSS close transitions fade out smoothly
+  const [lastIndex, setLastIndex] = useState(0);
+  if (index !== null && index !== lastIndex) {
+    setLastIndex(index);
+  }
+  const shown = index ?? lastIndex;
 
+  const restoreFocus = useCallback(() => {
+    const trigger = previousFocusRef.current;
+    previousFocusRef.current = null;
+    if (trigger && trigger.isConnected) {
+      trigger.focus({ preventScroll: true });
+    }
+  }, []);
+
+  // Sync native <dialog> modal state with React `open` state
   useEffect(() => {
-    if (index === null) return;
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { e.preventDefault(); onIndex(null); }
-      if (e.key === "ArrowRight" && n > 1) { e.preventDefault(); onIndex((index + 1) % n); }
-      if (e.key === "ArrowLeft" && n > 1) { e.preventDefault(); onIndex((index - 1 + n) % n); }
-    };
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (open) {
+      if (!dialog.open) {
+        previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        dialog.showModal();
+        closeBtnRef.current?.focus({ preventScroll: true });
+      }
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  // Lock page scrolling while the modal dialog is open
+  useEffect(() => {
+    if (!open) return;
+    const unlockScroll = lockSmoothScroll();
     document.documentElement.style.overflow = "hidden";
-    window.addEventListener("keydown", key);
-    return () => { document.documentElement.style.overflow = ""; window.removeEventListener("keydown", key); };
+    return () => {
+      document.documentElement.style.overflow = "";
+      unlockScroll();
+    };
+  }, [open]);
+
+  // Arrow-key slide navigation (Escape is handled natively via <dialog> `cancel` event)
+  useEffect(() => {
+    if (index === null || n <= 1) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        onIndex((index + 1) % n);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        onIndex((index - 1 + n) % n);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [index, n, onIndex]);
-  const btn = "grid h-12 w-12 place-items-center rounded-full border border-ivory/30 text-ivory transition-colors hover:bg-ivory hover:text-ink";
+
+  const btn = "pointer-events-auto grid h-12 w-12 place-items-center rounded-full border border-ivory/30 text-ivory transition-colors hover:bg-ivory hover:text-ink";
   return (
-    <AnimatePresence>
-      {index !== null && (
-        <motion.div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`${name} photo ${index + 1} of ${n}`} data-lenis-prevent data-cursor=""
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease }}
-          onClick={() => onIndex(null)} className="fixed inset-0 z-[90] flex flex-col bg-ink/95 text-ivory backdrop-blur outline-none">
-          <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-            {`${name}, photo ${index + 1} of ${n}`}
-          </div>
-          <div className="flex items-center justify-between px-5 py-5 text-sm md:px-12">
-            <span className="tracking-[0.2em] uppercase">{name} · {String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
-            <button ref={closeBtnRef} type="button" aria-label="Close" onClick={(e) => { e.stopPropagation(); onIndex(null); }} className={btn}>✕</button>
-          </div>
-          <div className="relative flex min-h-0 flex-1 items-center justify-center px-5 pb-8 md:px-24">
+    <dialog
+      ref={dialogRef}
+      aria-label={open ? `${name} photo ${index + 1} of ${n}` : `${name} photo viewer`}
+      data-lenis-prevent
+      data-cursor=""
+      onCancel={(e) => {
+        e.preventDefault();
+        onIndex(null);
+      }}
+      onClose={() => {
+        onIndex(null);
+        restoreFocus();
+      }}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) onIndex(null);
+      }}
+      className="lightbox-dialog outline-none"
+    >
+      <div className="pointer-events-none flex h-full w-full flex-col text-ivory">
+        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+          {open ? `${name}, photo ${index + 1} of ${n}` : ""}
+        </div>
+        <div className="pointer-events-auto flex items-center justify-between px-5 py-5 text-sm md:px-12">
+          <span className="tracking-[0.2em] uppercase">{name} · {String(shown + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
+          <button ref={closeBtnRef} type="button" aria-label="Close" onClick={() => onIndex(null)} className={btn}>✕</button>
+        </div>
+        <div className="relative flex min-h-0 flex-1 items-center justify-center px-5 pb-8 md:px-24">
+          {images[shown] && (
             <AnimatePresence mode="wait">
-              <motion.img key={images[index]} src={images[index]} alt={`${name}, photo ${index + 1} of ${n}`} onClick={(e) => e.stopPropagation()}
-                initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease }}
-                className="max-h-full max-w-full object-contain" />
+              <motion.img
+                key={images[shown]}
+                src={images[shown]}
+                alt={`${name}, photo ${shown + 1} of ${n}`}
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.35, ease }}
+                className="pointer-events-auto max-h-full max-w-full object-contain"
+              />
             </AnimatePresence>
-            {n > 1 && <>
-              <button type="button" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); onIndex((index - 1 + n) % n); }} className={`${btn} absolute left-3 md:left-8`}>←</button>
-              <button type="button" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); onIndex((index + 1) % n); }} className={`${btn} absolute right-3 md:right-8`}>→</button>
-            </>}
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          )}
+          {n > 1 && <>
+            <button type="button" aria-label="Previous photo" onClick={() => onIndex((shown - 1 + n) % n)} className={`${btn} absolute left-3 md:left-8`}>←</button>
+            <button type="button" aria-label="Next photo" onClick={() => onIndex((shown + 1) % n)} className={`${btn} absolute right-3 md:right-8`}>→</button>
+          </>}
+        </div>
+      </div>
+    </dialog>
   );
 }
 
