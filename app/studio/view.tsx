@@ -37,7 +37,7 @@ export function StudioView() {
         <HeroGrow>
           <video src={`${MEDIA}/hero/studio.mp4`} poster="/works/studio-furn/cover.webp" autoPlay muted loop playsInline preload="auto"
             className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/25 to-ink/40" />
+          <div className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/25 to-ink/40" />
         </HeroGrow>
         <div className="relative z-10 flex h-full flex-col justify-end px-5 pb-12 md:px-12 md:pb-16">
           

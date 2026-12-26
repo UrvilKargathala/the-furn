@@ -39,7 +39,7 @@ export function StudioTestimonials() {
             </motion.div>
           </motion.div>
         </AnimatePresence>
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/30 via-transparent to-ink/60" />
+        <div className="absolute inset-0 bg-linear-to-b from-ink/30 via-transparent to-ink/60" />
 
         {/* Frosted card: whose home this is */}
         <div className="absolute right-5 bottom-5 left-5 md:right-auto md:bottom-10 md:left-10 md:w-[26rem]">

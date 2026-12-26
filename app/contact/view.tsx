@@ -48,7 +48,7 @@ export function ContactView() {
       <section className="relative h-[56svh] overflow-hidden bg-ink text-ivory md:h-[80svh]">
         <HeroGrow>
           <Pic preload src="/works/avadh-ayuska/02.jpg" alt="Living room by THE FURN, Avadh Ayuska, Surat" className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-ink/45" />
+          <div className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/25 to-ink/45" />
         </HeroGrow>
         <div className="relative z-10 flex h-full flex-col justify-end p-6 pb-12 md:p-12 md:pb-16">
           
@@ -60,7 +60,7 @@ export function ContactView() {
 
       <section id="enquiry" className="scroll-mt-20 px-5 py-14 md:px-12 md:py-28">
         <div className="grid gap-16 lg:grid-cols-[1fr_1.7fr] lg:gap-20">
-          <Reveal className="order-2 lg:order-none">
+          <Reveal className="order-2 lg:order-0">
             <p className="max-w-sm text-lg text-ink/70">Tell us about your home and your budget. We&apos;ll call you and welcome you to the studio. Walk-ins are welcome. After you finalise the quote and pay an advance, we visit the site and study it.</p>
             <dl className="mt-12">
               {info.map(([k, v, href]) => (
@@ -76,7 +76,7 @@ export function ContactView() {
               <span className="absolute right-4 bottom-4 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-ivory transition-colors group-hover:bg-brass group-hover:text-ink">Open in Google Maps ↗</span>
             </a>
           </Reveal>
-          <Reveal delay={0.15} className="order-1 lg:order-none"><Trust /><Form /></Reveal>
+          <Reveal delay={0.15} className="order-1 lg:order-0"><Trust /><Form /></Reveal>
         </div>
       </section>
 

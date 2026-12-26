@@ -41,7 +41,7 @@ export function Spotlight({ p }: { p: Project }) {
     <Link ref={ref} href={`/works/${p.slug}`} data-cursor="View" className="group relative flex h-svh flex-col justify-between overflow-hidden bg-ink p-6 text-ivory md:p-12">
       { }
       <MotionPic src={p.i} alt={p.n} style={{ y, scale: 1.25 }} className="absolute inset-0 h-full w-full object-cover opacity-80 transition-opacity duration-700 group-hover:opacity-100" />
-      <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-transparent to-ink/70" />
+      <div className="absolute inset-0 bg-linear-to-b from-ink/60 via-transparent to-ink/70" />
       <Reveal className="relative max-w-2xl"><p className="text-2xl leading-snug font-medium md:text-4xl">{p.d}</p></Reveal>
       <div className="relative">
         <div className="flex items-end justify-between border-b border-ivory/40 pb-4 text-sm">
