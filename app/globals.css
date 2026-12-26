@@ -12,6 +12,18 @@
   --font-sans: var(--font-body);
 }
 
+@layer base {
+  /* Keeps a focused control clear of the fixed header. Set on the controls, not as scroll-padding on html,
+     which would add to the scroll-mt-* already on in-page link targets */
+  :where(a, button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])) { scroll-margin-top: 6rem; }
+  /* Two-color focus indicator (ink + ivory) ensures high contrast on both dark and light surfaces */
+  :where(a, button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])):not(.outline-none):focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 2px var(--color-ink), 0 0 0 4px var(--color-ivory);
+  }
+}
+
 html.lenis { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
@@ -63,6 +75,8 @@ body { background: var(--color-ivory); color: var(--color-ink); }
 @media (prefers-reduced-motion: reduce) { .btn-fill::before { transition: none; } }
 /* On ivory fills the ivory arrow circle turns dark so it stays visible */
 @media (hover: hover) { .btn-fill-ivory:hover .arrow-dot { background: var(--color-ink); color: var(--color-ivory); } }
+.btn-fill-ivory:focus-visible .arrow-dot,
+.group:focus-visible .btn-fill-ivory .arrow-dot { background: var(--color-ink); color: var(--color-ivory); }
 /* Split buttons (a pill and a circle inside one link): hovering the link fills each part */
 @media (hover: hover) {
   .group:hover > .btn-fill::before { transform: translateX(0); }

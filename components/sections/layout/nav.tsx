@@ -29,6 +29,7 @@ export function Nav({ show = true, light = false }: { show?: boolean; light?: bo
   const [hidden, setHidden] = useState(false);
   const [atTop, setAtTop] = useState(true);
   const anchor = useRef(0);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
   const { scrollY } = useScroll();
   // Direction is measured from where it last changed, so slow trackpad scrolls still count
   useMotionValueEvent(scrollY, "change", (y) => {
@@ -46,18 +47,34 @@ export function Nav({ show = true, light = false }: { show?: boolean; light?: bo
   const pill = hover ?? current;
   const [intro] = useState(() => !navIntroPlayed);
   useEffect(() => { if (show) navIntroPlayed = true; }, [show]);
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        menuBtnRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
   return (
     <motion.header initial={intro ? { y: -100, opacity: 0 } : false} animate={show ? { y: 0, opacity: 1 } : {}} transition={{ duration: 1, ease, delay: 0.2 }}
       style={{ viewTransitionName: "site-header" }} className="pointer-events-none fixed inset-x-0 top-0 z-50">
-      <div className={`transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${hidden ? "-translate-y-[150%]" : "translate-y-0"}`}>
+      {/* Keyboard focus brings the hidden header back; a tap or click must not, or it would stop hiding on scroll */}
+      <div onFocus={(e) => { if (e.target.matches(":focus-visible")) { setHidden(false); anchor.current = scrollY.get(); } }}
+        className={`transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] has-[:focus-visible]:translate-y-0 ${hidden ? "-translate-y-[150%]" : "translate-y-0"}`}>
       <nav className={`pointer-events-auto flex w-full items-center justify-between gap-10 border-b px-5 text-ivory transition-all duration-700 ease-[cubic-bezier(.22,1,.36,1)] md:px-12 ${clear ? "border-transparent bg-transparent py-4" : "border-ivory/10 bg-ink/80 py-3 backdrop-blur-xl"}`}>
         <Logo />
         {/* One pill glides behind whichever link is hovered, and rests on the current page otherwise */}
-        <ul onMouseLeave={() => setHover(null)} className={`hidden items-center gap-1 transition-all duration-500 lg:flex text-[17px]`}>
+        <ul onMouseLeave={() => setHover(null)}
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHover(null); }}
+          className={`hidden items-center gap-1 transition-all duration-500 lg:flex text-[17px]`}>
           {links.map(([t, h]) => (
             <li key={t} className="group/sub relative">
               {h === "/contact"
-                ? <Link href={h} className="btn-fill btn-fill-ivory group ml-2 block rounded-full bg-brass px-5 py-2 font-semibold text-ink"><RollText>{t}</RollText></Link>
+                ? <Link href={h} onFocus={() => setHover(null)} className="btn-fill btn-fill-ivory group ml-2 block rounded-full bg-brass px-5 py-2 font-semibold text-ink"><RollText>{t}</RollText></Link>
                 : <Link href={h} onMouseEnter={() => setHover(h)} onFocus={() => setHover(h)} aria-current={current === h ? "page" : undefined}
                     className="group relative isolate block rounded-full px-4 py-2">
                     {pill === h && (
@@ -80,19 +97,19 @@ export function Nav({ show = true, light = false }: { show?: boolean; light?: bo
           ))}
         </ul>
         <a href={CONTACT.phone.href} aria-label={`Call us on ${CONTACT.phone.label}`} className="ml-auto hidden h-11 w-11 place-items-center rounded-full border border-ivory/25 md:grid lg:hidden">{phoneIcon}</a>
-        <button onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open} className="ml-auto grid h-11 w-11 place-items-center md:ml-0 lg:hidden">
+        <button ref={menuBtnRef} type="button" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open} aria-controls="mobile-nav-drawer" className="ml-auto grid h-11 w-11 place-items-center md:ml-0 lg:hidden">
           <span className="relative block h-3 w-6">
             <span className={`absolute left-0 h-0.5 w-6 bg-current transition-all duration-300 ${open ? "top-1.5 rotate-45" : "top-0"}`} />
             <span className={`absolute left-0 h-0.5 bg-current transition-all duration-300 ${open ? "top-1.5 w-6 -rotate-45" : "top-3 w-4"}`} />
           </span>
         </button>
       </nav>
-      <motion.div initial={false} animate={open ? { opacity: 1, y: 0, pointerEvents: "auto" } : { opacity: 0, y: -12, pointerEvents: "none" }}
+      <motion.div id="mobile-nav-drawer" inert={!open} initial={false} animate={open ? { opacity: 1, y: 0, pointerEvents: "auto" } : { opacity: 0, y: -12, pointerEvents: "none" }}
         transition={{ duration: 0.4, ease }}
         className="border-b border-ivory/10 bg-ink p-3 text-ivory lg:hidden">
         {links.map(([t, h]) => (
           <div key={t}>
-            <Link href={h} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 text-lg font-medium hover:bg-ivory/10">{t}</Link>
+            <Link href={h} onClick={() => setOpen(false)} aria-current={current === h ? "page" : undefined} className="block rounded-2xl px-4 py-3 text-lg font-medium hover:bg-ivory/10">{t}</Link>
             {subLinks[h]?.filter(([, sh]) => sh !== h).map(([st, sh]) => (
               <Link key={sh} href={sh} onClick={() => setOpen(false)} className="block rounded-2xl py-2.5 pr-4 pl-8 text-base text-ivory/80 hover:bg-ivory/10">{st}</Link>
             ))}
