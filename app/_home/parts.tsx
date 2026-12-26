@@ -3,7 +3,7 @@ import { SplitText, motion, useTransform, ease, MotionPic, useSmoothScroll, scro
 import { Loader } from "./loader";
 import { Nav } from "@/components/sections";
 import { Button, ArrowIcon, Pic } from "@/components/ui";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react";
 import { preload } from "react-dom";
 import { AnimatePresence, useInView, useMotionValueEvent, type MotionValue } from "motion/react";
 import Link from "next/link";
@@ -86,9 +86,10 @@ function ServicesPinned() {
   const rowX = useTransform(p, [...ROW], ["0vw", `-${(n - 1) * (CARD_VW + GAP_VW)}vw`]);
   const bar = useTransform(p, [...ROW], [1 / n, 1]);
 
-  const focusCard = useCallback((k: number) => {
+  // Keyboard focus only: scrolling on a mouse press would slide the card away before the click lands
+  const focusCard = useCallback((k: number, target: Element) => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || !target.matches(":focus-visible")) return;
     const progress = n > 1 ? ROW[0] + (k / (n - 1)) * (ROW[1] - ROW[0]) : ROW[0];
     const sectionTop = el.getBoundingClientRect().top + window.scrollY;
     const scrollable = Math.max(0, el.offsetHeight - window.innerHeight);
@@ -112,7 +113,7 @@ function ServicesPinned() {
           <motion.div style={{ x: rowX, paddingLeft: `${(100 - CARD_VW) / 2}vw`, gap: `${GAP_VW}vw` }} className="flex h-[52svh]">
             {services.map((s, k) => (
               <div key={s.slug} className="h-full shrink-0" style={{ width: `${CARD_VW}vw` }}>
-                <ServiceCard x={s} k={k} on={k === active} onFocus={() => focusCard(k)} />
+                <ServiceCard x={s} k={k} on={k === active} onFocus={(e) => focusCard(k, e.currentTarget)} />
               </div>
             ))}
           </motion.div>
@@ -142,7 +143,7 @@ function ServicesPhone() {
 }
 
 // A single service card. `on` = in focus: full height and real colours; otherwise tinted and slightly shorter.
-function ServiceCard({ x, k, on, onFocus }: { x: (typeof services)[number]; k: number; on: boolean; onFocus?: () => void }) {
+function ServiceCard({ x, k, on, onFocus }: { x: (typeof services)[number]; k: number; on: boolean; onFocus?: (e: FocusEvent<HTMLAnchorElement>) => void }) {
   return (
     <Link href={`/services/${x.slug}`} onFocus={onFocus}
       style={{ clipPath: on ? "inset(0% 0 0% 0)" : "inset(7% 0 7% 0)" }}
@@ -170,15 +171,16 @@ function ServiceCard({ x, k, on, onFocus }: { x: (typeof services)[number]; k: n
 export function FeaturedProjects() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useSmoothScroll({ target: ref, offset: ["start start", "end end"] });
-  const focusCard = useCallback((i: number) => {
+  // Keyboard focus only, as in ServicesPinned
+  const focusCard = useCallback((i: number, target: Element) => {
     const container = ref.current;
-    if (!container) return;
+    if (!container || !target.matches(":focus-visible")) return;
     let offset = 0;
     for (let j = 0; j < i && j < container.children.length; j++) {
       offset += (container.children[j] as HTMLElement).offsetHeight;
     }
     const containerTop = container.getBoundingClientRect().top + window.scrollY;
-    const headerClearance = 96; // matches 6rem scroll-padding-top
+    const headerClearance = 96; // matches the 6rem scroll-margin-top on links
     const targetY = Math.max(0, containerTop + offset - headerClearance);
     if (Math.abs(window.scrollY - targetY) > 2) {
       scrollToY(targetY);
@@ -186,12 +188,12 @@ export function FeaturedProjects() {
   }, []);
   return (
     <div ref={ref} className="mt-16">
-      {projects.map((p, i) => <StackCard key={p.n} p={p} i={i} progress={scrollYProgress} onFocus={() => focusCard(i)} />)}
+      {projects.map((p, i) => <StackCard key={p.n} p={p} i={i} progress={scrollYProgress} onFocus={(e) => focusCard(i, e.currentTarget)} />)}
     </div>
   );
 }
 
-export function StackCard({ p, i, progress, onFocus }: { p: (typeof projects)[number]; i: number; progress: MotionValue<number>; onFocus?: () => void }) {
+export function StackCard({ p, i, progress, onFocus }: { p: (typeof projects)[number]; i: number; progress: MotionValue<number>; onFocus?: (e: FocusEvent<HTMLAnchorElement>) => void }) {
   const n = projects.length;
   const scale = useTransform(progress, [i / n, 1], [1, 1 - (n - 1 - i) * 0.05]);
   const dim = useTransform(progress, [i / n, 1], [0, (n - 1 - i) * 0.15]);
