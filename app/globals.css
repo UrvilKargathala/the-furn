@@ -13,7 +13,9 @@
 }
 
 @layer base {
-  html { scroll-padding-top: 6rem; }
+  /* Keeps a focused control clear of the fixed header. Set on the controls, not as scroll-padding on html,
+     which would add to the scroll-mt-* already on in-page link targets */
+  :where(a, button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])) { scroll-margin-top: 6rem; }
   /* Two-color focus indicator (ink + ivory) ensures high contrast on both dark and light surfaces */
   :where(a, button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])):not(.outline-none):focus-visible {
     outline: 2px solid var(--color-ink);
