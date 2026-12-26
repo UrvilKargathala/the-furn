@@ -60,7 +60,8 @@ export function ContactView() {
 
       <section id="enquiry" tabIndex={-1} className="scroll-mt-20 px-5 py-14 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass md:px-12 md:py-28">
         <div className="grid gap-16 lg:grid-cols-[1fr_1.7fr] lg:gap-20">
-          <Reveal>
+          {/* Phones and tablets show the form first; the contact details follow it */}
+          <Reveal className="order-2 lg:order-0">
             <p className="max-w-sm text-lg text-ink/70">Tell us about your home and your budget. We&apos;ll call you and welcome you to the studio. Walk-ins are welcome. After you finalise the quote and pay an advance, we visit the site and study it.</p>
             <dl className="mt-12">
               {info.map(([k, v, href]) => (
@@ -78,7 +79,7 @@ export function ContactView() {
               </a>
             </div>
           </Reveal>
-          <Reveal delay={0.15}><Trust /><Form /></Reveal>
+          <Reveal delay={0.15} className="order-1 lg:order-0"><Trust /><Form /></Reveal>
         </div>
       </section>
 

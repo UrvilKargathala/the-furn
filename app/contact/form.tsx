@@ -92,7 +92,7 @@ export function Select({ id: idProp, name, label, value, onChange, options, plac
             {search && (
               <input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setActive(0); }} placeholder="Type to search" aria-label={`Search ${label}`}
                 role="combobox" aria-expanded aria-controls={listId} aria-autocomplete="list" aria-activedescendant={shown[active] ? optId(active) : undefined}
-                className="mb-2 w-full rounded-xl border border-ink/15 bg-transparent px-4 py-2.5 text-base focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass" />
+                className="mb-2 w-full rounded-xl border border-ink/15 bg-transparent px-4 py-2.5 text-base outline-none focus:border-ink focus:ring-1 focus:ring-ink" />
             )}
             <ul ref={list} id={listId} role="listbox" aria-labelledby={labelId} tabIndex={-1}
               aria-activedescendant={!search && shown[active] ? optId(active) : undefined}
@@ -118,7 +118,8 @@ export function Field({ label, name, value, onChange, error, type = "text", requ
   label: string; name: string; value: string; onChange: (v: string) => void; error?: string; type?: string; required?: boolean; autoComplete?: string; multiline?: boolean;
 }) {
   const errorId = `${name}-error`;
-  const cls = `mt-2 block w-full border-b bg-transparent py-3 text-lg transition-colors placeholder:text-ink/30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass ${error ? "border-red-600" : "border-ink/25 hover:border-ink/60 focus:border-ink"}`;
+  // Browsers show :focus-visible on text fields even for clicks and taps, so focus is a thicker underline instead of a box
+  const cls = `mt-2 block w-full border-b bg-transparent py-3 text-lg outline-none transition-colors placeholder:text-ink/30 ${error ? "border-red-600 focus:shadow-[0_2px_0_0_var(--color-red-600)]" : "border-ink/25 hover:border-ink/60 focus:border-ink focus:shadow-[0_2px_0_0_var(--color-ink)]"}`;
   return (
     <div>
       <label htmlFor={name} className="text-sm text-ink/65">{label}{required && <><span className="text-brass" aria-hidden="true"> *</span><span className="sr-only"> (required)</span></>}</label>
