@@ -7,6 +7,22 @@ import { motion, useScroll, useTransform, useSpring } from "motion/react";
 let backForward = false;
 if (typeof window !== "undefined") window.addEventListener("popstate", () => { backForward = true; });
 
+let activeLenis: Lenis | null = null;
+let scrollLockCount = 0;
+
+// Pause/resume Lenis smooth scroll while a modal overlay is open (reference-counted for nested overlays)
+export function lockSmoothScroll() {
+  scrollLockCount += 1;
+  if (scrollLockCount === 1) activeLenis?.stop();
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    scrollLockCount = Math.max(0, scrollLockCount - 1);
+    if (scrollLockCount === 0) activeLenis?.start();
+  };
+}
+
 export function SmoothScroll() {
   useEffect(() => {
     if (!backForward && !location.hash) window.scrollTo(0, 0);
@@ -23,11 +39,17 @@ export function SmoothScroll() {
       smoothWheel: true,
       anchors: true,         // in-page links (#contact etc.) glide instead of jumping
     });
+    activeLenis = lenis;
+    if (scrollLockCount > 0) lenis.stop();
     let id = requestAnimationFrame(function raf(t) {
       lenis.raf(t);
       id = requestAnimationFrame(raf);
     });
-    return () => { cancelAnimationFrame(id); lenis.destroy(); };
+    return () => {
+      cancelAnimationFrame(id);
+      if (activeLenis === lenis) activeLenis = null;
+      lenis.destroy();
+    };
   }, []);
   return null;
 }

@@ -1,5 +1,6 @@
 // Small reusable pieces. Import from "@/components/ui".
 export { Button, buttonClass } from "./button";
+export { Drawer, DrawerTrigger, DrawerContent, DrawerClose, DrawerTitle, DrawerDescription } from "./drawer";
 export { Arrow, ArrowIcon } from "./arrow";
 export { Mark } from "./mark";
 export { Label } from "./label";

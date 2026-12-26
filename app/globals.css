@@ -24,6 +24,15 @@
   }
 }
 
+@layer utilities {
+  /* Reusable two-color :focus-visible ring for shared interactive primitives */
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 2px var(--color-ink), 0 0 0 4px var(--color-ivory);
+  }
+}
+
 html.lenis { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
