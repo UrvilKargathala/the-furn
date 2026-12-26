@@ -46,7 +46,7 @@ export const viewport: Viewport = { themeColor: "#1b1915" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" className={manrope.variable}>
-      <body className="font-sans antialiased" suppressHydrationWarning>
+      <body data-surface="ivory" className="font-sans antialiased" suppressHydrationWarning>
         <JsonLd data={organizationLd} />
         <JsonLd data={businessLd} />
         <JsonLd data={websiteLd} />

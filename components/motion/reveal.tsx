@@ -1,13 +1,14 @@
 "use client";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ease } from "./ease";
 import { phoneSkip } from "./phone";
 
 // Fade + rise when scrolled into view
-export function Reveal({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
+export function Reveal({ children, delay = 0, className = "", "data-surface": surface }: { children: React.ReactNode; delay?: number; className?: string; "data-surface"?: "ivory" | "sand" | "ink" | "brass" }) {
+  const reduced = useReducedMotion();
   return (
-    <motion.div className={className} initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-10% 0px" }} transition={{ duration: 1, ease, delay }}>
+    <motion.div data-surface={surface} className={className} initial={reduced ? false : { opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-10% 0px" }} transition={reduced ? { duration: 0 } : { duration: 1, ease, delay }}>
       {children}
     </motion.div>
   );
@@ -15,9 +16,10 @@ export function Reveal({ children, delay = 0, className = "" }: { children: Reac
 
 // Hero copy and buttons: rise out of a soft blur, one after another via `delay`
 export function BlurIn({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
+  const reduced = useReducedMotion();
   return (
-    <motion.div className={className} initial={{ opacity: 0, y: 24, filter: "blur(10px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      transition={{ duration: 1, ease, delay, ...phoneSkip }}>
+    <motion.div className={className} initial={reduced ? false : { opacity: 0, y: 24, filter: "blur(10px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      transition={reduced ? { duration: 0 } : { duration: 1, ease, delay, ...phoneSkip }}>
       {children}
     </motion.div>
   );

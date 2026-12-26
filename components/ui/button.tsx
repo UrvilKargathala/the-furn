@@ -16,8 +16,8 @@ const variants = {
   dark: { cls: "bg-ink text-ivory", fill: "brass" },
   brass: { cls: "bg-brass text-ink", fill: "ivory" },
   ivory: { cls: "bg-ivory text-ink", fill: "brass" },
-  outline: { cls: "border border-border-control", fill: "ink" },
-  "outline-light": { cls: "border border-border-control-dark backdrop-blur-md", fill: "ivory" },
+  outline: { cls: "border border-[var(--border-control)]", fill: "ink" },
+  "outline-light": { cls: "border border-[var(--border-control)] backdrop-blur-md", fill: "ivory" },
 } as const;
 
 type Common = {

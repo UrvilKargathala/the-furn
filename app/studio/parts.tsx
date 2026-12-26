@@ -22,7 +22,7 @@ export function HomesStat() {
   const { scrollYProgress } = useSmoothScroll({ target: ref, offset: ["start end", "end start"] });
   const scale = useTransform(scrollYProgress, [0, 1], [1.15, 1]);
   return (
-    <section ref={ref} className="relative overflow-hidden bg-ink text-ivory">
+    <section ref={ref} data-surface="ink" className="relative overflow-hidden bg-ink text-ivory">
       <MotionPic src={"/works/avadh-ayuska/02.jpg"} alt="" style={{ scale }} className="absolute inset-0 h-full w-full object-cover opacity-35" />
       <div className="relative flex min-h-svh flex-col justify-between p-6 pt-28 md:p-12 md:pt-32">
         <Label dark>In numbers</Label>
@@ -48,7 +48,7 @@ export function CraftStats() {
     <section className="grid border-b border-ink/10 md:grid-cols-2">
       {items.map((x, k) => (
         <Reveal key={x.k} delay={k * 0.15} className={`px-5 py-20 md:px-12 md:py-28 ${k ? "border-t border-ink/10 md:border-t-0 md:border-l" : ""}`}>
-          <p className="text-[22vw] leading-[0.85] font-bold tracking-[-0.05em] md:text-[9vw]">{x.n.replace(/(\+| yr)$/, "")}<span className="text-brass-deep">{x.n.match(/(\+| yr)$/)?.[0]}</span></p>
+          <p className="text-[22vw] leading-[0.85] font-bold tracking-[-0.05em] md:text-[9vw]">{x.n.replace(/(\+| yr)$/, "")}<span className="text-[var(--fg-accent)]">{x.n.match(/(\+| yr)$/)?.[0]}</span></p>
           <p className="mt-5 text-sm font-semibold tracking-[0.2em] uppercase text-ink/65">({x.k})</p>
           <p className="mt-5 max-w-md text-lg text-ink/70">{x.d}</p>
         </Reveal>
@@ -76,13 +76,13 @@ export function CitiesMap() {
       <Label>Cities served</Label>
       <div className="mt-6 grid gap-12 md:grid-cols-[1fr_1.4fr] md:items-center">
         <div>
-          <Reveal><p className="text-[22vw] leading-[0.85] font-bold tracking-[-0.05em] md:text-[9vw]">{cities.length}<span className="text-brass-deep"> cities</span></p></Reveal>
+          <Reveal><p className="text-[22vw] leading-[0.85] font-bold tracking-[-0.05em] md:text-[9vw]">{cities.length}<span className="text-[var(--fg-accent)]"> cities</span></p></Reveal>
           <Reveal delay={0.1}><p className="mt-6 max-w-md text-lg text-ink/70">Designed in {HUB}, installed by our own team. Pick a city to see where we work.</p></Reveal>
           <ul className="mt-10 flex flex-wrap gap-2">
             {cities.map((c) => (
               <li key={c}>
                 <button type="button" onMouseEnter={() => setActive(c)} onFocus={() => setActive(c)} onClick={() => setActive(c)} aria-pressed={active === c}
-                  className={`min-h-11 rounded-full border px-5 text-sm font-semibold transition-colors duration-300 ${active === c ? "border-brass bg-brass text-ink" : "border-border-control text-ink/75 hover:border-ink"}`}>
+                  className={`min-h-11 rounded-full border px-5 text-sm font-semibold transition-colors duration-300 ${active === c ? "border-brass bg-brass text-ink" : "border-[var(--border-control)] text-ink/75 hover:border-ink"}`}>
                   {c}
                 </button>
               </li>
@@ -118,7 +118,7 @@ export function Milestone({ j, i, p }: { j: (typeof journey)[number]; i: number;
     <li className="relative pb-16 pl-10 last:pb-0 md:pl-14">
       <motion.span style={{ backgroundColor: bg }} className="absolute top-1.5 -left-[7px] h-[15px] w-[15px] rounded-full border-2 border-brass" />
       <Reveal>
-        <p className="text-5xl font-bold tracking-tight text-ink-muted md:text-7xl">{j.y}</p>
+        <p className="text-5xl font-bold tracking-tight text-[var(--fg-muted)] md:text-7xl">{j.y}</p>
         <h3 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">{j.t}</h3>
         <p className="mt-2 max-w-lg text-ink/70">{j.d}</p>
       </Reveal>
@@ -145,7 +145,7 @@ export function FinalCta() {
         {risers.map((r, k) => <Riser key={r.i} r={r} k={k} p={scrollYProgress} />)}
         <div className="relative z-20 text-center">
           <h2 className="mx-auto max-w-3xl text-5xl leading-[1] font-bold tracking-tight md:text-8xl">
-            <span className="block"><SplitText text="Visit our studio" /></span><span className="block"><SplitText text="to see more." className="text-ink-muted" delay={0.2} /></span>
+            <span className="block"><SplitText text="Visit our studio" /></span><span className="block"><SplitText text="to see more." className="text-[var(--fg-muted)]" delay={0.2} /></span>
           </h2>
           <Reveal delay={0.3} className="mt-10 flex flex-wrap justify-center gap-3">
             <Button href="/contact" arrow>Visit our studio to see more</Button>

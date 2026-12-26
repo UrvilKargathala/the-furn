@@ -6,7 +6,7 @@ import { CONTACT } from "../content/site";
 
 export function StudioVisit() {
   return (
-    <section id="visit" aria-labelledby="visit-studio" className="bg-sand px-5 py-24 md:px-12 md:py-32">
+    <section id="visit" data-surface="sand" aria-labelledby="visit-studio" className="bg-sand px-5 py-24 md:px-12 md:py-32">
       <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
         <div>
           <h2 id="visit-studio" className="text-4xl font-semibold tracking-tight md:text-6xl">Visit the studio</h2>
@@ -15,7 +15,7 @@ export function StudioVisit() {
             {studioFacts.map(([k, v, href]) => (
               <div key={k} className="grid gap-1 border-t border-ink/15 py-4 sm:grid-cols-[11rem_1fr] sm:gap-6">
                 <dt className="text-sm font-semibold tracking-[0.12em] text-ink/65 uppercase">{k}</dt>
-                <dd className="text-lg">{href ? <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="underline decoration-ink/50 underline-offset-4 hover:decoration-ink">{v}</a> : v}</dd>
+                <dd className="text-lg">{href ? <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="link-inline">{v}</a> : v}</dd>
               </div>
             ))}
           </dl>

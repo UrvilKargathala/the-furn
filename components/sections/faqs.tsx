@@ -32,7 +32,7 @@ export function Faqs({ name, faqs, links = [], accent }: { name: string; faqs: {
               <details open={open === i} onMouseEnter={() => setOpen(i)} className="group border-b border-ink/15">
                 <summary onClick={(e) => { e.preventDefault(); setOpen(open === i ? -1 : i); }} className="flex cursor-pointer list-none items-start justify-between gap-6 py-6 text-xl font-semibold tracking-tight md:text-2xl [&::-webkit-details-marker]:hidden">
                   <h3>{f.q}</h3>
-                  <span aria-hidden className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border-control text-lg transition-transform duration-500 group-open:rotate-45 group-open:border-brass group-open:bg-brass group-open:text-ink">+</span>
+                  <span aria-hidden className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[var(--border-control)] text-lg transition-transform duration-500 group-open:rotate-45 group-open:border-brass group-open:bg-brass group-open:text-ink">+</span>
                 </summary>
                 <p className="max-w-[62ch] pb-7 text-lg leading-relaxed text-ink/75">{f.a}</p>
               </details>

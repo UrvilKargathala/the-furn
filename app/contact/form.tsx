@@ -75,12 +75,12 @@ export function Select({ id: idProp, name, label, value, onChange, options, plac
 
   return (
     <div ref={ref} className="relative" onKeyDown={onKeyDown}>
-      <label id={labelId} htmlFor={triggerId} className="text-sm text-ink/65">{label}{required && <><span className="text-brass-deep" aria-hidden="true"> *</span><span className="sr-only"> (required)</span></>}</label>
+      <label id={labelId} htmlFor={triggerId} className="text-sm text-ink/65">{label}{required && <><span className="text-[var(--fg-accent)]" aria-hidden="true"> *</span><span className="sr-only"> (required)</span></>}</label>
       <button ref={button} id={triggerId} type="button" role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined}
         aria-labelledby={`${labelId} ${valueId}`} aria-describedby={error ? errorId : undefined}
         aria-required={required || undefined} aria-invalid={error ? true : undefined}
         onClick={() => (open ? close() : openList())} disabled={disabled}
-        className={`mt-2 flex w-full items-center justify-between gap-4 border-b py-3 text-left text-lg transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass ${error ? "border-red-600" : open ? "border-ink" : "border-border-control hover:border-ink"} ${disabled ? "cursor-not-allowed opacity-45" : ""}`}>
+        className={`mt-2 flex w-full items-center justify-between gap-4 border-b py-3 text-left text-lg transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass ${error ? "border-red-600" : open ? "border-ink" : "border-[var(--border-control)] hover:border-ink"} ${disabled ? "cursor-not-allowed opacity-45" : ""}`}>
         <span id={valueId} className={current ? "" : "text-ink/65"}>{loading ? "Loading..." : current ? current.t : placeholder}</span>
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" className={`shrink-0 transition-transform duration-300 ${open ? "rotate-180" : ""}`}><path d="M2 5l5 5 5-5" stroke="currentColor" strokeWidth="1.6" /></svg>
       </button>
@@ -92,7 +92,7 @@ export function Select({ id: idProp, name, label, value, onChange, options, plac
             {search && (
               <input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setActive(0); }} placeholder="Type to search" aria-label={`Search ${label}`}
                 role="combobox" aria-expanded aria-controls={listId} aria-autocomplete="list" aria-activedescendant={shown[active] ? optId(active) : undefined}
-                className="mb-2 w-full rounded-xl border border-border-control bg-transparent px-4 py-2.5 text-base outline-none focus:border-ink focus:ring-1 focus:ring-ink" />
+                className="mb-2 w-full rounded-xl border border-[var(--border-control)] bg-transparent px-4 py-2.5 text-base outline-none focus:border-ink focus:ring-1 focus:ring-ink" />
             )}
             <ul ref={list} id={listId} role="listbox" aria-labelledby={labelId} tabIndex={-1}
               aria-activedescendant={!search && shown[active] ? optId(active) : undefined}
@@ -119,10 +119,10 @@ export function Field({ label, name, value, onChange, error, type = "text", requ
 }) {
   const errorId = `${name}-error`;
   // Browsers show :focus-visible on text fields even for clicks and taps, so focus is a thicker underline instead of a box
-  const cls = `mt-2 block w-full border-b bg-transparent py-3 text-lg outline-none transition-colors placeholder:text-ink/30 ${error ? "border-red-600 focus:shadow-[0_2px_0_0_var(--color-red-600)]" : "border-border-control hover:border-ink focus:border-ink focus:shadow-[0_2px_0_0_var(--color-ink)]"}`;
+  const cls = `mt-2 block w-full border-b bg-transparent py-3 text-lg outline-none transition-colors placeholder:text-ink/30 ${error ? "border-red-600 focus:shadow-[0_2px_0_0_var(--color-red-600)]" : "border-[var(--border-control)] hover:border-ink focus:border-ink focus:shadow-[0_2px_0_0_var(--color-ink)]"}`;
   return (
     <div>
-      <label htmlFor={name} className="text-sm text-ink/65">{label}{required && <><span className="text-brass-deep" aria-hidden="true"> *</span><span className="sr-only"> (required)</span></>}</label>
+      <label htmlFor={name} className="text-sm text-ink/65">{label}{required && <><span className="text-[var(--fg-accent)]" aria-hidden="true"> *</span><span className="sr-only"> (required)</span></>}</label>
       {multiline
         ? <textarea id={name} name={name} value={value} onChange={(e) => onChange(e.target.value)} rows={4} required={required} aria-required={required || undefined} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} className={`${cls} resize-none`} />
         : <input id={name} name={name} type={type} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} required={required} aria-required={required || undefined} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} className={cls} />}
@@ -391,7 +391,7 @@ export function Form() {
     <div>
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{statusMessage}</div>
       {state === "done" ? (
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className=" bg-ink p-8 text-ivory md:p-12">
+        <motion.div data-surface="ink" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className=" bg-ink p-8 text-ivory md:p-12">
           <span aria-hidden="true" className="grid h-14 w-14 place-items-center rounded-full bg-brass text-2xl text-ink">✓</span>
           <h2 ref={doneHeadingRef} tabIndex={-1} className="mt-8 text-4xl font-semibold tracking-tight outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass md:text-5xl">Thank you, {f.name.split(" ")[0]}.</h2>
           {vendor
@@ -427,7 +427,7 @@ export function Form() {
                   setValidationSummary("");
                   radioRefs.current[nextIdx]?.focus();
                 }}
-                className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition-colors ${f.kind === k ? "border-ink bg-ink text-ivory" : "border-border-control hover:border-ink"}`}
+                className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition-colors ${f.kind === k ? "border-ink bg-ink text-ivory" : "border-[var(--border-control)] hover:border-ink"}`}
               >{t}</button>
             ))}
           </div>

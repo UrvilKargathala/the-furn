@@ -1,18 +1,19 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useTransform, useInView, animate } from "motion/react";
+import { motion, useScroll, useTransform, useInView, useReducedMotion, animate } from "motion/react";
 import { ease } from "./ease";
 import { useSmoothScroll } from "./scroll";
 
 // Words slide up from a mask, staggered. Hidden at 160% so no letter tops peek through the mask's bottom padding. The outer span is what gets observed:
 // the inner words start clipped (invisible), so they can't trigger whileInView themselves.
 export function SplitText({ text, className = "", delay = 0, play }: { text: string; className?: string; delay?: number; play?: boolean }) {
-  const word = { hidden: { y: "160%" }, show: (i: number) => ({ y: 0, transition: { duration: 1, ease, delay: delay + i * 0.06 } }) };
+  const reduced = useReducedMotion();
+  const word = { hidden: { y: "160%" }, show: (i: number) => ({ y: 0, transition: reduced ? { duration: 0 } : { duration: 1, ease, delay: delay + i * 0.06 } }) };
   const trigger = play === undefined
     ? { whileInView: "show", viewport: { once: true } }
     : { animate: play ? "show" : "hidden" };
   return (
-    <motion.span className={className} initial="hidden" {...trigger}>
+    <motion.span className={className} initial={reduced ? false : "hidden"} {...trigger}>
       <span className="sr-only">{text}</span>
       {text.split(" ").map((w, i) => (
         <span key={i} aria-hidden className="-mb-[0.18em] inline-block overflow-hidden pb-[0.3em] align-bottom">

@@ -133,7 +133,7 @@ export function ServiceDetailView({ s }: { s: Service }) {
       </section>
 
       {/* Deliverables */}
-      <section className="bg-ink px-5 py-24 text-ivory md:px-12 md:py-32">
+      <section data-surface="ink" className="bg-ink px-5 py-24 text-ivory md:px-12 md:py-32">
         <div className="grid gap-12 md:grid-cols-[1fr_1.4fr]">
           <div><Label dark>Deliverables</Label><Heading text="What you" accent="get" dark /></div>
           <ul className="grid gap-x-10 sm:grid-cols-2">
@@ -150,7 +150,7 @@ export function ServiceDetailView({ s }: { s: Service }) {
       </section>
 
       {/* Options */}
-      <section className="mt-3 bg-sand px-5 py-24 md:px-12 md:py-32">
+      <section data-surface="sand" className="mt-3 bg-sand px-5 py-24 md:px-12 md:py-32">
         
         <Label>Styles & options</Label>
         <Heading text="Choose what" accent="fits your space" />
@@ -165,12 +165,12 @@ export function ServiceDetailView({ s }: { s: Service }) {
         <div className="mt-16 grid gap-px overflow-hidden bg-ink/10 sm:grid-cols-2 lg:grid-cols-3">
           {s.process.map((p, i) => (
             <Reveal key={p.t} delay={(i % 3) * 0.1} className="bg-ivory p-8 md:p-10">
-              <span className="grid h-12 w-12 place-items-center rounded-full border border-brass-deep text-sm font-semibold text-brass-deep">0{i + 1}</span>
+              <span className="grid h-12 w-12 place-items-center rounded-full border border-[var(--fg-accent)] text-sm font-semibold text-[var(--fg-accent)]">0{i + 1}</span>
               <h3 className="mt-8 text-2xl font-semibold tracking-tight">{p.t}</h3>
               <p className="mt-3 text-lg text-ink/70">{p.d}</p>
             </Reveal>
           ))}
-          <Reveal delay={0.2} className="flex flex-col justify-between bg-brass p-8 text-ink md:p-10">
+          <Reveal delay={0.2} data-surface="brass" className="flex flex-col justify-between bg-brass p-8 text-[var(--fg-primary)] md:p-10">
             <p className="text-2xl font-semibold tracking-tight">Ready to start?</p>
             <a href="#contact" className="group mt-8 inline-flex items-center gap-3 font-semibold"><RollText>Visit our studio to see more</RollText><Arrow /></a>
           </Reveal>

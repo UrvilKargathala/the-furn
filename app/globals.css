@@ -17,6 +17,30 @@
 }
 
 @layer base {
+  [data-surface="ivory"] {
+    --fg-primary: #1b1915;
+    --fg-muted: rgb(27 25 21 / 0.65);
+    --fg-accent: #865322;
+    --border-control: rgb(27 25 21 / 0.50);
+  }
+  [data-surface="sand"] {
+    --fg-primary: #1b1915;
+    --fg-muted: rgb(27 25 21 / 0.65);
+    --fg-accent: #865322;
+    --border-control: rgb(27 25 21 / 0.50);
+  }
+  [data-surface="ink"] {
+    --fg-primary: #f3f1ed;
+    --fg-muted: rgb(243 241 237 / 0.70);
+    --fg-accent: #c7843f;
+    --border-control: rgb(243 241 237 / 0.45);
+  }
+  [data-surface="brass"] {
+    --fg-primary: #1b1915;
+    --fg-muted: rgb(27 25 21 / 0.90);
+    --fg-accent: #1b1915;
+    --border-control: #1b1915;
+  }
   /* Keeps a focused control clear of the fixed header. Set on the controls, not as scroll-padding on html,
      which would add to the scroll-mt-* already on in-page link targets */
   :where(a, button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])) { scroll-margin-top: 6rem; }
@@ -34,6 +58,10 @@
     outline: 2px solid var(--color-ink);
     outline-offset: 4px;
     box-shadow: 0 0 0 2px var(--color-ink), 0 0 0 4px var(--color-ivory);
+  }
+  /* Shared inline link utility with visible default underline (WCAG 2.2 SC 1.4.1) */
+  .link-inline {
+    @apply underline decoration-current/50 underline-offset-4 hover:decoration-current;
   }
 }
 
