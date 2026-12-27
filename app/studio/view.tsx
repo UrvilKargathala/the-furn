@@ -1,5 +1,5 @@
-import { Faqs, Nav, Footer } from "@/components/sections";
-import { SmoothScroll, Reveal, SplitText, ScrollWords, RollText, HeroGrow, BlurIn } from "@/components/motion";
+import { Faqs, PageShell } from "@/components/sections";
+import { Reveal, SplitText, ScrollWords, RollText, HeroGrow, BlurIn } from "@/components/motion";
 import { Button, Label, Heading, Pic } from "@/components/ui";
 import Link from "next/link";
 import { StudioVisit } from "./visit";
@@ -28,9 +28,7 @@ const brands = [
 
 export function StudioView() {
   return (
-    <main>
-      <SmoothScroll />
-      <Nav />
+    <PageShell>
 
       {/* Full-screen hero: a film of our own studio behind the same heading and copy */}
       <section className="relative h-svh overflow-hidden bg-ink text-ivory">
@@ -165,7 +163,6 @@ export function StudioView() {
       </section>
 
       <FinalCta />
-      <Footer />
-    </main>
+    </PageShell>
   );
 }

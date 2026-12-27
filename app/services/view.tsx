@@ -1,6 +1,6 @@
-import { SmoothScroll, Reveal, SplitText, ScrollWords, RollText, WideningImage, BlurIn } from "@/components/motion";
+import { Reveal, SplitText, ScrollWords, RollText, WideningImage, BlurIn } from "@/components/motion";
 import { Button, Label, Heading, Arrow, ArrowIcon, Pic, Breadcrumb } from "@/components/ui";
-import { Nav, Cta, Footer, PageHero, StatsRow, Faqs } from "@/components/sections";
+import { PageShell, Cta, PageHero, StatsRow, Faqs } from "@/components/sections";
 import Link from "next/link";
 import { CONTACT } from "../content/site";
 import { img, STATS } from "../content/site";
@@ -36,9 +36,7 @@ function ServiceCard({ s, i, as: Tag = "h2" }: { s: Service; i: number; as?: "h2
 
 export function ServicesView() {
   return (
-    <main>
-      <SmoothScroll />
-      <Nav light />
+    <PageShell light>
 
       {/* Hero: big split title + stats row (primedecor) */}
       <section className="px-5 pt-40 pb-20 md:px-12 md:pt-48">
@@ -73,8 +71,7 @@ export function ServicesView() {
 
       <WhyUs />
       <Cta />
-      <Footer />
-    </main>
+    </PageShell>
   );
 }
 
@@ -83,9 +80,7 @@ export function ServicesView() {
 export function ServiceDetailView({ s }: { s: Service }) {
   const others = services.filter((o) => o.slug !== s.slug).slice(0, 3);
   return (
-    <main>
-      <SmoothScroll />
-      <Nav light />
+    <PageShell light>
 
       {/* Hero: breadcrumb, title, actions (lunarch) */}
       <section className="px-5 pt-36 pb-16 md:px-12 md:pt-44">
@@ -193,7 +188,6 @@ export function ServiceDetailView({ s }: { s: Service }) {
       </section>
 
       <Cta />
-      <Footer />
-    </main>
+    </PageShell>
   );
 }

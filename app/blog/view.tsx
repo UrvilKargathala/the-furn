@@ -1,6 +1,6 @@
-import { SmoothScroll, Reveal, RollText, WideningImage, BlurIn } from "@/components/motion";
+import { Reveal, RollText, WideningImage, BlurIn } from "@/components/motion";
 import { Button, Label, Heading, ArrowIcon, Pic, Breadcrumb } from "@/components/ui";
-import { Nav, Cta, Footer, PageHero, Faqs } from "@/components/sections";
+import { PageShell, Cta, PageHero, Faqs } from "@/components/sections";
 import Link from "next/link";
 import { guides } from "../content/guides";
 import { getProject } from "../content/projects";
@@ -30,9 +30,7 @@ function GuideCard({ g, i, as: Tag = "h2" }: { g: Guide; i: number; as?: "h2" | 
 
 export function GuidesView() {
   return (
-    <main>
-      <SmoothScroll />
-      <Nav light />
+    <PageShell light>
       <section className="px-5 pt-40 pb-16 md:px-12 md:pt-48">
         <PageHero label="Blog" lines={["Notes from", "the studio."]} />
         <BlurIn delay={0.4}>
@@ -47,8 +45,7 @@ export function GuidesView() {
         </div>
       </section>
       <Cta />
-      <Footer />
-    </main>
+    </PageShell>
   );
 }
 
@@ -57,9 +54,7 @@ export function GuideView({ g }: { g: Guide }) {
   const work = g.projects.map(getProject).filter((p) => p !== undefined);
   const serviceLinks = g.services.map(getService).filter((s) => s !== undefined);
   return (
-    <main>
-      <SmoothScroll />
-      <Nav light />
+    <PageShell light>
 
       {/* Hero: breadcrumb, title, read time */}
       <section className="px-5 pt-36 pb-16 md:px-12 md:pt-44">
@@ -154,7 +149,6 @@ export function GuideView({ g }: { g: Guide }) {
       </section>
 
       <Cta />
-      <Footer />
-    </main>
+    </PageShell>
   );
 }

@@ -63,7 +63,7 @@ export function Nav({ show = true, light = false }: { show?: boolean; light?: bo
         {/* Keyboard focus brings the hidden header back; a tap or click must not, or it would stop hiding on scroll */}
         <div ref={headerBarRef} onFocus={(e) => { if (e.target.matches(":focus-visible")) { setHidden(false); anchor.current = scrollY.get(); } }}
           className={`transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] has-[:focus-visible]:translate-y-0 ${hidden ? "-translate-y-[150%]" : "translate-y-0"}`}>
-        <nav className={`pointer-events-auto flex w-full items-center justify-between gap-10 border-b px-5 text-ivory transition-all duration-700 ease-[cubic-bezier(.22,1,.36,1)] md:px-12 ${clear ? "border-transparent bg-transparent py-4" : "border-ivory/10 bg-ink/80 py-3 backdrop-blur-xl"}`}>
+        <nav aria-label="Primary" className={`pointer-events-auto flex w-full items-center justify-between gap-10 border-b px-5 text-ivory transition-all duration-700 ease-[cubic-bezier(.22,1,.36,1)] md:px-12 ${clear ? "border-transparent bg-transparent py-4" : "border-ivory/10 bg-ink/80 py-3 backdrop-blur-xl"}`}>
           <Logo />
           {/* One pill glides behind whichever link is hovered, and rests on the current page otherwise */}
           <ul onMouseLeave={() => setHover(null)}

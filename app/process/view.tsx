@@ -1,6 +1,6 @@
-import { SmoothScroll, Reveal, SplitText, ParallaxImg, BlurIn } from "@/components/motion";
+import { Reveal, SplitText, ParallaxImg, BlurIn } from "@/components/motion";
 import { Button, Label, Heading } from "@/components/ui";
-import { Nav, Cta, Footer, PageHero } from "@/components/sections";
+import { PageShell, Cta, PageHero } from "@/components/sections";
 import { processDetail } from "../content/services";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -40,9 +40,7 @@ function StepRow({ st, i }: { st: (typeof processDetail)[number]; i: number }) {
 
 export function ProcessView() {
   return (
-    <main>
-      <SmoothScroll />
-      <Nav light />
+    <PageShell light>
 
       <section className="px-5 pt-40 pb-16 md:px-12 md:pt-48">
         <PageHero label="Our process" lines={["From first sketch", "to final handover"]} />
@@ -92,7 +90,6 @@ export function ProcessView() {
       </section>
 
       <Cta />
-      <Footer />
-    </main>
+    </PageShell>
   );
 }

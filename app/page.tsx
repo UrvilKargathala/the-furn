@@ -1,20 +1,18 @@
-import { SmoothScroll, Reveal, RollText } from "@/components/motion";
+import { Reveal, RollText } from "@/components/motion";
 import { Label, Heading, ArrowIcon } from "@/components/ui";
-import { Cta, Footer, Faqs } from "@/components/sections";
+import { Cta, Faqs, Testimonials } from "@/components/sections";
 import Link from "next/link";
 
 import { OurStory } from "./_home/story";
-import { Testimonials } from "@/components/sections";
-import { ServicesSection, FeaturedProjects, Process, HomeIntro } from "./_home/parts";
+import { ServicesSection, FeaturedProjects, Process, HomeShell } from "./_home/parts";
 import { JsonLd, faqLd } from "./seo";
 import { homeFaqs, trustStrip } from "./content/facts";
 
 export default function Home() {
   return (
-    <main>
+    <>
       <JsonLd data={faqLd(homeFaqs, "/")} />
-      <SmoothScroll />
-      <HomeIntro />
+      <HomeShell>
 
       {/* Proof points in one glance (S9): these four numbers only */}
       <ul className="flex flex-wrap justify-center gap-x-8 gap-y-2 border-b border-ink/10 px-5 py-5 text-center text-sm font-semibold tracking-[0.12em] text-ink/70 uppercase md:px-12">
@@ -57,7 +55,7 @@ export default function Home() {
       <Faqs name="THE FURN" accent="THE FURN" faqs={homeFaqs} links={[{ t: "How a modular kitchen comes together", href: "/blog/modular-kitchen-process" }, { t: "Kitchen layouts", href: "/blog/kitchen-layouts" }, { t: "All articles", href: "/blog" }]} />
 
       <Cta />
-      <Footer />
-    </main>
+      </HomeShell>
+    </>
   );
 }
