@@ -144,6 +144,12 @@ test.describe("Semantic markup and ARIA structure (WCAG 2.2 A/AA)", () => {
     await expect(buttons.first()).toHaveAttribute("aria-pressed", "true");
     await expect(buttons.nth(1)).toHaveAttribute("aria-pressed", "false");
 
+    // The keyboard outline reaches 6px outside a button, so the scrolling row must not cut it off
+    await expect(group).toHaveCSS("overflow-x", "visible");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(group).toHaveCSS("padding-top", "8px");
+    await page.setViewportSize({ width: 1440, height: 900 });
+
     const status = page.locator('main [role="status"][aria-live="polite"]');
     await expect(status).toContainText(/Showing all \d+ projects?/);
 
