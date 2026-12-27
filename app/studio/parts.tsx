@@ -103,7 +103,7 @@ export function Journey() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useSmoothScroll({ target: ref, offset: ["start 70%", "end 60%"] });
   return (
-    <div ref={ref} className="relative ml-2">
+    <div ref={ref} className="relative ml-2 min-w-0">
       <span aria-hidden className="absolute top-0 bottom-0 left-0 w-px bg-ink/15" />
       <motion.span aria-hidden style={{ scaleY: scrollYProgress }} className="absolute top-0 bottom-0 left-0 w-px origin-top bg-brass" />
       <ol>{journey.map((j, i) => <Milestone key={j.y} j={j} i={i} p={scrollYProgress} />)}</ol>

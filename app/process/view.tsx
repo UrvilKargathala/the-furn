@@ -10,8 +10,8 @@ function StepRow({ st, i }: { st: (typeof processDetail)[number]; i: number }) {
   const flip = i % 2 === 1;
   return (
     <section id={`step-${i + 1}`} className="scroll-mt-24 border-t border-ink/15 py-16 md:py-28">
-      <div className={`grid items-center gap-10 md:grid-cols-2 md:gap-20 ${flip ? "md:[&>*:first-child]:order-2" : ""}`}>
-        <div>
+      <div className={`grid items-center gap-10 @[48rem]:grid-cols-2 @[48rem]:gap-x-[min(5rem,6vw)] @[48rem]:gap-y-20 ${flip ? "@[48rem]:[&>*:first-child]:order-2" : ""}`}>
+        <div className="min-w-0">
           <Reveal>
             <p className="flex items-baseline gap-4">
               <span className="text-7xl leading-none font-bold tracking-tighter text-brass-deep md:text-9xl">{pad(i + 1)}</span>
@@ -32,7 +32,7 @@ function StepRow({ st, i }: { st: (typeof processDetail)[number]; i: number }) {
             </div>
           </Reveal>
         </div>
-        <ParallaxImg src={st.i} alt={st.t} quality={90} className="aspect-[4/5] w-full md:aspect-[4/5]" />
+        <ParallaxImg src={st.i} alt={st.t} quality={90} className="aspect-[4/5] w-full min-w-0 md:aspect-[4/5]" />
       </div>
     </section>
   );
@@ -68,8 +68,10 @@ export function ProcessView() {
         </BlurIn>
       </section>
 
-      <div className="px-5 md:px-12">
-        {processDetail.map((st, i) => <StepRow key={st.t} st={st} i={i} />)}
+      <div className="@container">
+        <div className="px-5 md:px-[min(3rem,4vw)]">
+          {processDetail.map((st, i) => <StepRow key={st.t} st={st} i={i} />)}
+        </div>
       </div>
 
       {/* What stays the same at every step */}

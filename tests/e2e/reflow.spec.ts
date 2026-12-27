@@ -51,3 +51,36 @@ test.describe("No sideways scrolling on very small phones (WCAG 2.2 SC 1.4.10)",
     });
   }
 });
+
+test.describe("No sideways scrolling at 200% text size (WCAG 2.2 SC 1.4.4)", () => {
+  test.beforeEach(async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "Text-resize suite sets explicit viewport once under desktop project");
+    await page.route((url) => url.hostname !== "127.0.0.1", (route) => route.abort());
+    await page.route("**/api/contact", (route) => route.abort());
+  });
+
+  for (const route of CANONICAL_ROUTES) {
+    test(`no horizontal overflow at 1280x800 and 200% text size on ${route}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto(route);
+      await waitForPageReady(page);
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            document.documentElement.style.fontSize = "200%";
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+          }),
+      );
+
+      const { scrollWidth, innerWidth } = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+
+      expect(
+        scrollWidth,
+        `${route} overflowed horizontally at 1280x800 and 200% text size (scrollWidth=${scrollWidth}, innerWidth=${innerWidth})`,
+      ).toBeLessThanOrEqual(innerWidth);
+    });
+  }
+});
