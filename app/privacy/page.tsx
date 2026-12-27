@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { pageMeta, webPageLd, JsonLd } from "../seo";
-import { Nav, Footer } from "@/components/sections";
+import { PageShell } from "@/components/sections";
 import { BUSINESS, CONTACT } from "../content/site";
 
 const page = {
@@ -66,8 +66,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={webPageLd({ ...page, type: "WebPage" })} />
-      <main>
-        <Nav light />
+      <PageShell light smoothScroll={false}>
         <article className="mx-auto max-w-3xl px-5 pt-40 pb-24 md:px-12 md:pt-48">
           <p className="text-xs font-semibold tracking-[0.25em] text-ink/65 uppercase">Legal</p>
           <h1 className="mt-4 text-5xl leading-[1.05] font-semibold tracking-tight md:text-7xl">Privacy Policy</h1>
@@ -84,8 +83,7 @@ export default function Page() {
             Questions? Email <a href={`mailto:${CONTACT.email}`} className="underline underline-offset-4">{CONTACT.email}</a> or call <a href={CONTACT.phone.href} className="underline underline-offset-4">{CONTACT.phone.label}</a>.
           </p>
         </article>
-        <Footer />
-      </main>
+      </PageShell>
     </>
   );
 }

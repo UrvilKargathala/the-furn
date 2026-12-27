@@ -1,7 +1,7 @@
 "use client";
 import { SplitText, motion, useTransform, ease, MotionPic, useSmoothScroll, scrollToY, phoneSkip } from "@/components/motion";
 import { Loader } from "./loader";
-import { Nav } from "@/components/sections";
+import { PageShell } from "@/components/sections";
 import { Button, ArrowIcon, Pic } from "@/components/ui";
 import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react";
 import { preload } from "react-dom";
@@ -365,7 +365,7 @@ export function Hero({ ready }: { ready: boolean }) {
 let loaderPlayed = false;
 
 // Intro loader, nav and hero share one "ready" flag: the nav and hero animate in once the loader lifts
-export function HomeIntro() {
+export function HomeShell({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(() => loaderPlayed);
   const [gone, setGone] = useState(() => loaderPlayed);
   const reveal = useCallback(() => { loaderPlayed = true; setReady(true); }, []);
@@ -373,8 +373,10 @@ export function HomeIntro() {
   return (
     <>
       {!gone && <Loader onReveal={reveal} onDone={done} />}
-      <Nav show={ready} />
-      <Hero ready={ready} />
+      <PageShell showNav={ready}>
+        <Hero ready={ready} />
+        {children}
+      </PageShell>
     </>
   );
 }

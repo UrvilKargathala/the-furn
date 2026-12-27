@@ -1,5 +1,5 @@
-import { SmoothScroll, Reveal, HeroGrow, BlurIn } from "@/components/motion";
-import { Nav, Footer, PageHero } from "@/components/sections";
+import { Reveal, HeroGrow, BlurIn } from "@/components/motion";
+import { PageShell, PageHero } from "@/components/sections";
 import { Pic } from "@/components/ui";
 import { BUSINESS, CONTACT, STATS } from "../content/site";
 import { Form, JumpTo } from "./form";
@@ -40,9 +40,7 @@ function Trust() {
 
 export function ContactView() {
   return (
-    <main>
-      <SmoothScroll />
-      <Nav light />
+    <PageShell light>
 
       {/* Photo first: one of our own projects behind the heading */}
       <section className="relative h-[56svh] overflow-hidden bg-ink text-ivory md:h-[80svh]">
@@ -81,8 +79,6 @@ export function ContactView() {
           </Reveal>
         </div>
       </section>
-
-      <Footer />
-    </main>
+    </PageShell>
   );
 }

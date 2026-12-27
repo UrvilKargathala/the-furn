@@ -43,7 +43,7 @@ export function Footer() {
           <div className="grid gap-12 lg:grid-cols-[1.1fr_2fr] lg:gap-14">
             <Reveal>
               <p className="max-w-md text-2xl leading-snug font-medium tracking-tight md:text-3xl lg:max-w-sm">Tailored modular furniture, designed for the way you live.</p>
-              <p className="mt-10 text-sm font-semibold tracking-[0.25em] uppercase lg:mt-12">Follow us</p>
+              <h2 className="mt-10 text-sm font-semibold tracking-[0.25em] uppercase lg:mt-12">Follow us</h2>
               <ul className="mt-5 flex flex-wrap gap-3">
                 {social.map((s) => (
                   <li key={s.n}>
@@ -55,19 +55,23 @@ export function Footer() {
             </Reveal>
             <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-[0.8fr_1.1fr_1.5fr] md:gap-10">
               <Reveal delay={0.1}>
-                <p className="mb-5 text-xs font-semibold tracking-[0.2em] text-ivory/65 uppercase">Menu</p>
-                <ul className="space-y-0.5 text-base md:text-lg">
-                  {links.map(([t, h]) => <li key={t}><Link href={h} className="group inline-flex min-h-11 items-center text-ivory/85 hover:text-ivory"><RollText>{t}</RollText></Link></li>)}
-                </ul>
+                <nav aria-labelledby="footer-menu-heading">
+                  <h2 id="footer-menu-heading" className="mb-5 text-xs font-semibold tracking-[0.2em] text-ivory/65 uppercase">Menu</h2>
+                  <ul className="space-y-0.5 text-base md:text-lg">
+                    {links.map(([t, h]) => <li key={t}><Link href={h} className="group inline-flex min-h-11 items-center text-ivory/85 hover:text-ivory"><RollText>{t}</RollText></Link></li>)}
+                  </ul>
+                </nav>
               </Reveal>
               <Reveal delay={0.2}>
-                <p className="mb-5 text-xs font-semibold tracking-[0.2em] text-ivory/65 uppercase">Services</p>
-                <ul className="space-y-0.5 text-base md:text-lg">
-                  {services.map((s) => <li key={s.slug}><Link href={`/services/${s.slug}`} className="group inline-flex min-h-11 items-center text-ivory/85 hover:text-ivory"><RollText>{s.t}</RollText></Link></li>)}
-                </ul>
+                <nav aria-labelledby="footer-services-heading">
+                  <h2 id="footer-services-heading" className="mb-5 text-xs font-semibold tracking-[0.2em] text-ivory/65 uppercase">Services</h2>
+                  <ul className="space-y-0.5 text-base md:text-lg">
+                    {services.map((s) => <li key={s.slug}><Link href={`/services/${s.slug}`} className="group inline-flex min-h-11 items-center text-ivory/85 hover:text-ivory"><RollText>{s.t}</RollText></Link></li>)}
+                  </ul>
+                </nav>
               </Reveal>
               <Reveal delay={0.3} className="col-span-2 md:col-span-1">
-                <p className="mb-5 text-xs font-semibold tracking-[0.2em] text-ivory/65 uppercase">Contact</p>
+                <h2 className="mb-5 text-xs font-semibold tracking-[0.2em] text-ivory/65 uppercase">Contact</h2>
                 <ul className="space-y-5">
                   {contact.map(([k, v, href]) => (
                     <li key={k}>

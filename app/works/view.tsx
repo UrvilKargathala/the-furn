@@ -1,6 +1,6 @@
-import { SmoothScroll, Reveal, SplitText, ScrollWords, RollText, WideningImage, BlurIn } from "@/components/motion";
+import { Reveal, SplitText, ScrollWords, RollText, WideningImage, BlurIn } from "@/components/motion";
 import { Label, Heading, Arrow, ArrowIcon, Pic, Breadcrumb } from "@/components/ui";
-import { Nav, Cta, Footer, PageHero, EnquiryBand } from "@/components/sections";
+import { PageShell, Cta, PageHero, EnquiryBand } from "@/components/sections";
 import Link from "next/link";
 import { projects } from "../content/projects";
 
@@ -9,9 +9,7 @@ import { Spotlight, ProjectVideo, WorksFilter, ProjectGallery } from "./parts";
 
 export function WorksView() {
   return (
-    <main>
-      <SmoothScroll />
-      <Nav light />
+    <PageShell light>
 
       <section className="px-5 pt-40 pb-14 md:px-12 md:pt-48">
         
@@ -31,8 +29,7 @@ export function WorksView() {
       </section>
 
       <Cta />
-      <Footer />
-    </main>
+    </PageShell>
   );
 }
 
@@ -44,9 +41,7 @@ export function WorkDetailView({ p }: { p: Project }) {
   const meta = [["Category", p.c], ["Service", p.service], ["Year", p.y], ["Location", p.l && `${p.l}, India`], ["Area", p.area]].filter(([, v]) => v);
   const story = [["Overview", p.overview], ["The challenge", p.challenge], ["Our solution", p.solution]].filter(([, v]) => v);
   return (
-    <main>
-      <SmoothScroll />
-      <Nav light />
+    <PageShell light>
 
       {/* Title + tagline (primedecor) and spec table (homespaceid) */}
       <section className="px-5 pt-36 pb-16 md:px-12 md:pt-44">
@@ -151,7 +146,6 @@ export function WorkDetailView({ p }: { p: Project }) {
       </Link>
 
       <Cta />
-      <Footer />
-    </main>
+    </PageShell>
   );
 }
