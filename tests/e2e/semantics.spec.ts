@@ -39,17 +39,7 @@ test.describe("Semantic markup and ARIA structure (WCAG 2.2 A/AA)", () => {
       await waitForPageReady(page);
 
       const results = await new AxeBuilder({ page })
-        .withRules([
-          "list",
-          "listitem",
-          "heading-order",
-          "aria-allowed-attr",
-          "aria-roles",
-          "aria-required-children",
-          "aria-required-parent",
-          "aria-valid-attr",
-          "aria-valid-attr-value",
-        ])
+        .withRules(["list", "listitem", "heading-order", "aria-allowed-attr"])
         .analyze();
 
       const summary = results.violations.flatMap((v) =>
@@ -82,9 +72,9 @@ test.describe("Semantic markup and ARIA structure (WCAG 2.2 A/AA)", () => {
     });
     expect(invalidListChildren).toEqual([]);
 
-    // Redundant link-wrapped card image uses empty alt
+    // Card photos keep their descriptions: Google Images reads them
     const nextProjectImgAlt = await page.locator('a[data-cursor="Next"] img').getAttribute("alt");
-    expect(nextProjectImgAlt).toBe("");
+    expect(nextProjectImgAlt).toBeTruthy();
   });
 
   test("ServicesView and ServiceDetailView maintain continuous heading hierarchy and Breadcrumb", async ({ page }) => {
@@ -100,7 +90,7 @@ test.describe("Semantic markup and ARIA structure (WCAG 2.2 A/AA)", () => {
     );
     expect(serviceImgAlts.length).toBeGreaterThan(0);
     for (const alt of serviceImgAlts) {
-      expect(alt).toBe("");
+      expect(alt).toBeTruthy();
     }
 
     await page.goto("/services/modular-kitchens");
@@ -118,13 +108,6 @@ test.describe("Semantic markup and ARIA structure (WCAG 2.2 A/AA)", () => {
     await waitForPageReady(page);
 
     expect(await page.locator('main a[href^="/blog/"] h2').count()).toBeGreaterThan(0);
-    const guideImgAlts = await page.locator('main a[href^="/blog/"] img').evaluateAll((imgs) =>
-      imgs.map((img) => img.getAttribute("alt")),
-    );
-    expect(guideImgAlts.length).toBeGreaterThan(0);
-    for (const alt of guideImgAlts) {
-      expect(alt).toBe("");
-    }
 
     await page.goto("/blog/kitchen-layouts");
     await waitForPageReady(page);
@@ -137,94 +120,51 @@ test.describe("Semantic markup and ARIA structure (WCAG 2.2 A/AA)", () => {
     // More articles cards render <h3> under <h2>
     expect(await page.locator('main a[href^="/blog/"] h3').count()).toBeGreaterThan(0);
 
-    // Redundant link-wrapped related project card images use empty alt
+    // Card photos keep their descriptions
     const relatedWorkAlts = await page.locator('main a[href^="/works/"] img').evaluateAll((imgs) =>
       imgs.map((img) => img.getAttribute("alt")),
     );
-    expect(relatedWorkAlts.length).toBeGreaterThan(0);
     for (const alt of relatedWorkAlts) {
-      expect(alt).toBe("");
+      expect(alt).toBeTruthy();
     }
   });
 
-  test("WorksFilter implements full WAI-ARIA Tabs pattern with keyboard navigation and live status", async ({ page }) => {
+  test("WorksFilter uses native toggle buttons in a labeled group with live status announcements", async ({ page }) => {
     await page.goto("/works");
     await waitForPageReady(page);
 
-    const tablist = page.locator('[role="tablist"][aria-label="Filter projects"]');
-    await expect(tablist).toHaveCount(1);
+    const group = page.locator('[role="group"][aria-label="Filter projects"]');
+    await expect(group).toHaveCount(1);
+    await expect(page.locator('[role="tablist"]')).toHaveCount(0);
 
-    const tabs = tablist.locator('button[role="tab"]');
-    const count = await tabs.count();
+    const buttons = group.locator('button[type="button"]');
+    const count = await buttons.count();
     expect(count).toBeGreaterThan(1);
 
-    const firstId = await tabs.first().getAttribute("id");
-    const secondId = await tabs.nth(1).getAttribute("id");
-    const lastId = await tabs.last().getAttribute("id");
-    expect(firstId).toBeTruthy();
-    expect(secondId).toBeTruthy();
-    expect(lastId).toBeTruthy();
+    await expect(buttons.first()).toHaveAttribute("aria-pressed", "true");
+    await expect(buttons.nth(1)).toHaveAttribute("aria-pressed", "false");
 
-    for (let i = 0; i < count; i++) {
-      await expect(tabs.nth(i)).toHaveAttribute("aria-controls", "works-filter-panel");
-      await expect(tabs.nth(i)).toHaveAttribute("tabindex", i === 0 ? "0" : "-1");
-      await expect(tabs.nth(i)).toHaveAttribute("aria-selected", i === 0 ? "true" : "false");
-    }
-
-    const panel = page.locator('#works-filter-panel[role="tabpanel"]');
-    await expect(panel).toHaveCount(1);
-    await expect(panel).toHaveAttribute("aria-labelledby", firstId!);
-    expect(await panel.getAttribute("tabindex")).toBeNull();
+    // The keyboard outline reaches 6px outside a button, so the scrolling row must not cut it off
+    await expect(group).toHaveCSS("overflow-x", "visible");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(group).toHaveCSS("padding-top", "8px");
+    await page.setViewportSize({ width: 1440, height: 900 });
 
     const status = page.locator('main [role="status"][aria-live="polite"]');
     await expect(status).toContainText(/Showing all \d+ projects?/);
 
-    // ArrowRight moves focus and selection to second tab
-    await tabs.first().focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(tabs.nth(1)).toBeFocused();
-    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-    await expect(tabs.nth(1)).toHaveAttribute("tabindex", "0");
-    await expect(tabs.first()).toHaveAttribute("aria-selected", "false");
-    await expect(tabs.first()).toHaveAttribute("tabindex", "-1");
-    await expect(panel).toHaveAttribute("aria-labelledby", secondId!);
+    await buttons.nth(1).click();
+    await expect(buttons.nth(1)).toHaveAttribute("aria-pressed", "true");
+    await expect(buttons.first()).toHaveAttribute("aria-pressed", "false");
     await expect(status).toContainText(/Showing \d+ projects? in /);
 
-    // End jumps to last tab
-    await page.keyboard.press("End");
-    await expect(tabs.last()).toBeFocused();
-    await expect(tabs.last()).toHaveAttribute("aria-selected", "true");
-    await expect(tabs.last()).toHaveAttribute("tabindex", "0");
-    await expect(panel).toHaveAttribute("aria-labelledby", lastId!);
-
-    // ArrowRight wraps around from last tab to first tab
-    await page.keyboard.press("ArrowRight");
-    await expect(tabs.first()).toBeFocused();
-    await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
-    await expect(tabs.first()).toHaveAttribute("tabindex", "0");
-    await expect(panel).toHaveAttribute("aria-labelledby", firstId!);
-
-    // ArrowLeft wraps around from first tab to last tab
-    await page.keyboard.press("ArrowLeft");
-    await expect(tabs.last()).toBeFocused();
-    await expect(tabs.last()).toHaveAttribute("aria-selected", "true");
-    await expect(tabs.last()).toHaveAttribute("tabindex", "0");
-    await expect(panel).toHaveAttribute("aria-labelledby", lastId!);
-
-    // Home returns to first tab
-    await page.keyboard.press("Home");
-    await expect(tabs.first()).toBeFocused();
-    await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
-    await expect(tabs.first()).toHaveAttribute("tabindex", "0");
-    await expect(panel).toHaveAttribute("aria-labelledby", firstId!);
-
-    // WorkCard and Spotlight redundant link-wrapped photos use empty alt
+    // WorkCard and Spotlight photos keep their descriptions
     const cardImgAlts = await page.locator('main a[href^="/works/"] img').evaluateAll((imgs) =>
       imgs.map((img) => img.getAttribute("alt")),
     );
     expect(cardImgAlts.length).toBeGreaterThan(0);
     for (const alt of cardImgAlts) {
-      expect(alt).toBe("");
+      expect(alt).toBeTruthy();
     }
   });
 

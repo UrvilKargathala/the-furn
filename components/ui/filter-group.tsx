@@ -28,11 +28,12 @@ export function FilterGroup({
 }: FilterGroupProps) {
   return (
     <>
+      {/* The space above (-mt-2 py-2) keeps the keyboard outline from being cut off by the sideways scroll */}
       <div
         role="group"
         aria-label={label}
         data-lenis-prevent
-        className={`-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 ${className}`.trim()}
+        className={`-mx-5 -mt-2 flex gap-2 overflow-x-auto px-5 py-2 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 ${className}`.trim()}
       >
         {options.map((opt) => {
           const active = value === opt.value;

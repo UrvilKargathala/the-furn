@@ -1,7 +1,7 @@
 "use client";
 import { Reveal, SplitText, motion, useTransform, ease, MotionPic, useSmoothScroll } from "@/components/motion";
-import { Label, ArrowIcon, Pic, useModalFocus } from "@/components/ui";
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { Label, ArrowIcon, Pic, FilterGroup, useModalFocus } from "@/components/ui";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, useInView } from "motion/react";
 import { projects, workCats } from "../content/projects";
@@ -14,7 +14,7 @@ export function WorkCard({ p, big }: { p: Project; big: boolean }) {
   return (
     <Link href={`/works/${p.slug}`} data-cursor="View" className="group block">
       <div className={`relative aspect-[4/3] overflow-hidden bg-ink ${big ? "md:aspect-[16/10]" : "md:aspect-[4/5]"}`}>
-        <Pic src={p.i} alt="" sizes="(min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
+        <Pic src={p.i} alt={p.n} sizes="(min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 translate-y-full bg-ivory py-3 text-ink transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-y-0">
           <div className="flex w-max animate-marquee gap-8 text-sm font-semibold tracking-[0.15em] whitespace-nowrap uppercase">
             {Array.from({ length: 12 }, (_, k) => <span key={k}>See project details <span className="text-brass">↗</span></span>)}
@@ -40,7 +40,7 @@ export function Spotlight({ p }: { p: Project }) {
   return (
     <Link ref={ref} href={`/works/${p.slug}`} data-cursor="View" className="group relative flex h-svh flex-col justify-between overflow-hidden bg-ink p-6 text-ivory md:p-12">
       { }
-      <MotionPic src={p.i} alt="" style={{ y, scale: 1.25 }} className="absolute inset-0 h-full w-full object-cover opacity-80 transition-opacity duration-700 group-hover:opacity-100" />
+      <MotionPic src={p.i} alt={p.n} style={{ y, scale: 1.25 }} className="absolute inset-0 h-full w-full object-cover opacity-80 transition-opacity duration-700 group-hover:opacity-100" />
       <div className="absolute inset-0 bg-linear-to-b from-ink/60 via-transparent to-ink/70" />
       <Reveal className="relative max-w-2xl"><p className="text-2xl leading-snug font-medium md:text-4xl">{p.d}</p></Reveal>
       <div className="relative">
@@ -209,93 +209,39 @@ export function GalleryGrid({ p, onOpen }: { p: Project; onOpen: (i: number) => 
   );
 }
 
-const workTabId = (cat: string) =>
-  `works-tab-${cat.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
-
-// Filter tabs (WAI-ARIA Tabs pattern with sliding active pill) and the editorial grid: every fifth card spans two columns
+// Filter buttons (active pill slides between them) and the editorial grid: every fifth card spans two columns
 export function WorksFilter() {
   const [cat, setCat] = useState("All");
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const shown = projects.filter((p) => cat === "All" || p.cat === cat);
   const statusMessage =
     cat === "All"
       ? `Showing all ${shown.length} ${shown.length === 1 ? "project" : "projects"}`
       : `Showing ${shown.length} ${shown.length === 1 ? "project" : "projects"} in ${cat}`;
-
-  const handleTabKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>, idx: number) => {
-    const count = workCats.length;
-    let nextIdx: number | null = null;
-    if (e.key === "ArrowRight") nextIdx = (idx + 1) % count;
-    else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + count) % count;
-    else if (e.key === "Home") nextIdx = 0;
-    else if (e.key === "End") nextIdx = count - 1;
-
-    if (nextIdx === null) return;
-    e.preventDefault();
-    setCat(workCats[nextIdx].c);
-    tabRefs.current[nextIdx]?.focus();
-  };
-
   return (
-    <section className="px-5 pb-24 md:px-12 md:pb-32">
-      <Reveal>
-        <div
-          role="tablist"
-          aria-label="Filter projects"
-          data-lenis-prevent
-          className="-mx-5 -mt-2 flex gap-2 overflow-x-auto px-5 py-2 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
-        >
-          {workCats.map(({ c, n }, idx) => {
-            const active = cat === c;
-            return (
-              <button
-                key={c}
-                ref={(el) => {
-                  tabRefs.current[idx] = el;
-                }}
-                id={workTabId(c)}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-controls="works-filter-panel"
-                tabIndex={active ? 0 : -1}
-                onClick={() => setCat(c)}
-                onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`relative shrink-0 rounded-full border px-5 py-2 text-sm font-medium transition-colors ${active ? "border-ink text-ivory" : "border-border-control hover:border-ink"}`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="work-tab"
-                    className="absolute inset-0 rounded-full bg-ink"
-                    transition={{ duration: 0.5, ease }}
-                  />
-                )}
-                <span className="relative">
-                  {c} <span className={active ? "text-ivory/70" : "text-ink/65"}>{n}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-          {statusMessage}
-        </div>
-      </Reveal>
+        <section className="px-5 pb-24 md:px-12 md:pb-32">
+          <Reveal>
+            <FilterGroup
+              label="Filter projects"
+              options={workCats.map(({ c, n }) => ({ value: c, label: c, count: n }))}
+              value={cat}
+              onChange={setCat}
+              statusMessage={statusMessage}
+              layoutId="work-tab"
+            />
+          </Reveal>
 
-      {/* Editorial grid (yoo): every fifth card spans two columns */}
-      <div role="tabpanel" id="works-filter-panel" aria-labelledby={workTabId(cat)}>
-        <motion.div layout className="mt-12 grid items-start gap-x-6 gap-y-14 md:grid-cols-3">
-          <AnimatePresence mode="popLayout">
-            {shown.map((p, k) => (
-              <motion.div key={p.slug} layout initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.92 }}
-                transition={{ duration: 0.7, ease, delay: k * 0.05 }} className={k % 5 === 0 ? "md:col-span-2" : ""}>
-                <WorkCard p={p} big={k % 5 === 0} />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
-      </div>
-    </section>
+          {/* Editorial grid (yoo): every fifth card spans two columns */}
+          <motion.div layout className="mt-12 grid items-start gap-x-6 gap-y-14 md:grid-cols-3">
+            <AnimatePresence mode="popLayout">
+              {shown.map((p, k) => (
+                <motion.div key={p.slug} layout initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.92 }}
+                  transition={{ duration: 0.7, ease, delay: k * 0.05 }} className={k % 5 === 0 ? "md:col-span-2" : ""}>
+                  <WorkCard p={p} big={k % 5 === 0} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        </section>
   );
 }
 

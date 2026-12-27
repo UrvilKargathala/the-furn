@@ -15,7 +15,7 @@ function ServiceCard({ s, i, as: Tag = "h2" }: { s: Service; i: number; as?: "h2
   return (
     <Link href={`/services/${s.slug}`} className="group block">
       <div className="relative aspect-[4/3] overflow-hidden bg-ink">
-        <Pic src={img(s.i, 1400)} alt="" sizes="(min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
+        <Pic src={img(s.i, 1400)} alt={s.t} sizes="(min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
         <div aria-hidden className="absolute inset-x-0 top-1/2 -translate-y-1/2 scale-y-0 overflow-hidden bg-ivory py-3 text-ink transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-y-100">
           <div className="flex w-max animate-marquee gap-8 text-sm font-semibold tracking-[0.15em] whitespace-nowrap uppercase">
             {Array.from({ length: 12 }, (_, k) => <span key={k}>Explore {s.t} <span className="text-brass">↗</span></span>)}
