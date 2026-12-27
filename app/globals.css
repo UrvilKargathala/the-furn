@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Phones held sideways: wide but very short, so tablet sizes do not fit */
+@custom-variant short (@media (min-width: 35rem) and (max-height: 500px));
+
 @theme {
   --color-ivory: #f3f1ed;
   --color-sand: #e7e1d8;
