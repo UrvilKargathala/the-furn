@@ -52,13 +52,22 @@ services:
     command:
       - |
         while true; do
-          f=/backups/furn_whatsapp_$$(date +%Y-%m-%d_%H%M).sql.gz
-          if pg_dump -h db -U furn -d furn_whatsapp | gzip > "$$f.tmp" && [ -s "$$f.tmp" ]; then
-            mv "$$f.tmp" "$$f" && echo "backup ok $$f $$(du -h "$$f" | cut -f1)"
+          rm -f /backups/furn_whatsapp_*.tmp
+          ts=$$(date +%Y-%m-%d_%H%M)
+          f=/backups/furn_whatsapp_$$ts.sql.gz
+          tmp_sql=/backups/furn_whatsapp_$$ts.sql.tmp
+          if pg_dump -h db -U furn -d furn_whatsapp -f "$$tmp_sql" \
+            && [ -s "$$tmp_sql" ] \
+            && gzip -c "$$tmp_sql" > "$$f.tmp" \
+            && gzip -t "$$f.tmp" \
+            && rm -f "$$tmp_sql" \
+            && mv "$$f.tmp" "$$f"; then
+            echo "backup ok $$f $$(du -h "$$f" | cut -f1)"
+            find /backups -name 'furn_whatsapp_*.sql.gz' -mtime +14 -delete
           else
+            rm -f "$$tmp_sql" "$$f.tmp"
             echo "backup FAILED $$(date)"
           fi
-          find /backups -name 'furn_whatsapp_*' -mtime +14 -delete
           sleep 86400
         done
     depends_on:
