@@ -16,7 +16,7 @@ function GuideCard({ g, i, as: Tag = "h2" }: { g: Guide; i: number; as?: "h2" | 
   return (
     <Link href={`/blog/${g.slug}`} className="group block">
       <div className="relative aspect-[4/3] overflow-hidden bg-ink">
-        <Pic src={photoOf(g)} alt={g.t} sizes="(min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
+        <Pic src={photoOf(g)} alt="" sizes="(min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
         <span className="absolute top-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-ivory/90 text-ink backdrop-blur transition-transform duration-500 group-hover:rotate-45">
           <ArrowIcon />
         </span>
@@ -129,7 +129,7 @@ export function GuideView({ g }: { g: Guide }) {
               <Reveal key={p.slug} delay={i * 0.08}>
                 <Link href={`/works/${p.slug}`} className="group block">
                   <div className="aspect-[4/5] overflow-hidden bg-ink">
-                    <Pic src={p.i} alt={`${p.n} by THE FURN`} sizes="(min-width: 1024px) 25vw, 50vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105" />
+                    <Pic src={p.i} alt="" sizes="(min-width: 1024px) 25vw, 50vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105" />
                   </div>
                   <p className="mt-4 text-xl font-semibold tracking-tight">{p.n}</p>
                   <p className="text-ink/65">{p.c}{p.l ? `, ${p.l}` : ""}</p>
