@@ -16,8 +16,11 @@ async function openStudio(page: Page) {
     } as typeof put;
   });
   await page.goto("/studio");
-  await page.locator(GLOBE).scrollIntoViewIfNeeded();
-  await expect.poll(() => draws(page)).toBeGreaterThan(0);
+  // The site returns to the top once its scripts start, so on a slow machine an early scroll is undone: try until it is drawn
+  await expect(async () => {
+    await page.locator(GLOBE).scrollIntoViewIfNeeded();
+    expect(await draws(page)).toBeGreaterThan(0);
+  }).toPass({ timeout: 15_000 });
 }
 const draws = (page: Page) => page.evaluate(() => (window as unknown as { globeDraws: { count: number } }).globeDraws.count);
 
