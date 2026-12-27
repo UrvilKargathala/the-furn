@@ -7,6 +7,16 @@ import { motion, useScroll, useTransform, useSpring } from "motion/react";
 let backForward = false;
 if (typeof window !== "undefined") window.addEventListener("popstate", () => { backForward = true; });
 
+// The page the visitor arrived on. On a slow phone they may already be scrolling before this code runs,
+// so arriving never moves them. A refresh is not an arrival: it still aims for the top.
+let arrivedOn = typeof window === "undefined" ? null : location.pathname;
+function isArrival() {
+  const arrival = arrivedOn === location.pathname;
+  arrivedOn = null;
+  const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  return arrival && entry?.type !== "reload";
+}
+
 let activeLenis: Lenis | null = null;
 let scrollLockCount = 0;
 
@@ -42,7 +52,8 @@ export function scrollToY(top: number) {
 
 export function SmoothScroll() {
   useEffect(() => {
-    if (!backForward && !location.hash) window.scrollTo(0, 0);
+    const arrival = isArrival();
+    if (!backForward && !location.hash) { if (!arrival) window.scrollTo(0, 0); }
     // Pages with a slug arrive hidden behind their loading state, so the browser can look for the #section
     // before it is visible and give up. Finish the jump, unless the visitor has already scrolled.
     else if (!backForward && window.scrollY === 0) document.getElementById(location.hash.slice(1))?.scrollIntoView();
