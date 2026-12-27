@@ -91,7 +91,7 @@ export function CitiesMap() {
         </div>
         <div className="mx-auto w-full max-w-3xl md:-my-20">
           <Globe cities={cities} coords={CITY_COORDS} hub={HUB} active={active} onSelect={setActive}
-            label={`Globe showing the cities we serve: ${cities.join(", ")}. Drag, use arrow keys and Home, or use the rotation buttons to spin.`} />
+            label={`Globe showing the cities we serve: ${cities.join(", ")}. Drag to spin.`} />
         </div>
       </div>
     </section>
