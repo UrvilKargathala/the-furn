@@ -14,7 +14,7 @@ export function WorkCard({ p, big }: { p: Project; big: boolean }) {
   return (
     <Link href={`/works/${p.slug}`} data-cursor="View" className="group block">
       <div className={`relative aspect-[4/3] overflow-hidden bg-ink ${big ? "md:aspect-[16/10]" : "md:aspect-[4/5]"}`}>
-        <Pic src={p.i} alt="" sizes="(min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
+        <Pic src={p.i} alt={p.n} sizes="(min-width: 768px) 50vw, 100vw" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 translate-y-full bg-ivory py-3 text-ink transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-y-0">
           <div className="flex w-max animate-marquee gap-8 text-sm font-semibold tracking-[0.15em] whitespace-nowrap uppercase">
             {Array.from({ length: 12 }, (_, k) => <span key={k}>See project details <span className="text-brass">↗</span></span>)}
@@ -40,7 +40,7 @@ export function Spotlight({ p }: { p: Project }) {
   return (
     <Link ref={ref} href={`/works/${p.slug}`} data-cursor="View" className="group relative flex h-svh flex-col justify-between overflow-hidden bg-ink p-6 text-ivory md:p-12">
       { }
-      <MotionPic src={p.i} alt="" style={{ y, scale: 1.25 }} className="absolute inset-0 h-full w-full object-cover opacity-80 transition-opacity duration-700 group-hover:opacity-100" />
+      <MotionPic src={p.i} alt={p.n} style={{ y, scale: 1.25 }} className="absolute inset-0 h-full w-full object-cover opacity-80 transition-opacity duration-700 group-hover:opacity-100" />
       <div className="absolute inset-0 bg-linear-to-b from-ink/60 via-transparent to-ink/70" />
       <Reveal className="relative max-w-2xl"><p className="text-2xl leading-snug font-medium md:text-4xl">{p.d}</p></Reveal>
       <div className="relative">

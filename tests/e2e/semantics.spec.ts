@@ -72,9 +72,9 @@ test.describe("Semantic markup and ARIA structure (WCAG 2.2 A/AA)", () => {
     });
     expect(invalidListChildren).toEqual([]);
 
-    // Next project link thumbnail uses empty alt
+    // Card photos keep their descriptions: Google Images reads them
     const nextProjectImgAlt = await page.locator('a[data-cursor="Next"] img').getAttribute("alt");
-    expect(nextProjectImgAlt).toBe("");
+    expect(nextProjectImgAlt).toBeTruthy();
   });
 
   test("ServicesView and ServiceDetailView maintain continuous heading hierarchy and Breadcrumb", async ({ page }) => {
@@ -90,7 +90,7 @@ test.describe("Semantic markup and ARIA structure (WCAG 2.2 A/AA)", () => {
     );
     expect(serviceImgAlts.length).toBeGreaterThan(0);
     for (const alt of serviceImgAlts) {
-      expect(alt).toBe("");
+      expect(alt).toBeTruthy();
     }
 
     await page.goto("/services/modular-kitchens");
@@ -103,7 +103,7 @@ test.describe("Semantic markup and ARIA structure (WCAG 2.2 A/AA)", () => {
     expect(await page.locator('main a[href^="/services/"] h3').count()).toBeGreaterThan(0);
   });
 
-  test("GuidesView and GuideView maintain heading hierarchy, Breadcrumb, and empty card alt text", async ({ page }) => {
+  test("GuidesView and GuideView maintain heading hierarchy, Breadcrumb, and card photo descriptions", async ({ page }) => {
     await page.goto("/blog");
     await waitForPageReady(page);
 
@@ -120,12 +120,12 @@ test.describe("Semantic markup and ARIA structure (WCAG 2.2 A/AA)", () => {
     // More articles cards render <h3> under <h2>
     expect(await page.locator('main a[href^="/blog/"] h3').count()).toBeGreaterThan(0);
 
-    // Card thumbnails inside links use empty alt
+    // Card photos keep their descriptions
     const relatedWorkAlts = await page.locator('main a[href^="/works/"] img').evaluateAll((imgs) =>
       imgs.map((img) => img.getAttribute("alt")),
     );
     for (const alt of relatedWorkAlts) {
-      expect(alt).toBe("");
+      expect(alt).toBeTruthy();
     }
   });
 
@@ -152,14 +152,27 @@ test.describe("Semantic markup and ARIA structure (WCAG 2.2 A/AA)", () => {
     await expect(buttons.first()).toHaveAttribute("aria-pressed", "false");
     await expect(status).toContainText(/Showing \d+ projects? in /);
 
-    // WorkCard and Spotlight thumbnails use empty alt
+    // WorkCard and Spotlight photos keep their descriptions
     const cardImgAlts = await page.locator('main a[href^="/works/"] img').evaluateAll((imgs) =>
       imgs.map((img) => img.getAttribute("alt")),
     );
     expect(cardImgAlts.length).toBeGreaterThan(0);
     for (const alt of cardImgAlts) {
-      expect(alt).toBe("");
+      expect(alt).toBeTruthy();
     }
+  });
+
+  test("Studio review cards show the keyboard outline", async ({ page }) => {
+    await page.goto("/studio");
+    await waitForPageReady(page);
+
+    const cards = page.locator("figure:has(> button[aria-pressed])");
+    expect(await cards.count()).toBeGreaterThan(1);
+    await cards.nth(0).locator("> button").focus();
+    await page.keyboard.press("Tab");
+    await expect(cards.nth(1).locator("> button")).toBeFocused();
+    await expect(cards.nth(1)).toHaveCSS("outline-style", "solid");
+    await expect(cards.nth(0)).toHaveCSS("outline-style", "none");
   });
 
   test("Footer social icon SVGs carry aria-hidden=\"true\"", async ({ page }) => {

@@ -71,16 +71,17 @@ export function StudioTestimonials() {
           const on = k === i;
           const qp = q.slug ? getProject(q.slug) : undefined;
           return (
+            // The button covers the card but is clipped by it, so the keyboard outline is drawn on the card itself
             <motion.figure key={k} layout
               transition={{ layout: { duration: 0.8, ease } }}
               style={{ flexGrow: on ? 2.2 : 1 }}
-              className={`relative flex min-h-[15rem] basis-auto flex-col md:basis-0 justify-between overflow-hidden p-6 text-left transition-colors duration-700 md:min-h-[19rem] md:p-8 ${on ? "bg-ink text-ivory" : "bg-sand text-ink hover:bg-stone/40"}`}>
+              className={`relative flex min-h-[15rem] basis-auto flex-col md:basis-0 justify-between overflow-hidden p-6 text-left transition-colors duration-700 md:min-h-[19rem] md:p-8 has-[>button:focus-visible]:outline-2 has-[>button:focus-visible]:outline-offset-4 has-[>button:focus-visible]:outline-ink has-[>button:focus-visible]:shadow-[0_0_0_2px_var(--color-ink),0_0_0_4px_var(--color-ivory)] ${on ? "bg-ink text-ivory" : "bg-sand text-ink hover:bg-stone/40"}`}>
               <button
                 type="button"
                 onClick={() => setI(k)}
                 aria-pressed={on}
                 aria-label={`Read story from ${q.name}${qp ? `, ${qp.n}` : ""}`}
-                className="absolute inset-0 z-10 cursor-pointer border-0 bg-transparent focus-visible:outline-offset-[-4px]"
+                className="absolute inset-0 z-10 cursor-pointer outline-none"
               />
               <div className="flex items-start justify-between gap-6">
                 <span className={`text-6xl leading-none ${on ? "text-brass" : "text-brass/50"}`} aria-hidden="true">“</span>
