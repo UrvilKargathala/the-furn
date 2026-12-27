@@ -1,6 +1,6 @@
 "use client";
 import { Reveal, SplitText, motion, useTransform, ease, MotionPic, useSmoothScroll } from "@/components/motion";
-import { Label, ArrowIcon, Pic, useModalFocus } from "@/components/ui";
+import { Label, ArrowIcon, Pic, FilterGroup, useModalFocus } from "@/components/ui";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, useInView } from "motion/react";
@@ -209,22 +209,25 @@ export function GalleryGrid({ p, onOpen }: { p: Project; onOpen: (i: number) => 
   );
 }
 
-// Filter tabs (active pill slides between them) and the editorial grid: every fifth card spans two columns
+// Filter buttons (active pill slides between them) and the editorial grid: every fifth card spans two columns
 export function WorksFilter() {
   const [cat, setCat] = useState("All");
   const shown = projects.filter((p) => cat === "All" || p.cat === cat);
+  const statusMessage =
+    cat === "All"
+      ? `Showing all ${shown.length} ${shown.length === 1 ? "project" : "projects"}`
+      : `Showing ${shown.length} ${shown.length === 1 ? "project" : "projects"} in ${cat}`;
   return (
         <section className="px-5 pb-24 md:px-12 md:pb-32">
           <Reveal>
-            <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0" role="tablist" aria-label="Filter projects" data-lenis-prevent>
-              {workCats.map(({ c, n }) => (
-                <button key={c} role="tab" aria-selected={cat === c} onClick={() => setCat(c)}
-                  className={`relative shrink-0 rounded-full border px-5 py-2 text-sm font-medium transition-colors ${cat === c ? "border-ink text-ivory" : "border-border-control hover:border-ink"}`}>
-                  {cat === c && <motion.span layoutId="work-tab" className="absolute inset-0 rounded-full bg-ink" transition={{ duration: 0.5, ease }} />}
-                  <span className="relative">{c} <span className={cat === c ? "text-ivory/70" : "text-ink/65"}>{n}</span></span>
-                </button>
-              ))}
-            </div>
+            <FilterGroup
+              label="Filter projects"
+              options={workCats.map(({ c, n }) => ({ value: c, label: c, count: n }))}
+              value={cat}
+              onChange={setCat}
+              statusMessage={statusMessage}
+              layoutId="work-tab"
+            />
           </Reveal>
 
           {/* Editorial grid (yoo): every fifth card spans two columns */}

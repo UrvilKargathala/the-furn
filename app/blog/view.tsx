@@ -1,5 +1,5 @@
 import { SmoothScroll, Reveal, RollText, WideningImage, BlurIn } from "@/components/motion";
-import { Button, Label, Heading, ArrowIcon, Pic } from "@/components/ui";
+import { Button, Label, Heading, ArrowIcon, Pic, Breadcrumb } from "@/components/ui";
 import { Nav, Cta, Footer, PageHero, Faqs } from "@/components/sections";
 import Link from "next/link";
 import { guides } from "../content/guides";
@@ -12,7 +12,7 @@ const photoOf = (g: Guide) => getProject(g.photo)?.i ?? "/works/globcon/11.jpg";
 const idOf = (h: string) => h.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 // Card: photo zooms on hover, read time and title below
-function GuideCard({ g, i }: { g: Guide; i: number }) {
+function GuideCard({ g, i, as: Tag = "h2" }: { g: Guide; i: number; as?: "h2" | "h3" }) {
   return (
     <Link href={`/blog/${g.slug}`} className="group block">
       <div className="relative aspect-[4/3] overflow-hidden bg-ink">
@@ -22,7 +22,7 @@ function GuideCard({ g, i }: { g: Guide; i: number }) {
         </span>
       </div>
       <p className="mt-5 text-sm font-semibold tracking-[0.15em] text-ink/65 uppercase">{String(i + 1).padStart(2, "0")} · {g.read} min read</p>
-      <h2 className="mt-2 text-2xl leading-tight font-semibold tracking-tight md:text-3xl">{g.t}</h2>
+      <Tag className="mt-2 text-2xl leading-tight font-semibold tracking-tight md:text-3xl">{g.t}</Tag>
       <p className="mt-3 max-w-md text-lg text-ink/70">{g.short}</p>
     </Link>
   );
@@ -42,7 +42,7 @@ export function GuidesView() {
       <section className="px-5 pb-24 md:px-12 md:pb-32">
         <div className="grid gap-x-8 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
           {guides.map((g, i) => (
-            <Reveal key={g.slug} delay={(i % 3) * 0.1}><GuideCard g={g} i={i} /></Reveal>
+            <Reveal key={g.slug} delay={(i % 3) * 0.1}><GuideCard g={g} i={i} as="h2" /></Reveal>
           ))}
         </div>
       </section>
@@ -64,9 +64,7 @@ export function GuideView({ g }: { g: Guide }) {
       {/* Hero: breadcrumb, title, read time */}
       <section className="px-5 pt-36 pb-16 md:px-12 md:pt-44">
         <BlurIn>
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-ink/65">
-            <Link href="/blog" className="inline-flex min-h-11 items-center hover:text-ink">Blog</Link><span>/</span><span className="line-clamp-1 text-ink">{g.t}</span>
-          </nav>
+          <Breadcrumb items={[{ label: "Blog", href: "/blog" }, { label: g.t, className: "line-clamp-1" }]} />
         </BlurIn>
         <BlurIn delay={0.1}>
           <h1 className="mt-6 max-w-5xl text-5xl leading-[1] font-bold tracking-[-0.03em] md:text-7xl lg:text-8xl">{g.t}</h1>
@@ -151,7 +149,7 @@ export function GuideView({ g }: { g: Guide }) {
           <Reveal><Button href="/blog" size="sm">All articles</Button></Reveal>
         </div>
         <div className="mt-14 grid gap-x-8 gap-y-16 md:grid-cols-3">
-          {others.map((o) => <Reveal key={o.slug} delay={0.1}><GuideCard g={o} i={guides.indexOf(o)} /></Reveal>)}
+          {others.map((o) => <Reveal key={o.slug} delay={0.1}><GuideCard g={o} i={guides.indexOf(o)} as="h3" /></Reveal>)}
         </div>
       </section>
 

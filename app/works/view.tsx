@@ -1,5 +1,5 @@
 import { SmoothScroll, Reveal, SplitText, ScrollWords, RollText, WideningImage, BlurIn } from "@/components/motion";
-import { Label, Heading, Arrow, ArrowIcon, Pic } from "@/components/ui";
+import { Label, Heading, Arrow, ArrowIcon, Pic, Breadcrumb } from "@/components/ui";
 import { Nav, Cta, Footer, PageHero, EnquiryBand } from "@/components/sections";
 import Link from "next/link";
 import { projects } from "../content/projects";
@@ -51,9 +51,7 @@ export function WorkDetailView({ p }: { p: Project }) {
       {/* Title + tagline (primedecor) and spec table (homespaceid) */}
       <section className="px-5 pt-36 pb-16 md:px-12 md:pt-44">
         <BlurIn>
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-ink/65">
-            <Link href="/works" className="inline-flex min-h-11 items-center hover:text-ink">Works</Link><span>/</span><span className="text-ink">{p.n}</span>
-          </nav>
+          <Breadcrumb items={[{ label: "Works", href: "/works" }, { label: p.n }]} />
         </BlurIn>
         <div className="mt-6 grid items-end gap-8 md:grid-cols-[1.5fr_1fr]">
           <h1 className="text-[15vw] leading-[0.88] font-bold tracking-[-0.04em] md:text-[9vw]"><SplitText text={p.n} /></h1>
@@ -94,12 +92,12 @@ export function WorkDetailView({ p }: { p: Project }) {
           <div><Label dark>Key features</Label><Heading text="What makes" accent="it work" dark /></div>
           <ul className="grid gap-4 sm:grid-cols-2">
             {p.features.map((f, i) => (
-              <Reveal key={f} delay={i * 0.08}>
-                <li className="flex h-full flex-col justify-between gap-10 border border-ivory/15 p-6">
+              <li key={f} className="flex">
+                <Reveal delay={i * 0.08} className="flex h-full w-full flex-col justify-between gap-10 border border-ivory/15 p-6">
                   <span className="text-sm text-brass">0{i + 1}</span>
                   <span className="text-xl font-medium">{f}</span>
-                </li>
-              </Reveal>
+                </Reveal>
+              </li>
             ))}
           </ul>
         </div>
