@@ -81,7 +81,7 @@ export function CitiesMap() {
           <ul className="mt-10 flex flex-wrap gap-2">
             {cities.map((c) => (
               <li key={c}>
-                <button type="button" onMouseEnter={() => setActive(c)} onFocus={() => setActive(c)} onClick={() => setActive(c)} aria-pressed={active === c}
+                <button type="button" onMouseEnter={() => setActive(c)} onClick={() => setActive(c)} aria-pressed={active === c}
                   className={`min-h-11 rounded-full border px-5 text-sm font-semibold transition-colors duration-300 ${active === c ? "border-brass bg-brass text-ink" : "border-border-control text-ink/75 hover:border-ink"}`}>
                   {c}
                 </button>
@@ -91,7 +91,7 @@ export function CitiesMap() {
         </div>
         <div className="mx-auto w-full max-w-3xl md:-my-20">
           <Globe cities={cities} coords={CITY_COORDS} hub={HUB} active={active} onSelect={setActive}
-            label={`Globe showing the cities we serve: ${cities.join(", ")}. Drag to spin.`} />
+            label={`Globe showing the cities we serve: ${cities.join(", ")}. Drag, use arrow keys and Home, or use the rotation buttons to spin.`} />
         </div>
       </div>
     </section>

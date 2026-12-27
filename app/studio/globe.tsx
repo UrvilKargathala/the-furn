@@ -63,17 +63,34 @@ const INDIA_DIR = toVec([22, 79]);
 // Light comes from the upper left and slightly in front, so the lower right falls into shadow
 const LIGHT: Vec = (() => { const v = [-0.55, 0.5, 0.67]; const m = Math.hypot(...v); return [v[0] / m, v[1] / m, v[2] / m] as const; })();
 
+const INITIAL_YAW = -76 * R;
+const INITIAL_PITCH = 16 * R;
+const PITCH_MIN = -1;
+const PITCH_MAX = 1;
+const KEY_ROTATE_STEP = 0.2;
+const BUTTON_ROTATE_STEP = 0.35;
+
 export function Globe({ cities, coords, hub, active, onSelect, label }: {
   cities: string[]; coords: Record<string, LatLng>; hub: string; active: string; onSelect: (c: string) => void; label: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const state = useRef({ active, onSelect });
-  useEffect(() => { state.current = { active, onSelect }; }, [active, onSelect]);
+  const controls = useRef<{
+    rotate: (dYaw: number, dPitch: number) => void;
+    reset: () => void;
+    render: () => void;
+  } | null>(null);
+  useEffect(() => {
+    const activeChanged = state.current.active !== active;
+    state.current = { active, onSelect };
+    if (activeChanged) controls.current?.render();
+  }, [active, onSelect]);
 
   useEffect(() => {
     const el = canvas.current!;
     const ctx = el.getContext("2d")!;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mq = matchMedia("(prefers-reduced-motion: reduce)");
+    let reduce = mq.matches;
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
     const randDir = (): Vec => { const u = rnd(-1, 1), th = rnd(0, Math.PI * 2), s = Math.sqrt(1 - u * u); return [s * Math.cos(th), u, s * Math.sin(th)]; };
 
@@ -110,14 +127,20 @@ export function Globe({ cities, coords, hub, active, onSelect, label }: {
     const outline = INDIA_OUTLINE.map((r) => { const ring: Vec[] = []; for (let i = 0; i < r.length; i += 2) ring.push(toVec([r[i + 1], r[i]])); return ring; });
 
     // Rotation: yaw (around the vertical axis) and pitch (tilt). Start facing India.
-    const view = { yaw: -76 * R, pitch: 16 * R, targetYaw: -76 * R, targetPitch: 16 * R };
+    const view = { yaw: INITIAL_YAW, pitch: INITIAL_PITCH, targetYaw: INITIAL_YAW, targetPitch: INITIAL_PITCH };
     let drag: { x: number; y: number; yaw: number; pitch: number } | null = null;
     let lastInteract = -1e9, born = -1, raf = 0, size = 0, dpr = 1, visible = false, prev = 0;
     let shown: { c: string; x: number; y: number; box?: [number, number, number, number] }[] = [];
-    let hover = "", scrollP = 0, spinOffset = 0, pitchOff = 0;
+    let hover = "", scrollP = reduce ? 1 : 0, spinOffset = 0, pitchOff = 0;
     let mouse: { x: number; y: number } | null = null;
     const hitTest = (mx: number, my: number) =>
       shown.find((s) => Math.hypot(s.x - mx, s.y - my) < 14 || (s.box && mx >= s.box[0] && mx <= s.box[0] + s.box[2] && my >= s.box[1] && my <= s.box[1] + s.box[3]))?.c ?? "";
+
+    const requestRender = () => {
+      if (!visible || raf) return;
+      prev = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
 
     const resize = () => {
       dpr = Math.min(1.5, devicePixelRatio || 1); // 1.5x keeps the stipple sharp while the pixel buffer stays light
@@ -125,6 +148,7 @@ export function Globe({ cities, coords, hub, active, onSelect, label }: {
       el.width = el.height = Math.round(size * dpr);
       img = el.width ? ctx.createImageData(el.width, el.height) : null;
       px32 = img ? new Uint32Array(img.data.buffer) : null;
+      requestRender();
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -132,9 +156,21 @@ export function Globe({ cities, coords, hub, active, onSelect, label }: {
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible && born < 0) born = performance.now();
-      if (visible && !raf) { prev = performance.now(); raf = requestAnimationFrame(frame); }
+      if (visible) requestRender();
+      else if (raf) { cancelAnimationFrame(raf); raf = 0; }
     }, { threshold: 0.15 });
     io.observe(el);
+
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      reduce = e.matches;
+      if (reduce) {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        requestRender();
+      } else {
+        requestRender();
+      }
+    };
+    mq.addEventListener("change", onMotionChange);
 
     // Rotate a point by the current view; returns rotated x, y, z (z > 0 faces the viewer)
     // Rotation sines/cosines are computed once per frame (updateRot), not per particle
@@ -145,7 +181,7 @@ export function Globe({ cities, coords, hub, active, onSelect, label }: {
       return [x1, y * mcp - z1 * msp, y * msp + z1 * mcp];
     };
 
-    let flewTo = "";
+    let flewTo = state.current.active;
     const flyTo = (c: string) => {
       const [lat, lng] = coords[c];
       // Shortest way round to the city's longitude
@@ -162,20 +198,25 @@ export function Globe({ cities, coords, hub, active, onSelect, label }: {
       if (!visible) return;
       const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
       const t = (now - born) / 1000;
-      if (state.current.active !== flewTo) { flewTo = state.current.active; if (t > 0.1) flyTo(flewTo); }
+      if (state.current.active !== flewTo) { flewTo = state.current.active; flyTo(flewTo); }
       if (hover && !drag) lastInteract = now;
       // Scroll drives the shot: as the section scrolls up, the whole globe spins round to India and zooms in close
       const box = el.getBoundingClientRect(), vh = innerHeight || 800;
       const target = reduce ? 1 : Math.max(0, Math.min(1, (vh - box.top) / (vh * 0.95)));
-      scrollP += (target - scrollP) * Math.min(1, dt * 6);
+      scrollP = reduce ? target : scrollP + (target - scrollP) * Math.min(1, dt * 6);
       const zp = Math.max(0, Math.min(1, (scrollP - 0.12) / 0.6)), ze = zp * zp * (3 - 2 * zp);
       spinOffset = (1 - ze) * 2.2; // up to ~125° of extra turn before India settles in front
       // Once settled, a gentle drift; after a city is picked or the globe is dragged it holds still for a moment
       const idle = !drag && !reduce && now - lastInteract > 5000;
       const sway = idle ? Math.sin(now / 3200) * 0.045 : 0;
       if (!drag) {
-        view.yaw += (view.targetYaw + sway - view.yaw) * 0.06;
-        view.pitch += (view.targetPitch - view.pitch) * 0.06;
+        if (reduce) {
+          view.yaw = view.targetYaw;
+          view.pitch = view.targetPitch;
+        } else {
+          view.yaw += (view.targetYaw + sway - view.yaw) * 0.06;
+          view.pitch += (view.targetPitch - view.pitch) * 0.06;
+        }
       }
 
       // Final framing is a "horizon" shot: the globe grows and drops so India sits large in the middle while the
@@ -410,8 +451,32 @@ export function Globe({ cities, coords, hub, active, onSelect, label }: {
       ctx.globalAlpha = 1;
       if ("letterSpacing" in ctx) spaced.letterSpacing = "0px";
       ctx.textBaseline = "alphabetic";
-      raf = requestAnimationFrame(frame);
+      if (!reduce) raf = requestAnimationFrame(frame);
     }
+
+    controls.current = {
+      rotate: (dYaw, dPitch) => {
+        view.targetYaw += dYaw;
+        view.targetPitch = Math.max(PITCH_MIN, Math.min(PITCH_MAX, view.targetPitch + dPitch));
+        if (reduce) {
+          view.yaw = view.targetYaw;
+          view.pitch = view.targetPitch;
+        }
+        lastInteract = performance.now();
+        requestRender();
+      },
+      reset: () => {
+        view.targetYaw = INITIAL_YAW;
+        view.targetPitch = INITIAL_PITCH;
+        if (reduce) {
+          view.yaw = view.targetYaw;
+          view.pitch = view.targetPitch;
+        }
+        lastInteract = performance.now();
+        requestRender();
+      },
+      render: requestRender,
+    };
 
     // Drag to spin; click a beacon or label to select it
     let down: { x: number; y: number } | null = null;
@@ -425,36 +490,111 @@ export function Globe({ cities, coords, hub, active, onSelect, label }: {
       const [mx, my] = local(e);
       mouse = e.pointerType === "mouse" ? { x: mx, y: my } : null;
       if (!drag) {
-        hover = e.pointerType === "mouse" ? hitTest(mx, my) : "";
+        const nextHover = e.pointerType === "mouse" ? hitTest(mx, my) : "";
+        const changed = nextHover !== hover;
+        hover = nextHover;
         el.style.cursor = hover ? "pointer" : "grab";
+        if (changed && reduce) requestRender();
         return;
       }
       view.yaw = drag.yaw + (e.clientX - drag.x) * 0.006;
-      view.pitch = Math.max(-1, Math.min(1, drag.pitch + (e.clientY - drag.y) * 0.004));
+      view.pitch = Math.max(PITCH_MIN, Math.min(PITCH_MAX, drag.pitch + (e.clientY - drag.y) * 0.004));
       view.targetYaw = view.yaw; view.targetPitch = view.pitch;
       lastInteract = performance.now();
+      requestRender();
     };
     const onUp = (e: PointerEvent) => {
       drag = null;
       if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5) {
         const hit = hitTest(...local(e));
-        if (hit) { state.current.onSelect(hit); if (hit === flewTo) flyTo(hit); }
+        if (hit) {
+          state.current.onSelect(hit);
+          if (hit === flewTo) { flyTo(hit); requestRender(); }
+        }
       }
       down = null;
     };
-    const onLeave = () => { mouse = null; hover = ""; };
+    const onLeave = () => {
+      const hadHover = !!hover;
+      mouse = null;
+      hover = "";
+      if (hadHover && reduce) requestRender();
+    };
     el.addEventListener("pointerdown", onDown);
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerup", onUp);
     el.addEventListener("pointercancel", onUp);
     el.addEventListener("pointerleave", onLeave);
     return () => {
+      controls.current = null;
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      mq.removeEventListener("change", onMotionChange);
       el.removeEventListener("pointerdown", onDown); el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerup", onUp); el.removeEventListener("pointercancel", onUp);
       el.removeEventListener("pointerleave", onLeave);
     };
   }, [cities, coords, hub]);
 
-  return <canvas ref={canvas} role="img" aria-label={label} className="aspect-square w-full touch-pan-y cursor-grab [mask-image:linear-gradient(to_bottom,black_72%,transparent),linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] [mask-composite:intersect]" />;
+  const onKeyDown = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
+    switch (e.key) {
+      case "ArrowLeft":
+        e.preventDefault();
+        controls.current?.rotate(-KEY_ROTATE_STEP, 0);
+        break;
+      case "ArrowRight":
+        e.preventDefault();
+        controls.current?.rotate(KEY_ROTATE_STEP, 0);
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        controls.current?.rotate(0, -KEY_ROTATE_STEP);
+        break;
+      case "ArrowDown":
+        e.preventDefault();
+        controls.current?.rotate(0, KEY_ROTATE_STEP);
+        break;
+      case "Home":
+        e.preventDefault();
+        controls.current?.reset();
+        break;
+    }
+  };
+
+  return (
+    <div className="relative">
+      <div className="rounded-2xl has-[canvas:focus-visible]:outline-2 has-[canvas:focus-visible]:outline-offset-4 has-[canvas:focus-visible]:outline-ink has-[canvas:focus-visible]:shadow-[0_0_0_2px_var(--color-ink),0_0_0_4px_var(--color-ivory)]">
+        <canvas
+          ref={canvas}
+          role="img"
+          aria-label={label}
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          className="outline-none aspect-square w-full touch-pan-y cursor-grab [mask-image:linear-gradient(to_bottom,black_72%,transparent),linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] [mask-composite:intersect]"
+        />
+      </div>
+      <div role="group" aria-label="Globe rotation controls" className="relative z-10 mt-2 flex flex-wrap justify-center gap-2">
+        <button
+          type="button"
+          onClick={() => controls.current?.rotate(-BUTTON_ROTATE_STEP, 0)}
+          className="min-h-11 rounded-full border border-border-control bg-ivory px-4 text-sm font-semibold text-ink transition-colors duration-200 hover:border-ink"
+        >
+          Rotate left
+        </button>
+        <button
+          type="button"
+          onClick={() => controls.current?.rotate(BUTTON_ROTATE_STEP, 0)}
+          className="min-h-11 rounded-full border border-border-control bg-ivory px-4 text-sm font-semibold text-ink transition-colors duration-200 hover:border-ink"
+        >
+          Rotate right
+        </button>
+        <button
+          type="button"
+          onClick={() => controls.current?.reset()}
+          className="min-h-11 rounded-full border border-border-control bg-ivory px-4 text-sm font-semibold text-ink transition-colors duration-200 hover:border-ink"
+        >
+          Reset view
+        </button>
+      </div>
+    </div>
+  );
 }
