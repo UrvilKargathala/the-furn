@@ -68,12 +68,19 @@ export function Globe({ cities, coords, hub, active, onSelect, label }: {
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const state = useRef({ active, onSelect });
-  useEffect(() => { state.current = { active, onSelect }; }, [active, onSelect]);
+  // Draws one frame when nothing is animating (visitors who prefer reduced motion)
+  const redraw = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    const activeChanged = state.current.active !== active;
+    state.current = { active, onSelect };
+    if (activeChanged) redraw.current?.();
+  }, [active, onSelect]);
 
   useEffect(() => {
     const el = canvas.current!;
     const ctx = el.getContext("2d")!;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mq = matchMedia("(prefers-reduced-motion: reduce)");
+    let reduce = mq.matches;
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
     const randDir = (): Vec => { const u = rnd(-1, 1), th = rnd(0, Math.PI * 2), s = Math.sqrt(1 - u * u); return [s * Math.cos(th), u, s * Math.sin(th)]; };
 
@@ -114,10 +121,16 @@ export function Globe({ cities, coords, hub, active, onSelect, label }: {
     let drag: { x: number; y: number; yaw: number; pitch: number } | null = null;
     let lastInteract = -1e9, born = -1, raf = 0, size = 0, dpr = 1, visible = false, prev = 0;
     let shown: { c: string; x: number; y: number; box?: [number, number, number, number] }[] = [];
-    let hover = "", scrollP = 0, spinOffset = 0, pitchOff = 0;
+    let hover = "", scrollP = reduce ? 1 : 0, spinOffset = 0, pitchOff = 0;
     let mouse: { x: number; y: number } | null = null;
     const hitTest = (mx: number, my: number) =>
       shown.find((s) => Math.hypot(s.x - mx, s.y - my) < 14 || (s.box && mx >= s.box[0] && mx <= s.box[0] + s.box[2] && my >= s.box[1] && my <= s.box[1] + s.box[3]))?.c ?? "";
+
+    const requestRender = () => {
+      if (!visible || raf) return;
+      prev = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
 
     const resize = () => {
       dpr = Math.min(1.5, devicePixelRatio || 1); // 1.5x keeps the stipple sharp while the pixel buffer stays light
@@ -125,6 +138,7 @@ export function Globe({ cities, coords, hub, active, onSelect, label }: {
       el.width = el.height = Math.round(size * dpr);
       img = el.width ? ctx.createImageData(el.width, el.height) : null;
       px32 = img ? new Uint32Array(img.data.buffer) : null;
+      requestRender();
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -132,9 +146,16 @@ export function Globe({ cities, coords, hub, active, onSelect, label }: {
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible && born < 0) born = performance.now();
-      if (visible && !raf) { prev = performance.now(); raf = requestAnimationFrame(frame); }
+      if (visible) requestRender();
+      else if (raf) { cancelAnimationFrame(raf); raf = 0; }
     }, { threshold: 0.15 });
     io.observe(el);
+
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      reduce = e.matches;
+      requestRender();
+    };
+    mq.addEventListener("change", onMotionChange);
 
     // Rotate a point by the current view; returns rotated x, y, z (z > 0 faces the viewer)
     // Rotation sines/cosines are computed once per frame (updateRot), not per particle
@@ -145,7 +166,7 @@ export function Globe({ cities, coords, hub, active, onSelect, label }: {
       return [x1, y * mcp - z1 * msp, y * msp + z1 * mcp];
     };
 
-    let flewTo = "";
+    let flewTo = state.current.active;
     const flyTo = (c: string) => {
       const [lat, lng] = coords[c];
       // Shortest way round to the city's longitude
@@ -162,20 +183,25 @@ export function Globe({ cities, coords, hub, active, onSelect, label }: {
       if (!visible) return;
       const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
       const t = (now - born) / 1000;
-      if (state.current.active !== flewTo) { flewTo = state.current.active; if (t > 0.1) flyTo(flewTo); }
+      if (state.current.active !== flewTo) { flewTo = state.current.active; flyTo(flewTo); }
       if (hover && !drag) lastInteract = now;
       // Scroll drives the shot: as the section scrolls up, the whole globe spins round to India and zooms in close
       const box = el.getBoundingClientRect(), vh = innerHeight || 800;
       const target = reduce ? 1 : Math.max(0, Math.min(1, (vh - box.top) / (vh * 0.95)));
-      scrollP += (target - scrollP) * Math.min(1, dt * 6);
+      scrollP = reduce ? target : scrollP + (target - scrollP) * Math.min(1, dt * 6);
       const zp = Math.max(0, Math.min(1, (scrollP - 0.12) / 0.6)), ze = zp * zp * (3 - 2 * zp);
       spinOffset = (1 - ze) * 2.2; // up to ~125° of extra turn before India settles in front
       // Once settled, a gentle drift; after a city is picked or the globe is dragged it holds still for a moment
       const idle = !drag && !reduce && now - lastInteract > 5000;
       const sway = idle ? Math.sin(now / 3200) * 0.045 : 0;
       if (!drag) {
-        view.yaw += (view.targetYaw + sway - view.yaw) * 0.06;
-        view.pitch += (view.targetPitch - view.pitch) * 0.06;
+        if (reduce) {
+          view.yaw = view.targetYaw;
+          view.pitch = view.targetPitch;
+        } else {
+          view.yaw += (view.targetYaw + sway - view.yaw) * 0.06;
+          view.pitch += (view.targetPitch - view.pitch) * 0.06;
+        }
       }
 
       // Final framing is a "horizon" shot: the globe grows and drops so India sits large in the middle while the
@@ -410,8 +436,10 @@ export function Globe({ cities, coords, hub, active, onSelect, label }: {
       ctx.globalAlpha = 1;
       if ("letterSpacing" in ctx) spaced.letterSpacing = "0px";
       ctx.textBaseline = "alphabetic";
-      raf = requestAnimationFrame(frame);
+      if (!reduce) raf = requestAnimationFrame(frame);
     }
+
+    redraw.current = requestRender;
 
     // Drag to spin; click a beacon or label to select it
     let down: { x: number; y: number } | null = null;
@@ -425,31 +453,45 @@ export function Globe({ cities, coords, hub, active, onSelect, label }: {
       const [mx, my] = local(e);
       mouse = e.pointerType === "mouse" ? { x: mx, y: my } : null;
       if (!drag) {
-        hover = e.pointerType === "mouse" ? hitTest(mx, my) : "";
+        const nextHover = e.pointerType === "mouse" ? hitTest(mx, my) : "";
+        const changed = nextHover !== hover;
+        hover = nextHover;
         el.style.cursor = hover ? "pointer" : "grab";
+        if (changed && reduce) requestRender();
         return;
       }
       view.yaw = drag.yaw + (e.clientX - drag.x) * 0.006;
       view.pitch = Math.max(-1, Math.min(1, drag.pitch + (e.clientY - drag.y) * 0.004));
       view.targetYaw = view.yaw; view.targetPitch = view.pitch;
       lastInteract = performance.now();
+      requestRender();
     };
     const onUp = (e: PointerEvent) => {
       drag = null;
       if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5) {
         const hit = hitTest(...local(e));
-        if (hit) { state.current.onSelect(hit); if (hit === flewTo) flyTo(hit); }
+        if (hit) {
+          state.current.onSelect(hit);
+          if (hit === flewTo) { flyTo(hit); requestRender(); }
+        }
       }
       down = null;
     };
-    const onLeave = () => { mouse = null; hover = ""; };
+    const onLeave = () => {
+      const hadHover = !!hover;
+      mouse = null;
+      hover = "";
+      if (hadHover && reduce) requestRender();
+    };
     el.addEventListener("pointerdown", onDown);
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerup", onUp);
     el.addEventListener("pointercancel", onUp);
     el.addEventListener("pointerleave", onLeave);
     return () => {
+      redraw.current = null;
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      mq.removeEventListener("change", onMotionChange);
       el.removeEventListener("pointerdown", onDown); el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerup", onUp); el.removeEventListener("pointercancel", onUp);
       el.removeEventListener("pointerleave", onLeave);

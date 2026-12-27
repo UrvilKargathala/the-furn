@@ -81,7 +81,7 @@ export function CitiesMap() {
           <ul className="mt-10 flex flex-wrap gap-2">
             {cities.map((c) => (
               <li key={c}>
-                <button type="button" onMouseEnter={() => setActive(c)} onFocus={() => setActive(c)} onClick={() => setActive(c)} aria-pressed={active === c}
+                <button type="button" onMouseEnter={() => setActive(c)} onClick={() => setActive(c)} aria-pressed={active === c}
                   className={`min-h-11 rounded-full border px-5 text-sm font-semibold transition-colors duration-300 ${active === c ? "border-brass bg-brass text-ink" : "border-border-control text-ink/75 hover:border-ink"}`}>
                   {c}
                 </button>
