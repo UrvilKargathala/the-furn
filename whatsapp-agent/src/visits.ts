@@ -154,7 +154,7 @@ export async function handleVisitReply(m: Inbound, chat: Chat): Promise<boolean>
 }
 
 const askName = (team: string, v: Visit, prefix = "") =>
-  sendButtons(team, `${prefix}Who will visit ${clip(v.name)} (${clip(v.area)}) on ${when(v)}?\n\nReply with the person's name. The customer will see it.`, [{ id: `visit_noname_${v.id}`, title: "Send without name" }]);
+  sendButtons(team, `${prefix}Not confirmed yet. Send a name to confirm.\n\nWho will visit ${clip(v.name)} (${clip(v.area)}) on ${when(v)}? The customer will see the name you send.`, [{ id: `visit_noname_${v.id}`, title: "Send without name" }]);
 
 /** Runs every 10 minutes: ask again about requests nobody answered. Returns how many reminders were sent. */
 export async function remindTeam(now = new Date()): Promise<number> {

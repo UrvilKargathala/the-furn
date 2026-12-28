@@ -100,6 +100,7 @@ test("a site visit is only requested until the team answers", async () => {
 test("Available, then a name: the customer hears who is coming", async () => {
   await book();
   await from(TEAM)({ replyId: "visit_yes_1" });
+  assert.match(last(TEAM).text, /^Not confirmed yet\. Send a name to confirm\./);
   assert.match(last(TEAM).text, /Who will visit/);
   assert.equal(rows[0].status, "pending", "not confirmed until the name step is done");
   assert.match(last(CUSTOMER).text, /not confirmed yet/i);
@@ -123,6 +124,7 @@ test("words that are not a name are never sent to the customer as one", async ()
   const before = to(CUSTOMER).length;
   for (const text of ["yes", "ok", "Asha will go", "available", "not available", "9925618895", "I will check and tell you later in the evening, please wait"]) await from(TEAM)({ text });
   assert.equal(rows[0].status, "pending");
+  assert.match(last(TEAM).text, /^That doesn't look like a name\. Not confirmed yet\./);
   assert.equal(to(CUSTOMER).length, before);
   await from(TEAM)({ text: "આશા" });
   assert.equal(rows[0].status, "confirmed");
