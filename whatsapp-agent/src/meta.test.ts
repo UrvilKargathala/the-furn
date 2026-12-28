@@ -139,3 +139,12 @@ test("parseWebhook sanitizes contacts[].profile.name", () => {
   assert.equal(msgs[0].name.length, MAX_PROFILE_NAME_LENGTH);
   assert.ok(msgs[0].name.startsWith("TestUser [MARKER]"));
 });
+
+test("parseWebhook reads taps on our template buttons as normal buttons, and others as text", async () => {
+  const { parseWebhook } = await import("./meta.js");
+  const tap = (payload: string) => parseWebhook({ entry: [{ changes: [{ value: { messages: [{ id: "1", from: "919800000000", type: "button", button: { payload, text: "Available" } }] } }] }] })[0];
+  for (const id of ["visit_yes_12", "visit_no_12", "rebook_12", "talk_team"]) assert.equal(tap(id).replyId, id);
+  const other = tap("something else");
+  assert.equal(other.replyId, undefined);
+  assert.equal(other.text, "Available");
+});

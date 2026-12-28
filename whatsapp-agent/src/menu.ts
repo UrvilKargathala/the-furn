@@ -48,7 +48,7 @@ const budgetList = (): Reply => ({
   rows: booking.budgets.map((b) => ({ id: `bud_${b.id}`, title: b.label })),
 });
 
-const dayList = (now?: Date): Reply => ({
+export const dayList = (now?: Date): Reply => ({
   kind: "list",
   body: "Which day suits you? (Monday to Saturday)",
   button: "Pick a day",
@@ -151,14 +151,16 @@ export function step(current: string, draft: Draft, msg: Incoming, now?: Date): 
     return {
       replies: [
         { kind: "book", draft: d },
-        { kind: "text", body: `Thank you, ${d.name}. Your request is noted:\n\n${summary(d)}\n\nOur team will confirm on WhatsApp from +91 99256 18895 shortly.${d.visitType === "studio" ? `\n\nStudio: ${business.studio}\n${business.maps}` : ""}` },
+        { kind: "text", body: d.visitType === "site"
+          ? `Thank you, ${d.name}. We have received your site visit request:\n\n${summary(d)}\n\nIt is not confirmed yet. Our team is checking this time and we will reply here shortly.`
+          : `Thank you, ${d.name}. Your request is noted:\n\n${summary(d)}\n\nOur team will confirm on WhatsApp from +91 99256 18895 shortly.\n\nStudio: ${business.studio}\n${business.maps}` },
       ],
       step: "idle",
       draft: {},
     };
   }
   if (id === "confirm_change" && current === "confirm") {
-    return { replies: [serviceList()], step: "service", draft: { visitType: draft.visitType } };
+    return { replies: [serviceList()], step: "service", draft: { visitType: draft.visitType, ...(draft.rebook ? { rebook: draft.rebook } : {}) } };
   }
 
   // Typed text the current step expects

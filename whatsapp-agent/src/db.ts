@@ -34,6 +34,9 @@ export async function migrate(): Promise<void> {
       created_at  timestamptz NOT NULL DEFAULT now()
     );
     ALTER TABLE bookings ADD COLUMN IF NOT EXISTS budget text NOT NULL DEFAULT '';
+    ALTER TABLE bookings ADD COLUMN IF NOT EXISTS rep_name text NOT NULL DEFAULT '';
+    ALTER TABLE bookings ADD COLUMN IF NOT EXISTS asked_at timestamptz;
+    ALTER TABLE bookings ADD COLUMN IF NOT EXISTS nudges int NOT NULL DEFAULT 0;
     CREATE INDEX IF NOT EXISTS bookings_day ON bookings(day);
     CREATE TABLE IF NOT EXISTS jobs_run (
       day date PRIMARY KEY,
@@ -50,9 +53,10 @@ export async function migrate(): Promise<void> {
   `);
 }
 
-export type Draft = { visitType?: "site" | "studio"; service?: string; budget?: string; name?: string; area?: string; day?: string; slot?: string };
+/** `rebook`: the declined site visit being moved to a new time. `visitId`: the request a team member is answering. */
+export type Draft = { visitType?: "site" | "studio"; service?: string; budget?: string; name?: string; area?: string; day?: string; slot?: string; rebook?: number; visitId?: number };
 /** A finished booking: everything required except budget (bookings made by typed chat may not have one) */
-export type Booked = Required<Omit<Draft, "budget">> & { budget?: string };
+export type Booked = Required<Omit<Draft, "budget" | "rebook" | "visitId">> & { budget?: string; rebook?: number };
 export type Turn = { role: "user" | "assistant"; content: string };
 export type Chat = { phone: string; name: string; step: string; draft: Draft; history: Turn[]; paused_until: Date | null; opted_out: boolean };
 
@@ -100,11 +104,55 @@ export type NewBooking = { phone: string; name: string; visitType: "site" | "stu
 
 export async function addBooking(b: NewBooking): Promise<number> {
   const r = await pool.query(
-    `INSERT INTO bookings(phone, name, visit_type, service, area, day, slot, notes, budget)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
-    [b.phone, b.name, b.visitType, b.service, b.area, b.day, b.slot, b.notes ?? "", b.budget ?? ""],
+    `INSERT INTO bookings(phone, name, visit_type, service, area, day, slot, notes, budget, status)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
+    [b.phone, b.name, b.visitType, b.service, b.area, b.day, b.slot, b.notes ?? "", b.budget ?? "", b.visitType === "site" ? "pending" : "requested"],
   );
   return Number(r.rows[0].id);
+}
+
+/**
+ * A site visit. Status: pending (waiting for the team), confirmed, declined (customer asked for another time).
+ * Studio visits, and site visits booked before this existed, are "requested".
+ */
+export type Visit = { id: number; phone: string; name: string; service: string; budget: string; area: string; day: string; slot: string; status: string; rep_name: string; asked_at: Date | null; nudges: number };
+const VISIT = "id, phone, name, service, budget, area, to_char(day,'YYYY-MM-DD') AS day, slot, status, rep_name, asked_at, nudges";
+const toVisit = (r: Visit | undefined): Visit | undefined => (r ? { ...r, id: Number(r.id) } : undefined);
+
+export async function getVisit(id: number): Promise<Visit | undefined> {
+  return toVisit((await pool.query(`SELECT ${VISIT} FROM bookings WHERE id = $1 AND visit_type = 'site'`, [id])).rows[0]);
+}
+
+/** Undefined when someone already answered the request */
+export async function confirmVisit(id: number, repName: string): Promise<Visit | undefined> {
+  return toVisit((await pool.query(`UPDATE bookings SET status = 'confirmed', rep_name = $2 WHERE id = $1 AND visit_type = 'site' AND status = 'pending' RETURNING ${VISIT}`, [id, repName])).rows[0]);
+}
+
+export async function declineVisit(id: number): Promise<Visit | undefined> {
+  return toVisit((await pool.query(`UPDATE bookings SET status = 'declined' WHERE id = $1 AND visit_type = 'site' AND status = 'pending' RETURNING ${VISIT}`, [id])).rows[0]);
+}
+
+/** Moves a declined visit to the customer's new time and puts it back in front of the team. False if it is no longer declined. */
+export async function rebookVisit(id: number, b: NewBooking): Promise<boolean> {
+  const r = await pool.query(
+    `UPDATE bookings SET name = $3, service = $4, budget = $5, area = $6, day = $7, slot = $8, status = 'pending', asked_at = NULL, nudges = 0
+     WHERE id = $1 AND phone = $2 AND visit_type = 'site' AND status = 'declined'`,
+    [id, b.phone, b.name, b.service, b.budget ?? "", b.area, b.day, b.slot],
+  );
+  return r.rowCount === 1;
+}
+
+export async function confirmedVisits(day: string, slot: string): Promise<Visit[]> {
+  return (await pool.query(`SELECT ${VISIT} FROM bookings WHERE visit_type = 'site' AND status = 'confirmed' AND day = $1 AND slot = $2 ORDER BY id`, [day, slot])).rows;
+}
+
+/** Requests nobody has answered, from today on, soonest visit first */
+export async function pendingVisits(today: string): Promise<Visit[]> {
+  return (await pool.query(`SELECT ${VISIT} FROM bookings WHERE visit_type = 'site' AND status = 'pending' AND day >= $1 ORDER BY bookings.day, slot, id`, [today])).rows.map((r) => toVisit(r)!);
+}
+
+export async function markAsked(id: number, reminders: number): Promise<void> {
+  await pool.query("UPDATE bookings SET asked_at = now(), nudges = nudges + $2 WHERE id = $1", [id, reminders]);
 }
 
 /** True when this number messaged us in the last 23 hours, so a free-form message will be delivered. */

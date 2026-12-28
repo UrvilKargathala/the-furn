@@ -1,13 +1,15 @@
 // Runs one incoming WhatsApp message: skips repeats, paused or opted-out chats, steps the menu,
 // then sends the replies, saves bookings and alerts the team.
-import { booking, business, config, TEAM_PAUSE_HOURS } from "./config.js";
-import { addBooking, firstTime, saveChat, touchChat, windowOpen, type Booked, type Draft, type Turn } from "./db.js";
-import { markRead, sendButtons, sendList, oneLine, sanitizeProfileName, sendTemplate, sendText, type Inbound } from "./meta.js";
+import { booking, business, config } from "./config.js";
+import { addBooking, firstTime, rebookVisit, saveChat, touchChat, type Booked, type Draft, type Turn } from "./db.js";
+import { markRead, sendButtons, sendList, sanitizeProfileName, sendText, type Inbound } from "./meta.js";
 import { confirm, step, summary, type Reply } from "./menu.js";
 import { prettyDay } from "./slots.js";
 import { answer } from "./ai.js";
 import { sendBookingToCrm } from "./crm.js";
 import { MAX_MESSAGE_CHARS, SlidingWindowLimiter, truncateText } from "./limits.js";
+import { alertTeam } from "./team.js";
+import { askTeam, handleVisitReply } from "./visits.js";
 
 const HISTORY_TURNS = 20;
 
@@ -25,6 +27,8 @@ export async function handleInbound(m: Inbound): Promise<void> {
   if (!(await firstTime(m.id))) return;
   const chat = await touchChat(m.from, m.name);
   void markRead(m.id);
+
+  if (await handleVisitReply(m, chat)) return;
 
   const text = m.text !== undefined ? truncateText(m.text, MAX_MESSAGE_CHARS) : undefined;
 
@@ -44,42 +48,49 @@ export async function handleInbound(m: Inbound): Promise<void> {
   let nextStep = result.step;
   let nextDraft: Draft = result.draft;
 
-  for (const r of result.replies) {
-    if (r.kind === "ai" && config.anthropicKey && !aiRateLimiter.allow(m.from)) {
-      if (pushedUserTurn) {
-        history.pop();
-        pushedUserTurn = false;
+  // The team alert and the CRM can be slow, so they wait until the customer has a reply (and still run if a reply fails)
+  const afterReply: (() => Promise<unknown>)[] = [];
+  try {
+    for (const r of result.replies) {
+      if (r.kind === "ai" && config.anthropicKey && !aiRateLimiter.allow(m.from)) {
+        if (pushedUserTurn) {
+          history.pop();
+          pushedUserTurn = false;
+        }
+        await sendText(m.from, RATE_LIMIT_TEXT);
+        if (limitAlerts.allow(m.from)) {
+          await alertTeam(`The Furn WhatsApp: please reply to +${m.from}${safeName ? ` (${safeName})` : ""}.\nReason: reached the AI message limit\nLast message: ${truncateText(r.question, 300)}`);
+        }
+        continue; // the menu still follows, so they can book a visit
       }
-      await sendText(m.from, RATE_LIMIT_TEXT);
-      if (limitAlerts.allow(m.from)) {
-        await alertTeam(`The Furn WhatsApp: please reply to +${m.from}${safeName ? ` (${safeName})` : ""}.\nReason: reached the AI message limit\nLast message: ${truncateText(r.question, 300)}`);
+      const pendingBooking = await run(m.from, safeName, r, history, afterReply);
+      if (pendingBooking) {
+        nextStep = "confirm";
+        // Keep a move to a new time attached to its original booking
+        nextDraft = pendingBooking.visitType === "site" && result.draft.rebook ? { ...pendingBooking, rebook: result.draft.rebook } : pendingBooking;
+        // Nothing is saved until the customer confirms, so tell the team now in case they never do (once per set of details)
+        const details = summary(pendingBooking);
+        if (chat.step !== "confirm" || summary(chat.draft) !== details) {
+          await alertTeam(`VISIT REQUEST, NOT CONFIRMED YET - The Furn\nPhone: +${m.from}\n${details}\n\nThe customer has been asked to confirm. Please follow up if no booking alert arrives.`);
+        }
+        const confirmReply = confirm(pendingBooking);
+        if (confirmReply.kind === "buttons") await sendButtons(m.from, confirmReply.body, confirmReply.buttons);
+        break;
       }
-      continue; // the menu still follows, so they can book a visit
     }
-    const pendingBooking = await run(m.from, safeName, r, history);
-    if (pendingBooking) {
-      nextStep = "confirm";
-      nextDraft = pendingBooking;
-      // Nothing is saved until the customer confirms, so tell the team now in case they never do (once per set of details)
-      const details = summary(pendingBooking);
-      if (chat.step !== "confirm" || summary(chat.draft) !== details) {
-        await alertTeam(`VISIT REQUEST, NOT CONFIRMED YET - The Furn\nPhone: +${m.from}\n${details}\n\nThe customer has been asked to confirm. Please follow up if no booking alert arrives.`);
-      }
-      const confirmReply = confirm(pendingBooking);
-      if (confirmReply.kind === "buttons") await sendButtons(m.from, confirmReply.body, confirmReply.buttons);
-      break;
-    }
-  }
 
-  await saveChat(m.from, {
-    step: nextStep,
-    draft: nextDraft,
-    history: history.slice(-HISTORY_TURNS),
-    ...(result.optOut ? { opted_out: true } : {}),
-  });
+    await saveChat(m.from, {
+      step: nextStep,
+      draft: nextDraft,
+      history: history.slice(-HISTORY_TURNS),
+      ...(result.optOut ? { opted_out: true } : {}),
+    });
+  } finally {
+    for (const task of afterReply) await task().catch((e) => console.error("after booking failed", (e as Error).message));
+  }
 }
 
-async function run(to: string, name: string, r: Reply, history: Turn[]): Promise<Booked | undefined> {
+async function run(to: string, name: string, r: Reply, history: Turn[], afterReply: (() => Promise<unknown>)[]): Promise<Booked | undefined> {
   switch (r.kind) {
     case "text":
       history.push({ role: "assistant", content: truncateText(r.body, MAX_MESSAGE_CHARS) });
@@ -99,7 +110,7 @@ async function run(to: string, name: string, r: Reply, history: Turn[]): Promise
       return a.booking;
     }
     case "book":
-      await saveBooking(to, r.draft);
+      afterReply.push(...(await saveBooking(to, r.draft)));
       return;
     case "handover":
       await alertTeam(`The Furn WhatsApp: please reply to +${to}${name ? ` (${name})` : ""}.\nReason: ${r.reason}`);
@@ -107,34 +118,22 @@ async function run(to: string, name: string, r: Reply, history: Turn[]): Promise
   }
 }
 
-async function saveBooking(to: string, d: Booked, notes = ""): Promise<void> {
-  const id = await addBooking({ phone: to, name: d.name, visitType: d.visitType, service: d.service, budget: d.budget, area: d.area, day: d.day, slot: d.slot, notes });
+/** Saves the booking and returns what is left to do once the customer has a reply: tell the team, then the CRM */
+async function saveBooking(to: string, d: Booked, notes = ""): Promise<(() => Promise<unknown>)[]> {
+  const row = { phone: to, name: d.name, visitType: d.visitType, service: d.service, budget: d.budget, area: d.area, day: d.day, slot: d.slot, notes };
+  const { rebook } = d;
+  // A new time for a declined site visit: same booking, and the CRM already has this customer
+  if (rebook && d.visitType === "site" && (await rebookVisit(rebook, row))) return [() => askTeam(rebook)];
+
+  const id = await addBooking(row);
   const svc = booking.services.find((s) => s.id === d.service)?.label ?? d.service;
   const slot = booking.slots.find((s) => s.id === d.slot)?.label ?? d.slot;
   const bud = booking.budgets.find((b) => b.id === d.budget)?.label ?? "-";
-  await sendBookingToCrm({ id, phone: to, name: d.name, visitType: d.visitType, service: d.service, budget: d.budget, area: d.area, when: `${prettyDay(d.day)}, ${slot}`, notes });
-  await alertTeam(
-    `NEW BOOKING #${id} - The Furn\nName: ${d.name}\nPhone: +${to}\nType: ${d.visitType} visit\nNeed: ${svc}\nBudget: ${bud}\nArea: ${d.area || "-"}\nWhen: ${prettyDay(d.day)}, ${slot}\n\nPlease confirm with the customer.`,
-  );
+  const when = `${prettyDay(d.day)}, ${slot}`;
+  return [
+    d.visitType === "site"
+      ? () => askTeam(id)
+      : () => alertTeam(`NEW BOOKING #${id} - The Furn\nName: ${d.name}\nPhone: +${to}\nType: studio visit\nNeed: ${svc}\nBudget: ${bud}\nArea: ${d.area || "-"}\nWhen: ${when}\n\nPlease confirm with the customer.`),
+    () => sendBookingToCrm({ id, phone: to, name: d.name, visitType: d.visitType, service: d.service, budget: d.budget, area: d.area, when, notes }),
+  ];
 }
-
-/**
- * Team alert to OWNER_PHONE (set OWNER_PHONE=off to disable, e.g. when the bot runs on the owner number). Inside the owner's 24-hour window the full text is sent; outside it Meta drops
- * free-form messages without an error, so the approved "team_alert" template carries a one-line summary instead
- * (template parameters may not contain line breaks). Failures are logged, never thrown, so a customer's booking
- * is never lost because an alert failed.
- */
-async function alertTeam(body: string): Promise<void> {
-  const to = config.ownerPhone.replace(/\D/g, "");
-  if (!to) {
-    console.log("team alert off (OWNER_PHONE=off):", oneLine(body).slice(0, 120));
-    return;
-  }
-  try {
-    if (await windowOpen(to)) await sendText(to, body);
-    else await sendTemplate(to, "team_alert", [oneLine(body)]);
-  } catch (e) {
-    console.error("team alert failed", (e as Error).message);
-  }
-}
-
