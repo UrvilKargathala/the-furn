@@ -100,3 +100,40 @@ test("typing yes at the confirm step books the visit, like tapping Confirm", () 
   // Outside the confirm step a plain "yes" books nothing
   assert.ok(!step("menu", {}, { text: "yes" }).replies.some((x) => x.kind === "book"));
 });
+
+test("a greeting before the name keeps the booking and is not part of the name", () => {
+  const draft = { visitType: "site" as const, service: "kitchen", budget: "5-10" };
+  const cases: [string, string, string][] = [
+    ["Hello Shah, Vesu", "Shah", "Vesu"], ["Namaste, Rupal, Vesu", "Rupal", "Vesu"], ["hi rupal vesu", "rupal", "vesu"],
+    ["Hi 👋🏽 Rupal, Vesu", "Rupal", "Vesu"], ["Hii!! Rupal from Vesu", "Rupal", "Vesu"], ["Hi, I am Rupal, Vesu", "Rupal", "Vesu"],
+    ["Hello, my name is Rupal, Vesu", "Rupal", "Vesu"], ["Jai Shree Krishna, Rupal, Vesu", "Rupal", "Vesu"], ["Hello\nRupal\nVesu", "Rupal", "Vesu"],
+    ["Hi રૂપલ, વેસુ", "રૂપલ", "વેસુ"], ["Rupal, Vesu", "Rupal", "Vesu"], ["Hiren, Vesu", "Hiren", "Vesu"], ["Hima Shah, Pal", "Hima Shah", "Pal"],
+  ];
+  for (const [text, name, area] of cases) {
+    const r = step("details", draft, { text });
+    assert.deepEqual([r.step, r.draft.name, r.draft.area, r.draft.service], ["day", name, area, "kitchen"], text);
+  }
+  const noArea = step("details", draft, { text: "Hi Rupal" });
+  assert.deepEqual([noArea.step, noArea.draft.name], ["details_area", "Rupal"]);
+  const area = step("details_area", { ...draft, name: "Rupal" }, { text: "Hi, Vesu" });
+  assert.deepEqual([area.step, area.draft.name, area.draft.area], ["day", "Rupal", "Vesu"]);
+  assert.equal(step("details", { ...draft, visitType: "studio" }, { text: "Hello Rupal Shah" }).draft.name, "Rupal Shah");
+});
+
+test("a greeting or menu word on its own still starts over, at every step", () => {
+  const draft = { visitType: "site" as const, service: "kitchen", budget: "5-10", name: "Rupal", area: "Vesu" };
+  for (const current of ["details", "details_area", "day", "slot", "confirm"]) {
+    for (const text of ["hi", "Hello!", "Hi 👋", "hey there", "Hello sir", "Hi good morning", "menu", "start again", "book site visit", "hi menu", "hello price?", "hi what price", "hi need help", "jai shree krishna"]) {
+      const r = step(current, draft, { text });
+      assert.deepEqual([r.step, r.draft], ["menu", {}], `${current}: ${text}`);
+    }
+  }
+});
+
+test("tapping the website's WhatsApp link again, or asking a question, is not taken as a name", () => {
+  const draft = { visitType: "site" as const, service: "kitchen", budget: "5-10" };
+  for (const text of ["Hi THE FURN, I'd like to visit the studio to see more.", "Hi, how much does a modular kitchen cost?", "Hello I want to know the price"]) {
+    const r = step("details", draft, { text });
+    assert.deepEqual([r.step, r.draft], ["menu", {}], text);
+  }
+});

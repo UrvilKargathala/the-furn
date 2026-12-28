@@ -18,6 +18,12 @@ export type Incoming = { text?: string; replyId?: string; media?: boolean };
 
 const RESTART = /^(hi|hii+|hello|hey|namaste|menu|start|book|kem cho|jai shree krishna)\b/i;
 
+// "Hi, Rupal, Vesu" when we asked for the name: a greeting (with any commas or emoji after it), then maybe "I am"
+const GREETING = /^(?:(?:hi+|hello+|hey+|namaste|kem cho|jai shree krishna)(?![\p{L}\p{M}\p{N}])[\p{P}\p{S}\s\uFE0F]*)+/iu;
+const INTRO = /^(?:i am|i['’]?m|my name is|this is|myself)\s+/i;
+// What can follow a greeting without being a name
+const NOT_DETAILS = /^(?:there|again|sir|madam|mam|maam|ji|team|the furn|good (?:morning|afternoon|evening|day)|what|how|when|where|why|which|who|is|are|do|does|can|could|will|would|i|we|need|want|looking|interested|price|cost|rate|quote|quotation|help|please|yes|no|ok|okay)(?![\p{L}\p{M}\p{N}])/iu;
+
 // A whole message that just means "yes" (English, Hindi, Gujarati), typed instead of tapping Confirm
 const YES = /^(y|yes|yeah|yep|ok|okay|sure|confirm|confirmed|ha|haa|haan|ji|हाँ|हां|हा|जी|ठीक है|હા|હાં|જી|બરાબર|ઓકે)( (please|confirm|ji|जी|જી))?$/i;
 const isYes = (text: string) => /^👍\p{Emoji_Modifier}?$/u.test(text) || YES.test(text.normalize("NFC").replace(/[\p{P}\p{S}\s]+/gu, " ").trim());
@@ -107,6 +113,12 @@ export function parseNameArea(text: string): { name: string; area: string } {
   return words.length >= 2 ? { name: words[0], area: words.slice(1).join(" ") } : { name: t, area: "" };
 }
 
+/** The name or area without a greeting in front of it, or "" when the message is only a greeting or not an answer */
+function withoutGreeting(text: string): string {
+  const rest = text.replace(GREETING, "").replace(INTRO, "").trim();
+  return !/^\p{L}/u.test(rest) || rest.includes("?") || RESTART.test(rest) || NOT_DETAILS.test(rest) ? "" : rest;
+}
+
 export function step(current: string, draft: Draft, msg: Incoming, now?: Date): Result {
   const text = msg.text?.trim() ?? "";
   const id = msg.replyId ?? "";
@@ -117,7 +129,10 @@ export function step(current: string, draft: Draft, msg: Incoming, now?: Date): 
   if (msg.media) {
     return { replies: [{ kind: "text", body: `Thank you for sending this. Our team will take a look and contact you from +91 99256 18895.` }, { kind: "handover", reason: "Customer sent a photo, voice note or file" }, reprompt(current, draft, now)], step: current, draft };
   }
-  if (RESTART.test(text) && text.split(/\s+/).length <= 4) return { replies: [mainMenu(true)], step: "menu", draft: {} };
+  // While we wait for a name or area, a greeting in front of it must not throw the booking away
+  const greeted = (current === "details" || current === "details_area") && GREETING.test(text);
+  const typed = greeted ? withoutGreeting(text) : text;
+  if (greeted ? !typed : RESTART.test(text) && text.split(/\s+/).length <= 4) return { replies: [mainMenu(true)], step: "menu", draft: {} };
 
   // Button and list taps
   if (id === "book_site" || id === "book_studio") {
@@ -165,13 +180,13 @@ export function step(current: string, draft: Draft, msg: Incoming, now?: Date): 
 
   // Typed text the current step expects
   if (current === "details" && text) {
-    const { name, area } = draft.visitType === "site" ? parseNameArea(text) : { name: text, area: "" };
+    const { name, area } = draft.visitType === "site" ? parseNameArea(typed) : { name: typed, area: "" };
     if (draft.visitType === "site" && !area) return { replies: [{ kind: "text", body: "Thanks! Which area is the site in? (for example: Vesu, Adajan, Pal)" }], step: "details_area", draft: { ...draft, name } };
     const d = { ...draft, name, area };
     return { replies: [dayList(now)], step: "day", draft: d };
   }
   if (current === "details_area" && text) {
-    const d = { ...draft, area: text };
+    const d = { ...draft, area: typed };
     return { replies: [dayList(now)], step: "day", draft: d };
   }
 
