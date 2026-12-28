@@ -34,9 +34,9 @@ export const business = {
 export const booking = {
   daysAhead: 14,
   slots: [
-    { id: "s1", label: "10 AM – 1 PM" },
-    { id: "s2", label: "2 PM – 5 PM" },
-    { id: "s3", label: "5 PM – 7 PM" },
+    { id: "s1", label: "10 AM – 1 PM", startHour: 10 },
+    { id: "s2", label: "2 PM – 5 PM", startHour: 14 },
+    { id: "s3", label: "5 PM – 7 PM", startHour: 17 },
   ],
   services: [
     { id: "kitchen", label: "Modular kitchen" },

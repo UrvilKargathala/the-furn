@@ -9,7 +9,8 @@ Official Meta WhatsApp Cloud API + booking menu + Claude for typed questions. Ru
 | Webhook (verify + Meta signature check) | Built |
 | Booking menu (site/studio, service, name/area, day, slot, confirm) | Built and tested |
 | Database (Postgres: chats, bookings, handled IDs) | Built |
-| Team alerts to +91 99256 18889 | Built (free-form; template needed outside 24 h) |
+| Team alerts to `OWNER_PHONE` | Built (free-form; template needed outside 24 h) |
+| Site visits confirmed by the team (Available / Not available), customer told, unanswered requests repeated | Built. Flow: `../docs/whatsapp-site-visit-confirmation.md` |
 | STOP opt-out, repeat-message protection, team pause | Built (team-reply detection comes with coexistence) |
 | Claude answers (Sonnet 5.5, Opus 5.5 for long chats/questions), from llms-full.txt, cached; typed bookings and handover tools | Built (needs ANTHROPIC_API_KEY to run live) |
 | Daily 7 PM reminders, follow-ups, Monday summary | Built (outside 24 h they use templates: visit_reminder_site, visit_reminder_studio, visit_follow_up, weekly_summary) |

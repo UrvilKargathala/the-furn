@@ -31,3 +31,17 @@ export function bookableDays(now = new Date()): string[] {
 export function prettyDay(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 }
+
+/** Monday to Saturday, 10 AM to 7 PM India time */
+export function workingHours(now = new Date()): boolean {
+  const hour = new Date(now.getTime() + IST_OFFSET_MIN * 60_000).getUTCHours();
+  return !isSunday(istToday(now)) && hour >= 10 && hour < 19;
+}
+
+/** True once the slot's start time has passed */
+export function visitStarted(day: string, slot: string, now = new Date()): boolean {
+  const today = istToday(now);
+  if (day !== today) return day < today;
+  const hour = new Date(now.getTime() + IST_OFFSET_MIN * 60_000).getUTCHours();
+  return hour >= (booking.slots.find((s) => s.id === slot)?.startHour ?? 0);
+}

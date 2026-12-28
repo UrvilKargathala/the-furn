@@ -9,7 +9,7 @@ uses them by these exact names; it only needs Meta to approve them.
 1. developers.facebook.com → app **The Furn** → WhatsApp → **Templates** (or WhatsApp Manager → Message templates) → **Create template**.
 2. **Category:** Utility. **Name:** exactly as below (lowercase, underscores). **Language:** English.
 3. Paste the **Body**. For each `{{1}}`, `{{2}}`, … Meta asks for a sample: use the sample given.
-4. No header, footer or buttons. **Submit.** Approval usually takes minutes, sometimes up to a day.
+4. No header or footer, and no buttons unless the template lists them. **Submit.** Approval usually takes minutes, sometimes up to a day.
 
 Rules kept in these texts: no prices, never "free", no promises the team has not made.
 
@@ -61,6 +61,37 @@ Sent to the alert number for new bookings and "please reply" handovers when that
 New alert from The Furn WhatsApp: {{1}}. Please follow up with the customer.
 ```
 Sample: `{{1}}` = `NEW BOOKING #4 · Name: Rupal · Phone: +919800000000 · Type: site visit · Need: Modular kitchen · Area: Vesu · When: Friday, 18 December, 10 AM – 1 PM`
+
+### 6. `site_visit_request`
+Sent to the alert number for each new site visit request when that number has not messaged the bot in the last 24 hours. Until it is approved, `team_alert` is sent instead and the team replies `VISITS` to answer.
+
+**Body**
+```
+A customer has requested a site visit from The Furn: {{1}}. Is someone from our team available at this time?
+```
+**Buttons** (Quick reply, in this order): `Available` · `Not available`
+
+Sample: `{{1}}` = `NEW SITE VISIT REQUEST #4 · Name: Rupal · Phone: +919800000000 · Area: Vesu · Need: Modular kitchen · Budget: ₹5 – 10 lakh · When: Fri, 18 Dec, 10 AM – 1 PM · Already confirmed for this time: none`
+
+### 7. `site_visit_confirmed`
+Sent to the customer when the team confirms more than 24 hours after the customer's last message.
+
+**Body**
+```
+Hello {{1}}, your site visit from The Furn is confirmed for {{2}}. {{3}} will visit you. If you need to change the time, just reply here.
+```
+Samples: `{{1}}` = `Rupal` · `{{2}}` = `Fri, 18 Dec, 10 AM – 1 PM` · `{{3}}` = `Asha from our team`
+
+### 8. `site_visit_new_time`
+Sent to the customer when the team is not available, more than 24 hours after the customer's last message.
+
+**Body**
+```
+Hello {{1}}, we're sorry, our team is not available for your site visit on {{2}}. Please pick another day or time below and we will check again.
+```
+**Buttons** (Quick reply, in this order): `Pick another time` · `Talk to our team`
+
+Samples: `{{1}}` = `Rupal` · `{{2}}` = `Fri, 18 Dec, 10 AM – 1 PM`
 
 ---
 

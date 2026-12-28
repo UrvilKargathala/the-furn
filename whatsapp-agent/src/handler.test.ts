@@ -66,6 +66,12 @@ before(async () => {
     if (sql.includes("INTO handled")) return { rowCount: 1, rows: [] };
     if (sql.includes("INTO chats")) return { rows: [structuredClone(chat)] };
     if (sql.includes("INTO bookings")) { bookings.push(v); return { rows: [{ id: bookings.length }] }; }
+    if (sql.includes("FROM bookings") && sql.includes("id = $1")) {
+      const [phone, name, , service, area, day, slot, , budget, status] = bookings[Number(v[0]) - 1] as string[];
+      return { rows: [{ id: v[0], phone, name, service, area, day, slot, budget, status, rep_name: "", asked_at: null, nudges: 0 }] };
+    }
+    if (sql.includes("FROM bookings")) return { rows: [] };
+    if (sql.startsWith("UPDATE bookings")) return { rowCount: 1, rows: [] };
     if (sql.includes("window_start >")) return { rows: [{ open: true }] };
     if (sql.startsWith("UPDATE chats")) {
       for (const [, k, i] of sql.matchAll(/(step|draft|history|opted_out) = \$(\d+)/g)) {
@@ -110,7 +116,7 @@ test("a visit taken by typed chat alerts the team at once, but is saved only aft
   assert.equal(bookings.length, 1);
   assert.equal(crmCalls, 1);
   assert.equal(chat.step, "idle");
-  assert.match(toTeam()[1], /NEW BOOKING/);
+  assert.match(toTeam()[1], /NEW SITE VISIT REQUEST/);
 });
 
 test("repeating the same unconfirmed visit does not alert the team twice, a changed one does", async () => {

@@ -20,7 +20,7 @@ export function validVerifyToken(token: string | undefined): boolean {
   return timingSafeEqual(gotBuf, expectedBuf);
 }
 
-type Button = { id: string; title: string };
+export type Button = { id: string; title: string };
 type Row = { id: string; title: string; description?: string };
 
 async function send(to: string, payload: Record<string, unknown>): Promise<void> {
@@ -35,11 +35,20 @@ async function send(to: string, payload: Record<string, unknown>): Promise<void>
 
 export const sendText = (to: string, body: string) => send(to, { type: "text", text: { body, preview_url: false } });
 
-/** An approved Meta template (needed outside the 24-hour window). Body parameters fill {{1}}, {{2}}, ... in order. */
-export const sendTemplate = (to: string, name: string, params: string[], lang = "en") =>
+/**
+ * An approved Meta template (needed outside the 24-hour window). Body parameters fill {{1}}, {{2}}, ... in order;
+ * buttonIds are what a tap on each of the template's quick-reply buttons sends back, in order.
+ */
+export const sendTemplate = (to: string, name: string, params: string[], buttonIds: string[] = [], lang = "en") =>
   send(to, {
     type: "template",
-    template: { name, language: { code: lang }, components: params.length ? [{ type: "body", parameters: params.map((text) => ({ type: "text", text })) }] : [] },
+    template: {
+      name, language: { code: lang },
+      components: [
+        ...(params.length ? [{ type: "body", parameters: params.map((text) => ({ type: "text", text })) }] : []),
+        ...buttonIds.map((payload, i) => ({ type: "button", sub_type: "quick_reply", index: String(i), parameters: [{ type: "payload", payload }] })),
+      ],
+    },
   });
 
 /** Template parameters: no line breaks, tabs or 4+ spaces, and at most 1024 characters */
@@ -120,6 +129,8 @@ export function parseWebhook(body: any): Inbound[] {
         const msg: Inbound = { id: m.id, from: m.from, name: names[m.from] ?? "" };
         if (m.type === "text") msg.text = m.text?.body ?? "";
         else if (m.type === "interactive") msg.replyId = m.interactive?.button_reply?.id ?? m.interactive?.list_reply?.id;
+        // A tap on a template button: ours carry the same ids as normal buttons
+        else if (m.type === "button" && /^(visit_(yes|no)_\d+|rebook_\d+|talk_team)$/.test(m.button?.payload ?? "")) msg.replyId = m.button.payload;
         else if (m.type === "button") msg.text = m.button?.text ?? "";
         else msg.media = true;
         out.push(msg);
