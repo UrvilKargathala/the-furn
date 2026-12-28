@@ -140,7 +140,7 @@ test("10 rapid 301-char messages from one phone process serially, enforce rate l
   });
 
   const inertText = "x".repeat(301);
-  const sends: Promise<Response>[] = [];
+  const sends: Array<Response | Promise<Response>> = [];
   for (let i = 1; i <= 10; i++) {
     const payload = JSON.stringify({
       object: "whatsapp_business_account",

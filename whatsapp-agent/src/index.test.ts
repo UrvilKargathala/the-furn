@@ -348,7 +348,7 @@ test("POST /webhook serializes concurrent requests from the same phone and caps 
     });
   };
 
-  const requests: Promise<Response>[] = [];
+  const requests: Array<Response | Promise<Response>> = [];
   for (let i = 1; i <= 10; i++) {
     requests.push(sendMsg("919900000001", `wamid.same.${i}`, "x".repeat(301)));
   }

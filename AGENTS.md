@@ -7,3 +7,27 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Local verification
+
+Run these checks before opening a pull request. They match `.github/workflows/contrast.yml`.
+
+### Root Next.js app
+
+```bash
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm test
+pnpm build
+pnpm test:contrast
+```
+
+### WhatsApp agent (`whatsapp-agent/`)
+
+```bash
+cd whatsapp-agent
+npm ci
+npm run typecheck
+npm test
+npm run build
+```
