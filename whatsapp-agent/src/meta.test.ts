@@ -148,3 +148,9 @@ test("parseWebhook reads taps on our template buttons as normal buttons, and oth
   assert.equal(other.replyId, undefined);
   assert.equal(other.text, "Available");
 });
+
+test("parseWebhook ignores emoji reactions but keeps photos", () => {
+  const parse = (m: object) => parseWebhook({ entry: [{ changes: [{ value: { messages: [{ id: "1", from: "919800000000", ...m }] } }] }] });
+  assert.deepEqual(parse({ type: "reaction", reaction: { message_id: "0", emoji: "👍" } }), []);
+  assert.equal(parse({ type: "image", image: { id: "9" } })[0].media, true);
+});

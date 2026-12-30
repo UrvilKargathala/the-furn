@@ -1,12 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { guides } from "./app/content/guides";
 import { projects } from "./app/content/projects";
 import { services } from "./app/content/services";
 
-// Project and service pages stream (so navigation is instant), which means a missing slug can't
+// Project, service and blog pages stream (so navigation is instant), which means a missing slug can't
 // change the status code mid-render. Catch unknown slugs here first so they get a real 404.
 const known = {
   works: new Set(projects.map((p) => p.slug)),
   services: new Set(services.map((s) => s.slug)),
+  blog: new Set(guides.map((g) => g.slug)),
 };
 
 function safeDecodeSlug(slug: string): string | null {
@@ -31,4 +33,4 @@ export function proxy(req: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/works/:slug", "/services/:slug"] };
+export const config = { matcher: ["/works/:slug", "/services/:slug", "/blog/:slug"] };

@@ -194,7 +194,11 @@ export function Form() {
   const [states, setStates] = useState<Option[]>([]);
   const [cities, setCities] = useState<Option[]>([]);
   const [loadingCities, setLoadingCities] = useState(false);
+  const [statesFailed, setStatesFailed] = useState(false);
+  const cityRequest = useRef(0);
   const vendor = f.kind === "vendor";
+  // Typed by hand when the city isn't listed, or when the lists could not load
+  const city = statesFailed || f.city === OTHER ? f.cityOther : f.city;
 
   const resetTurnstile = useCallback(() => {
     setTurnstileToken("");
@@ -262,15 +266,18 @@ export function Form() {
     };
   }, [isDone]);
 
-  // Only state setters inside, so it never changes (safe to list in the effect below)
+  // Only state setters and a ref inside, so it never changes (safe to list in the effect below)
   const pickState = useCallback((code: string, preset = "") => {
     setF((p) => ({ ...p, state: code, city: "", cityOther: "" }));
     setErrors((e) => ({ ...e, state: "", city: "" }));
     setCities([]); setLoadingCities(true);
+    // Answers can arrive out of order: only the last state picked may fill the list
+    const request = ++cityRequest.current;
     fetch(`/api/geo?state=${code}`).then((r) => r.json()).then((d: { cities: string[] }) => {
+      if (request !== cityRequest.current) return;
       setCities(d.cities.map((c) => ({ v: c, t: c })));
       if (preset && d.cities.includes(preset)) setF((p) => (p.state === code && !p.city ? { ...p, city: preset } : p));
-    }).catch(() => {}).finally(() => setLoadingCities(false));
+    }).catch(() => {}).finally(() => { if (request === cityRequest.current) setLoadingCities(false); });
   }, []);
   // /contact?type=vendor opens the form with "Vendor / supplier" already picked
   useEffect(() => {
@@ -281,7 +288,7 @@ export function Form() {
       // Most enquiries are local: start with Gujarat / Surat filled in (both can be changed)
       const gj = d.states.find((s) => s.name === "Gujarat");
       if (gj) pickState(gj.code, "Surat");
-    }).catch(() => {});
+    }).catch(() => setStatesFailed(true));
   }, [pickState]);
   useEffect(() => {
     if (!errorFocusRequest) return;
@@ -322,7 +329,7 @@ export function Form() {
         body: JSON.stringify({
           ...f,
           state: states.find((s) => s.v === f.state)?.t ?? "",
-          city: f.city === OTHER ? f.cityOther : f.city,
+          city,
           pageUrl: window.location.href,
           ...(turnstileToken ? { turnstileToken } : {}),
         }),
@@ -342,7 +349,7 @@ export function Form() {
         setErrors({});
         setStatusMessage(`Thank you, ${firstName}. Your enquiry has been sent.`);
         setState("done");
-        track("generate_lead", { method: "form", form: "contact", service: f.type, city: f.city === OTHER ? f.cityOther : f.city, page_path: window.location.pathname, page_location: window.location.href });
+        track("generate_lead", { method: "form", form: "contact", service: f.type, city, page_path: window.location.pathname, page_location: window.location.href });
         return;
       }
       resetTurnstile();
@@ -381,7 +388,7 @@ export function Form() {
   }
 
   const tier = budgets.find((b) => b.v === f.budget)?.tier;
-  const where = `City: ${f.city === OTHER ? f.cityOther : f.city}, ${states.find((s) => s.v === f.state)?.t ?? ""}`;
+  const where = `City: ${city}, ${states.find((s) => s.v === f.state)?.t ?? ""}`;
   const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(vendor ? `Vendor enquiry from ${f.firm || f.name || "website"}` : `New enquiry from ${f.name || "website"}`)}&body=${encodeURIComponent(
     (vendor
       ? [`Company: ${f.firm}`, `Supplies: ${f.supplies}`, `GST: ${f.gst}`, `Website: ${f.website}`, `Name: ${f.name}`, `Phone: ${f.phone}`, `Email: ${f.email}`, where, "", f.message]
@@ -436,10 +443,12 @@ export function Form() {
             <div className="grid gap-8 md:grid-cols-2">
               <Field label="Full name" name="name" value={f.name} onChange={set("name")} error={errors.name} required autoComplete="name" />
               <Field label="Phone" name="phone" type="tel" value={f.phone} onChange={set("phone")} error={errors.phone} required autoComplete="tel" />
+              {statesFailed ? <Field label="City (optional)" name="cityOther" value={f.cityOther} onChange={set("cityOther")} autoComplete="address-level2" /> : <>
               <Select name="state" label="State (optional)" search value={f.state} onChange={(v) => pickState(v)} placeholder="Select your state" options={states} error={errors.state} loading={states.length === 0} />
               <Select name="city" label="City (optional)" search value={f.city} onChange={set("city")} placeholder={f.state ? "Select your city" : "Choose a state first"} error={errors.city}
                 disabled={!f.state || loadingCities} loading={loadingCities} options={[...cities, { v: OTHER, t: "My city isn't listed" }]} />
               {f.city === OTHER && <Field label="Your city" name="cityOther" value={f.cityOther} onChange={set("cityOther")} autoComplete="address-level2" />}
+              </>}
               <Field label="Email (optional)" name="email" type="email" value={f.email} onChange={set("email")} error={errors.email} autoComplete="email" />
             </div>
           </fieldset>

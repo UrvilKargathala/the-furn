@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
-import { proxy } from "../proxy";
+import { config, proxy } from "../proxy";
 
 function makeRequest(pathname: string) {
   return new NextRequest(`https://www.thefurn.co${pathname}`);
@@ -14,6 +14,7 @@ describe("proxy route slug validation", () => {
       "/works/serene%2Dart",
       "/services/modular-kitchens",
       "/services/wardrobes",
+      "/blog/kitchen-layouts",
     ]) {
       const res = proxy(makeRequest(pathname));
       assert.equal(res.status, 200, `Expected 200 for ${pathname}`);
@@ -23,7 +24,7 @@ describe("proxy route slug validation", () => {
   });
 
   it("rewrites valid unknown slugs to /__not-found with HTTP 404", () => {
-    for (const pathname of ["/works/nonexistent-slug-check", "/services/nonexistent-slug-check"]) {
+    for (const pathname of ["/works/nonexistent-slug-check", "/services/nonexistent-slug-check", "/blog/nonexistent-slug-check"]) {
       const res = proxy(makeRequest(pathname));
       assert.equal(res.status, 404, `Expected 404 for ${pathname}`);
       assert.equal(
@@ -32,6 +33,10 @@ describe("proxy route slug validation", () => {
         `Expected rewrite to /__not-found for ${pathname}`,
       );
     }
+  });
+
+  it("runs on every section it checks", () => {
+    assert.deepEqual(config.matcher, ["/works/:slug", "/services/:slug", "/blog/:slug"]);
   });
 
   it("rewrites malformed percent-encoded slugs to /__not-found with HTTP 404 without throwing URIError", () => {

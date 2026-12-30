@@ -65,7 +65,7 @@ Customer → WhatsApp → Meta Cloud API ──webhook──► wa.thefurn.co
 | Last ~20 messages per chat | Lets the AI understand replies in context |
 | Bookings | Confirmations, reminders, follow-ups, Monday summary |
 | Team pauses | Bot stays quiet for 12 hours after a team member replies |
-| Opt-outs (STOP) | Never sends reminders to people who opted out |
+| Opt-outs (STOP) | Never sends reminders to people who opted out, until they book a new visit |
 | Handled message IDs | Meta can send the same message twice; prevents double replies |
 | 24-hour window start | Knows when a free reply is allowed and when a template is needed |
 

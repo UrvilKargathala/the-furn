@@ -12,9 +12,10 @@ Object.assign(process.env, {
 });
 
 type Sent = { to: string; text: string };
-type AnthropicCall = { model: string; messages: Array<{ role: string; content: string }> };
+type AnthropicCall = { model: string; system: string; messages: Array<{ role: string; content: string }> };
 const sent: Sent[] = [], bookings: unknown[][] = [], claude: { stop_reason: string; content: unknown[] }[] = [];
 const anthropicCalls: AnthropicCall[] = [];
+let failNextTo = "";
 let anthropicInFlight = 0, maxAnthropicInFlight = 0, anthropicDelayMs = 0;
 let chat: Chat, crmCalls = 0, n = 0;
 let say: (m: { text?: string; replyId?: string }) => Promise<void>;
@@ -31,6 +32,7 @@ globalThis.fetch = async (input, init) => {
   const url = input instanceof Request ? input.url : String(input);
   const body = init?.body ? JSON.parse(String(init.body)) : {};
   if (url.includes("graph.facebook.com")) {
+    if (!body.status && body.to === failNextTo) { failNextTo = ""; return new Response("temporary", { status: 500 }); }
     if (!body.status) sent.push({ to: body.to, text: body.text?.body ?? body.interactive?.body?.text ?? "" });
     return json({});
   }
@@ -39,7 +41,7 @@ globalThis.fetch = async (input, init) => {
   if (url.includes("/v1/messages")) {
     anthropicInFlight++;
     maxAnthropicInFlight = Math.max(maxAnthropicInFlight, anthropicInFlight);
-    anthropicCalls.push({ model: body.model, messages: body.messages ?? [] });
+    anthropicCalls.push({ model: body.model, system: JSON.stringify(body.system ?? ""), messages: body.messages ?? [] });
     if (anthropicDelayMs > 0) await new Promise((r) => setTimeout(r, anthropicDelayMs));
     anthropicInFlight--;
     const next = claude.shift() ?? { stop_reason: "end_turn", content: [{ type: "text", text: "We design modular furniture in Surat." }] };
@@ -88,6 +90,7 @@ before(async () => {
 
 beforeEach(() => {
   sent.length = bookings.length = claude.length = anthropicCalls.length = crmCalls = 0;
+  failNextTo = "";
   anthropicInFlight = maxAnthropicInFlight = anthropicDelayMs = 0;
   aiRateLimiterRef.reset();
   limitAlertsRef?.reset();
@@ -237,4 +240,33 @@ test("the team hears about a rate-limited customer once an hour, with their mess
   assert.equal(toTeam().length, 1);
   assert.match(toTeam()[0], /I want to book a visit in Vesu/);
   assert.ok(toTeam()[0].includes(CUSTOMER));
+});
+
+test("confirming again after the thank-you failed to send does not book twice", async () => {
+  chat = { ...chat, step: "confirm", draft: { ...visit, budget: "5-10" } as Chat["draft"] };
+  failNextTo = CUSTOMER;
+  await assert.rejects(say({ replyId: "confirm_yes" }), /WhatsApp send failed 500/);
+  await say({ replyId: "confirm_yes" });
+  assert.equal(bookings.length, 1);
+  assert.equal(crmCalls, 1);
+  assert.equal(toTeam().length, 1);
+  assert.match(sent.filter((s) => s.to === CUSTOMER).at(-1)!.text, /already have your visit request/);
+});
+
+test("a customer who sent STOP gets reminders again once they book a new visit", async () => {
+  await say({ text: "STOP" });
+  assert.equal(chat.opted_out, true);
+  await say({ text: "hi" });
+  assert.equal(chat.opted_out, true, "only a new booking turns reminders back on");
+  chat = { ...chat, step: "confirm", draft: { ...visit, budget: "5-10" } as Chat["draft"] };
+  await say({ replyId: "confirm_yes" });
+  assert.equal(bookings.length, 1);
+  assert.equal(chat.opted_out, false);
+});
+
+test("Claude is told the website's order: studio visit and design, fixed quote, advance, then site visit", async () => {
+  await say({ text: "How do quotes work?" });
+  const { system } = anthropicCalls[0];
+  assert.doesNotMatch(system, /quoted after a site visit/);
+  assert.match(system, /studio visit[^.]*itemised, fixed quote[^.]*advance[^.]*site visit/);
 });
