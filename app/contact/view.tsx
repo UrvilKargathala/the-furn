@@ -23,7 +23,7 @@ const trust: { n: string; u: string; t: string; d: string }[] = [
 function Trust() {
   return (
     <Reveal>
-      <ul className="mb-10 grid grid-cols-3 border-y border-ink/15 sm:mb-14">
+      <ul className="mb-10 grid grid-cols-2 border-y border-ink/15 sm:mb-14">
         {trust.map((x, k) => (
           <li key={x.t} className={`group py-5 sm:py-7 ${k ? "border-l border-ink/15 pl-4 sm:pl-7" : "pr-4 sm:pr-7"} ${k === 1 ? "pr-4 sm:pr-7" : ""}`}>
             <p className="text-[2rem] leading-none font-semibold tracking-tight sm:text-5xl">

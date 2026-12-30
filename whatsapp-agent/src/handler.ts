@@ -64,6 +64,9 @@ export async function handleInbound(m: Inbound): Promise<void> {
         continue; // the menu still follows, so they can book a visit
       }
       const pendingBooking = await run(m.from, safeName, r, history, afterReply);
+      // Booked: save that before the thank-you, so confirming again after a failed send can't book twice.
+      // A new visit also turns reminders back on for someone who sent STOP earlier.
+      if (r.kind === "book") await saveChat(m.from, { step: result.step, draft: result.draft, opted_out: false });
       if (pendingBooking) {
         nextStep = "confirm";
         // Keep a move to a new time attached to its original booking

@@ -53,10 +53,10 @@ export async function migrate(): Promise<void> {
   `);
 }
 
-/** `rebook`: the declined site visit being moved to a new time. `visitId`: the request a team member is answering. */
-export type Draft = { visitType?: "site" | "studio"; service?: string; budget?: string; name?: string; area?: string; day?: string; slot?: string; rebook?: number; visitId?: number };
+/** `rebook`: the declined site visit being moved to a new time. `visitId`: the request a team member is answering. `booked`: this chat's last booking is saved. */
+export type Draft = { visitType?: "site" | "studio"; service?: string; budget?: string; name?: string; area?: string; day?: string; slot?: string; rebook?: number; visitId?: number; booked?: boolean };
 /** A finished booking: everything required except budget (bookings made by typed chat may not have one) */
-export type Booked = Required<Omit<Draft, "budget" | "rebook" | "visitId">> & { budget?: string; rebook?: number };
+export type Booked = Required<Omit<Draft, "budget" | "rebook" | "visitId" | "booked">> & { budget?: string; rebook?: number };
 export type Turn = { role: "user" | "assistant"; content: string };
 export type Chat = { phone: string; name: string; step: string; draft: Draft; history: Turn[]; paused_until: Date | null; opted_out: boolean };
 

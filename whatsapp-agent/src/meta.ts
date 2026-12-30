@@ -126,6 +126,7 @@ export function parseWebhook(body: any): Inbound[] {
       const names: Record<string, string> = {};
       for (const c of v?.contacts ?? []) names[c.wa_id] = sanitizeProfileName(c?.profile?.name);
       for (const m of v?.messages ?? []) {
+        if (m.type === "reaction") continue; // an emoji on one of our messages needs no answer
         const msg: Inbound = { id: m.id, from: m.from, name: names[m.from] ?? "" };
         if (m.type === "text") msg.text = m.text?.body ?? "";
         else if (m.type === "interactive") msg.replyId = m.interactive?.button_reply?.id ?? m.interactive?.list_reply?.id;
