@@ -79,6 +79,9 @@ services:
     command: tunnel --no-autoupdate run
     environment:
       TUNNEL_TOKEN: ${CF_TUNNEL_TOKEN}
+      # Coolify passes every variable to every container, and cloudflared logs any name with "TUNNEL_" in it
+      # except TUNNEL_TOKEN. This dummy hides the real value; don't leave it blank, Coolify would fill it in.
+      CF_TUNNEL_TOKEN: hidden
     depends_on:
       - agent
 volumes:
