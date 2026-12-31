@@ -1,6 +1,38 @@
 // WhatsApp Cloud API: verify webhook signatures and send messages (text, buttons, lists).
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import net from "node:net";
 import { config } from "./config.js";
+
+// Node gives each address only 250 ms to connect, which is too short when the route to Meta is slow
+net.setDefaultAutoSelectFamilyAttemptTimeout(4_000);
+const RETRY_WAITS_MS = [1_000, 3_000];
+
+type NetError = Error & { code?: string; syscall?: string; address?: string };
+
+/** The errors behind Node's bare "fetch failed" (one for each address it tried) */
+function networkErrors(e: unknown): NetError[] {
+  const cause = (e as Error).cause;
+  return cause instanceof AggregateError ? cause.errors : cause instanceof Error ? [cause] : [];
+}
+
+/** fetch for Meta: tries again only when no connection was made (so nothing is sent twice), and says why it failed */
+async function fetchMeta(url: string, init: RequestInit): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fetch(url, { ...init, signal: AbortSignal.timeout(15_000) });
+    } catch (e) {
+      const errors = networkErrors(e);
+      if (!errors.length) throw e;
+      const neverConnected = errors.every((x) => x.syscall === "connect" || x.syscall === "getaddrinfo" || x.code === "UND_ERR_CONNECT_TIMEOUT");
+      if (neverConnected && attempt < RETRY_WAITS_MS.length) {
+        await new Promise((done) => setTimeout(done, RETRY_WAITS_MS[attempt]));
+        continue;
+      }
+      const why = errors.map((x) => [x.code ?? x.message, x.address].filter(Boolean).join(" ")).join(", ");
+      throw new Error(`can't reach Meta (${why}), tried ${attempt + 1} time(s)`, { cause: e });
+    }
+  }
+}
 
 /** Meta signs every webhook body with the app secret (X-Hub-Signature-256: sha256=<hex>) */
 export function validSignature(rawBody: string, header: string | undefined): boolean {
@@ -25,8 +57,8 @@ type Row = { id: string; title: string; description?: string };
 
 async function send(to: string, payload: Record<string, unknown>): Promise<void> {
   const url = `https://graph.facebook.com/${config.meta.graphVersion}/${config.meta.phoneNumberId}/messages`;
-  const res = await fetch(url, {
-    method: "POST", signal: AbortSignal.timeout(15_000),
+  const res = await fetchMeta(url, {
+    method: "POST",
     headers: { Authorization: `Bearer ${config.meta.accessToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, ...payload }),
   });
@@ -93,7 +125,7 @@ export async function ensureSubscribed(): Promise<void> {
   const { wabaId, accessToken, graphVersion } = config.meta;
   if (!wabaId || !accessToken) return;
   try {
-    const res = await fetch(`https://graph.facebook.com/${graphVersion}/${wabaId}/subscribed_apps`, {
+    const res = await fetchMeta(`https://graph.facebook.com/${graphVersion}/${wabaId}/subscribed_apps`, {
       method: "POST", headers: { Authorization: `Bearer ${accessToken}` },
     });
     console.log("WhatsApp account subscription:", res.status, (await res.text()).slice(0, 200));
